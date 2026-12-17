@@ -41,7 +41,8 @@ schema.
 
 - `schema/` — the yozora core schema
 - `mappings/` — per-source mapping tables (bvmap, overture, etak)
-- `docs/` — design notes and decisions
+- `documents/` — design notes and decisions
+- `docs/` — GitHub Pages site
 
 ## Agents
 
