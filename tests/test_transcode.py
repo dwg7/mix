@@ -62,11 +62,25 @@ class Transcode(unittest.TestCase):
         self.assertEqual(rep["absorbed_detail"][0]["code"], 2701)
         self.assertEqual(rep["features_in"], rep["features_out"] + rep["features_unmapped"])
 
-    def test_styles_hold_no_source_knowledge(self):
+    def test_styles_read_only_yozora_properties(self):
+        allowed = {"plane", "class", "rank", "level", "state", "name"}
+        def gets(x, found):
+            if isinstance(x, list):
+                if len(x) == 2 and x[0] == "get" and isinstance(x[1], str): found.add(x[1])
+                for y in x: gets(y, found)
+            elif isinstance(x, dict):
+                for y in x.values(): gets(y, found)
+            return found
         for name in ("nightsky", "starlight"):
-            text = open(os.path.join(ROOT, f"styles/yozora-{name}.json"), encoding="utf-8").read()
-            for bad in ("src_", "vt_"):
-                self.assertNotIn(bad, text, f"{name} style mentions {bad}")
+            style = json.load(open(os.path.join(ROOT, f"styles/yozora-{name}.json"), encoding="utf-8"))
+            self.assertTrue(gets(style, set()) <= allowed, (name, gets(style, set()) - allowed))
+            for layer in style["layers"]:
+                self.assertNotIn("source-layer", layer, layer["id"])
+
+    def test_no_row_mixes_explicit_and_pattern_codes(self):
+        for r in csv.DictReader(open(os.path.join(ROOT, "mappings/bvmap.csv"), encoding="utf-8")):
+            kinds = {t.endswith("*") for t in r["codes"].split()}
+            self.assertEqual(len(kinds), 1, r)
 
     def test_every_row_names_a_known_plane(self):
         planes = {"zone", "contour", "stream", "boundary", "transport", "building",

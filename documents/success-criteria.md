@@ -19,6 +19,10 @@ transcoder report (`report.json`) or by a test.
 | `features_mapped_by_pattern` | Features taken by a `*` or `27*` row. |
 | `codes_absorbed_by_pattern` | Distinct (layer, code) pairs taken by a pattern row. |
 
+A row is either all explicit codes or all pattern tokens (checked by a
+test). The first row that matches a feature wins, so row order matters:
+put explicit rows before the pattern row of the same layer.
+
 A pattern row is allowed. Each code it absorbs must be listed in
 `absorbed_detail` with the row's status, so a reviewer can read what
 the pattern took. No target is set yet: the aim is to see the ratio,
@@ -33,8 +37,10 @@ the code. A source layer with no row at all is unmapped. It is kept in
 ## 3. No country knowledge in a style
 
 A style reads only `plane`, `class`, `rank`, `level`, `state`, `name`.
-Target: **0** country-specific conditions. Checked by a test: the
-style files must not contain `src_` or `vt_`.
+Target: **0** country-specific conditions. Checked by a test: every
+`get` in the style files names one of those properties, and no layer
+uses `source-layer`. A hard-coded code value (such as `2701`) is not
+caught by this test; review must look for it.
 
 ## 4. Same area, same style, side by side
 
