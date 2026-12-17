@@ -71,6 +71,74 @@
    }
   },
   {
+   "id": "1-zone-landcover",
+   "type": "fill",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "zone"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "landcover"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ]
+   ],
+   "paint": {
+    "fill-color": "rgb(54,67,55)"
+   }
+  },
+  {
+   "id": "1-zone-settlement",
+   "type": "fill",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "zone"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "settlement"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Polygon"
+    ]
+   ],
+   "paint": {
+    "fill-color": "rgb(56,63,58)"
+   }
+  },
+  {
    "id": "2-contour-landform",
    "type": "line",
    "source": "yozora",
