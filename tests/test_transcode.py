@@ -54,6 +54,20 @@ class Transcode(unittest.TestCase):
         p = out[0]["properties"]
         self.assertEqual((p["plane"], p["class"], p["name"]), ("contour", "elevation-value", "17.7"))
 
+    def test_pattern_and_explicit_are_counted_apart(self):
+        # 2701 is taken by the pattern row RdCL,27*; 7351 is named in Cntr.
+        out, _, rep = run([ft("RdCL", 2701), ft("Cntr", 7351)])
+        self.assertEqual((rep["features_mapped_explicit"], rep["features_mapped_by_pattern"]), (1, 1))
+        self.assertEqual(rep["codes_absorbed_by_pattern"], 1)
+        self.assertEqual(rep["absorbed_detail"][0]["code"], 2701)
+        self.assertEqual(rep["features_in"], rep["features_out"] + rep["features_unmapped"])
+
+    def test_styles_hold_no_source_knowledge(self):
+        for name in ("nightsky", "starlight"):
+            text = open(os.path.join(ROOT, f"styles/yozora-{name}.json"), encoding="utf-8").read()
+            for bad in ("src_", "vt_"):
+                self.assertNotIn(bad, text, f"{name} style mentions {bad}")
+
     def test_every_row_names_a_known_plane(self):
         planes = {"zone", "contour", "stream", "boundary", "transport", "building",
                   "works", "zone-outline", "label"}

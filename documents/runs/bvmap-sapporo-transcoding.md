@@ -76,3 +76,33 @@ is a choice of the table, and it is listed in `mappings/bvmap.md`
   against the GSI feature code table.
 - Zoom range is not transcoded. Source tiles at z16 are used; lower-zoom
   generalization is not covered.
+
+## Update: explicit and pattern counts
+
+Added after review of the "zeros" above. See
+`documents/success-criteria.md`. The transcoder now separates features
+mapped by rows that name their codes from features taken by pattern
+rows (`*`, `27*`).
+
+| | Sapporo (16 tiles) | Otaru (64 tiles) |
+|---|---|---|
+| Features in = out | 8593 | 28028 |
+| Unmapped | 0 | 0 |
+| Mapped explicit (features) | 429 (5%) | 1585 (6%) |
+| Mapped by pattern (features) | 8164 (95%) | 26443 (94%) |
+| Codes mapped explicit | 42 | 54 |
+| Codes absorbed by pattern | 34 | 33 |
+
+So "unmapped 0" says little here. The pattern rows carry the weight.
+The full list is `absorbed_detail` in `report.json`.
+
+Codes absorbed by **provisional** rows (meaning not checked against the
+GSI table), the ones to look at first:
+
+- Sapporo: `AdmArea` 1104, `SpcfArea` 6101, `TpgphLine` 7501 and 7502,
+  `WStrL` 5514.
+- Otaru: `AdmArea` 1103, `SpcfArea` 6101, `WStrL` 5514,
+  `WRltLine` 5901 and 5902.
+
+Decision needed: make these explicit rows once their meaning is
+checked, or accept them as layer-level mappings. Not decided here.
