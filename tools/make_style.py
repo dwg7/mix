@@ -42,7 +42,7 @@ def build(name, pal, rail_over_road=True):
         d = {"id": id, "type": type, "source": "yozora", "filter": flt, "paint": paint}
         if layout: d["layout"] = layout
         d.update(kw); L.append(d)
-    # 1 zone: water -> land -> landcover -> settlement -> regulation
+    # 1 zone: water -> land -> landcover -> settlement -> regulated
     add("1-zone-land", "fill", f("zone", cls("land")), {"fill-color": pal["bg"]})
     add("1-zone-water", "fill", f("zone", cls("water")), {"fill-color": pal["water"]})
     # 2 contour
@@ -60,7 +60,8 @@ def build(name, pal, rail_over_road=True):
     # 4 boundary
     add("4-boundary", "line", f("boundary"), {"line-color": pal["boundary"], "line-width": ["interpolate", ["linear"], ["get", "rank"], 0.4, 0.8, 0.9, 2]},
         {"line-join": "round"})
-    # 5 transport: by level, then rail/road (display parameter)
+    # 5 transport and 6 building are emitted together below (level rule)
+    # rail/road order is a display parameter
     def road(level_cond, tag):
         vis = st("surface", "bridge")
         hid = st("tunnel")
@@ -75,19 +76,25 @@ def build(name, pal, rail_over_road=True):
             {"line-color": pal["road_hidden"], "line-width": zoom_w(0.64), "line-dasharray": [3, 2]})
         add(f"5-rail-{tag}", "line", f("transport", cls("rail"), lvl(*level_cond), st("surface", "bridge")),
             {"line-color": pal["rail"], "line-width": zoom_w(0.64)})
+    def transport_extras():
+        add("5-rail-track", "line", f("transport", cls("rail-track")), {"line-color": pal["rail"], "line-width": 1}, minzoom=16)
+        add("5-road-edge", "line", f("transport", cls("road-edge")), {"line-color": pal["edge"], "line-width": 1}, minzoom=17)
+        add("5-road-component", "line", f("transport", cls("road-component")), {"line-color": pal["edge"], "line-width": 0.8}, minzoom=17)
+    # 6 building: above transport (decided). Per-feature level is the
+    # exception (schema/yozora.md): level 0 follows plane order, then each
+    # level >= 1 draws transport, then building, above all of level 0.
+    def building(level_cond, tag):
+        add(f"6-building-fill-{tag}", "fill", f("building", lvl(*level_cond)), {"fill-color": pal["bld_fill"]})
+        add(f"6-building-line-{tag}", "line", f("building", lvl(*level_cond)), {"line-color": pal["bld_line"], "line-width": 0.8})
     for tag, cond in (("L0", ("==", 0)), ("L1", ("==", 1)), ("L2", (">=", 2))):
         for fn in ((road, rail) if rail_over_road else (rail, road)):
             fn(cond, tag)
-    add("5-rail-track", "line", f("transport", cls("rail-track")), {"line-color": pal["rail"], "line-width": 1}, minzoom=16)
-    add("5-road-edge", "line", f("transport", cls("road-edge")), {"line-color": pal["edge"], "line-width": 1}, minzoom=17)
-    add("5-road-component", "line", f("transport", cls("road-component")), {"line-color": pal["edge"], "line-width": 0.8}, minzoom=17)
-    # 6 building
-    add("6-building-fill", "fill", f("building"), {"fill-color": pal["bld_fill"]})
-    add("6-building-line", "line", f("building"), {"line-color": pal["bld_line"], "line-width": 0.8})
-    # 7 utility-structure: structure -> utility
-    add("7-structure-fill", "fill", f("utility-structure", cls("structure"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["struct"]})
-    add("7-structure-line", "line", f("utility-structure", cls("structure"), ["==", ["geometry-type"], "LineString"]), {"line-color": pal["struct"], "line-width": 1.5})
-    add("7-power-line", "line", f("utility-structure", cls("power-line")), {"line-color": pal["power"], "line-width": 0.6, "line-dasharray": [4, 3]})
+        if tag == "L0": transport_extras()
+        building(cond, tag)
+    # 7 works: structure -> utility
+    add("7-structure-fill", "fill", f("works", cls("structure"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["struct"]})
+    add("7-structure-line", "line", f("works", cls("structure"), ["==", ["geometry-type"], "LineString"]), {"line-color": pal["struct"], "line-width": 1.5})
+    add("7-power-line", "line", f("works", cls("power-line")), {"line-color": pal["power"], "line-width": 0.6, "line-dasharray": [4, 3]})
     # 8 zone-outline
     add("8-zone-outline", "line", f("zone-outline"), {"line-color": pal["outline"], "line-width": 0.8})
     # 9 label: symbol -> text; road number

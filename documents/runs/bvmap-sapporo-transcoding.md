@@ -42,7 +42,7 @@ By plane:
 | boundary | 20 |
 | transport | 3751 |
 | building | 4121 |
-| utility-structure | 12 |
+| works | 12 |
 | zone-outline | 1 |
 | contour | 225 |
 | stream | 55 |
