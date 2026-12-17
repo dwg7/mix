@@ -19,6 +19,10 @@ def code_match(pattern, code):
         if p == str(code): return True
     return False
 
+def is_pattern(codes):
+    """A row is a pattern row if any code token is `*` or ends with `*`."""
+    return any(t.endswith("*") for t in codes.split())
+
 def geom_match(want, gtype):
     return want == "any" or gtype.replace("Multi", "") == want
 
@@ -59,6 +63,8 @@ def main(src, table, out):
     n_in = n_out = n_un = 0
     by_plane = collections.Counter(); by_row = collections.Counter()
     unmapped = collections.Counter(); unresolved = collections.Counter()
+    explicit = collections.Counter(); absorbed = collections.Counter()  # (layer, code) -> features
+    absorbed_row = {}
     with open(src, encoding="utf-8") as fi, \
          open(f"{out}/yozora.geojsonl", "w", encoding="utf-8") as fo, \
          open(f"{out}/unmapped.geojsonl", "w", encoding="utf-8") as fu:
@@ -86,15 +92,25 @@ def main(src, table, out):
                 if k in ("_layer", "vt_code"): continue
                 q["src_" + ("tile" if k == "_tile" else k)] = v
             fo.write(json.dumps({"type": "Feature", "properties": q, "geometry": ft["geometry"]}, ensure_ascii=False) + "\n")
+            if is_pattern(row["codes"]):
+                absorbed[(layer, code)] += 1; absorbed_row[(layer, code)] = (row["codes"], row["status"])
+            else:
+                explicit[(layer, code)] += 1
             n_out += 1; by_plane[row["plane"]] += 1; by_row[(row["layer"], row["codes"][:30], row["class"])] += 1
     assert n_in == n_out + n_un, "features lost"
     rep = {"features_in": n_in, "features_out": n_out, "features_unmapped": n_un,
            "codes_not_mapped": len(unmapped),
+           "features_mapped_explicit": sum(explicit.values()),
+           "features_mapped_by_pattern": sum(absorbed.values()),
+           "codes_mapped_explicit": len(explicit),
+           "codes_absorbed_by_pattern": len(absorbed),
+           "absorbed_detail": [{"layer": l, "code": c, "features": n, "row_codes": absorbed_row[(l, c)][0], "row_status": absorbed_row[(l, c)][1]}
+                               for (l, c), n in sorted(absorbed.items(), key=lambda kv: (kv[0][0], str(kv[0][1])))],
            "unmapped_detail": [{"layer": l, "code": c, "features": n} for (l, c), n in sorted(unmapped.items(), key=lambda kv: (kv[0][0], str(kv[0][1])))],
            "by_plane": dict(by_plane),
            "rank_or_state_not_resolved": [{"layer": l, "property": k, "features": n} for (l, k), n in sorted(unresolved.items())]}
     json.dump(rep, open(f"{out}/report.json", "w"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: v for k, v in rep.items() if k != "unmapped_detail"}, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in rep.items() if k not in ("unmapped_detail", "absorbed_detail")}, ensure_ascii=False, indent=1))
     for d in rep["unmapped_detail"]: print("unmapped:", d)
 
 if __name__ == "__main__":
