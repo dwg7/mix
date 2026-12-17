@@ -29,6 +29,11 @@ may change.
 
 Design notes use the name **yozora**.
 
+## Markdown links
+
+Run `uv run scripts/check_links.py` from the repository root.
+It checks local paths in links and images in tracked Markdown files.
+
 ## License
 
 CC0-1.0. See [LICENSE](LICENSE).
