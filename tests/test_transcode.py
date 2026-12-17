@@ -56,7 +56,7 @@ class Transcode(unittest.TestCase):
 
     def test_every_row_names_a_known_plane(self):
         planes = {"zone", "contour", "stream", "boundary", "transport", "building",
-                  "utility-structure", "zone-outline", "label"}
+                  "works", "zone-outline", "label"}
         for r in csv.DictReader(open(os.path.join(ROOT, "mappings/bvmap.csv"), encoding="utf-8")):
             self.assertIn(r["plane"], planes, r)
 

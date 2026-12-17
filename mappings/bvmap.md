@@ -73,11 +73,11 @@ What this says for yozora:
 | `RailCL` | 82* | any | `transport` | `rail` | rail | vt_lvorder | rail-state | source-spec |
 | `RailTrCL` | 28* | any | `transport` | `rail-track` | rail | 0 | railtrack-code | source-spec |
 | `BldA` | 31* | any | `building` | `building` | none | vt_lvorder | surface | source-spec |
-| `StrctArea` | 43* | any | `utility-structure` | `structure` | none | 0 | surface | style |
-| `StrctLine` | 42* | any | `utility-structure` | `structure` | none | 0 | surface | style |
-| `WStrA` | * | any | `utility-structure` | `structure` | none | 0 | surface | provisional |
-| `WStrL` | * | any | `utility-structure` | `structure` | none | 0 | surface | provisional |
-| `PwrTrnsmL` | * | any | `utility-structure` | `power-line` | none | 0 | surface | style |
+| `StrctArea` | 43* | any | `works` | `structure` | none | 0 | surface | style |
+| `StrctLine` | 42* | any | `works` | `structure` | none | 0 | surface | style |
+| `WStrA` | * | any | `works` | `structure` | none | 0 | surface | provisional |
+| `WStrL` | * | any | `works` | `structure` | none | 0 | surface | provisional |
+| `PwrTrnsmL` | * | any | `works` | `power-line` | none | 0 | surface | style |
 | `SpcfArea` | * | any | `zone-outline` | `special-district-line` | none | 0 | surface | provisional |
 | `Anno` | 7101 7102 7103 7104 | any | `contour` | `elevation-value` | none | 0 | none | provisional |
 | `Anno` | 2901 2903 2904 7701 | any | `label` | `road-number` | none | 0 | none | style |
@@ -135,6 +135,9 @@ Evidence text per row is in `mappings/bvmap.csv`.
 - `TpgphLine` and `TpgphArea` meanings (codes 74xx, 75xx).
 - `WRltLine` points: `label` or `stream`?
 - Whether `SpcfArea` is `zone-outline` or a `label` symbol.
-- Which of rail and road is drawn higher, and building against
-  transport (see `schema/yozora.md`, Open 2 and 3). bvmap's own answer
-  is per level.
+- Which of rail and road is drawn higher (still open, see
+  `schema/yozora.md`). bvmap draws rail above road at the same level.
+- The `level` drawing rule. bvmap draws per `vt_lvorder`: road, rail,
+  building. The schema keeps `building` above `transport` and uses
+  `level` for exceptions; the prototype style follows bvmap's per-level
+  order for level 1 and above.

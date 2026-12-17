@@ -39,12 +39,17 @@ python3 -m http.server 8765        # at the repo root
 
 ## Differences from the bvmap styles
 
-- **Building and transport.** yozora draws all `building` above all
-  `transport`. bvmap draws roads and rails of a higher `level` above
-  buildings of a lower one. In the screenshots, the elevated station
-  structure shows as a broad band over the street grid instead of
-  carrying the tracks above it. This is the open question in
-  `schema/yozora.md` (Open 3), seen on real data.
+- **Building and transport.** Decided by hfu: `building` is above
+  `transport`. Exceptions use the per-feature `level`. The styles
+  draw level 0 in plane order, then level 1, then level 2 and above,
+  each as transport then building (the order bvmap shows). In this
+  area 30 transport features and 102 buildings have level 1 or more,
+  so the effect is small.
+- **Correction.** An earlier version of this record said the broad band
+  at the station was an elevated structure drawn in the wrong order.
+  That was wrong. The band is a level 0 building (code 3102, the
+  station building). Building above transport hides the tracks under
+  it, as bvmap does at level 0. The level rule was not needed for it.
 - Road widths come from `rank` (five steps), not from bvmap `vt_width`.
   Widths differ from bvmap by design.
 - Zoom ranges are not reproduced, except that road edges and

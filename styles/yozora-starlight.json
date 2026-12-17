@@ -1117,6 +1117,148 @@
    }
   },
   {
+   "id": "5-rail-track",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "transport"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "rail-track"
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(100,100,100)",
+    "line-width": 1
+   },
+   "minzoom": 16
+  },
+  {
+   "id": "5-road-edge",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "transport"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "road-edge"
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(113,114,116)",
+    "line-width": 1
+   },
+   "minzoom": 17
+  },
+  {
+   "id": "5-road-component",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "transport"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "road-component"
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(113,114,116)",
+    "line-width": 0.8
+   },
+   "minzoom": 17
+  },
+  {
+   "id": "6-building-fill-L0",
+   "type": "fill",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "building"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "level"
+     ],
+     0
+    ]
+   ],
+   "paint": {
+    "fill-color": "rgb(234,235,237)"
+   }
+  },
+  {
+   "id": "6-building-line-L0",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "building"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "level"
+     ],
+     0
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(171,172,174)",
+    "line-width": 0.8
+   }
+  },
+  {
    "id": "5-road-tunnel-L1",
    "type": "line",
    "source": "yozora",
@@ -1889,6 +2031,61 @@
       0
      ]
     ]
+   }
+  },
+  {
+   "id": "6-building-fill-L1",
+   "type": "fill",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "building"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "level"
+     ],
+     1
+    ]
+   ],
+   "paint": {
+    "fill-color": "rgb(234,235,237)"
+   }
+  },
+  {
+   "id": "6-building-line-L1",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "building"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "level"
+     ],
+     1
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(171,172,174)",
+    "line-width": 0.8
    }
   },
   {
@@ -2667,94 +2864,7 @@
    }
   },
   {
-   "id": "5-rail-track",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "transport"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "class"
-     ],
-     "rail-track"
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(100,100,100)",
-    "line-width": 1
-   },
-   "minzoom": 16
-  },
-  {
-   "id": "5-road-edge",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "transport"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "class"
-     ],
-     "road-edge"
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(113,114,116)",
-    "line-width": 1
-   },
-   "minzoom": 17
-  },
-  {
-   "id": "5-road-component",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "transport"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "class"
-     ],
-     "road-component"
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(113,114,116)",
-    "line-width": 0.8
-   },
-   "minzoom": 17
-  },
-  {
-   "id": "6-building-fill",
+   "id": "6-building-fill-L2",
    "type": "fill",
    "source": "yozora",
    "filter": [
@@ -2766,6 +2876,14 @@
       "plane"
      ],
      "building"
+    ],
+    [
+     ">=",
+     [
+      "get",
+      "level"
+     ],
+     2
     ]
    ],
    "paint": {
@@ -2773,7 +2891,7 @@
    }
   },
   {
-   "id": "6-building-line",
+   "id": "6-building-line-L2",
    "type": "line",
    "source": "yozora",
    "filter": [
@@ -2785,6 +2903,14 @@
       "plane"
      ],
      "building"
+    ],
+    [
+     ">=",
+     [
+      "get",
+      "level"
+     ],
+     2
     ]
    ],
    "paint": {
@@ -2804,7 +2930,7 @@
       "get",
       "plane"
      ],
-     "utility-structure"
+     "works"
     ],
     [
      "==",
@@ -2838,7 +2964,7 @@
       "get",
       "plane"
      ],
-     "utility-structure"
+     "works"
     ],
     [
      "==",
@@ -2873,7 +2999,7 @@
       "get",
       "plane"
      ],
-     "utility-structure"
+     "works"
     ],
     [
      "==",
