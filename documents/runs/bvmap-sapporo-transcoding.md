@@ -104,5 +104,10 @@ GSI table), the ones to look at first:
 - Otaru: `AdmArea` 1103, `SpcfArea` 6101, `WStrL` 5514,
   `WRltLine` 5901 and 5902.
 
+Rows with status `style` also absorb many codes (for example `RdEdg` 22*,
+`RdCompt` 24*, `WL` 5201). Their meaning is read from the nightsky
+style, not checked against the GSI table, so they deserve the same
+look; `provisional` rows are only the weakest.
+
 Decision needed: make these explicit rows once their meaning is
 checked, or accept them as layer-level mappings. Not decided here.
