@@ -78,15 +78,43 @@ class Transcode(unittest.TestCase):
                 self.assertNotIn("source-layer", layer, layer["id"])
 
     def test_no_row_mixes_explicit_and_pattern_codes(self):
-        for r in csv.DictReader(open(os.path.join(ROOT, "mappings/bvmap.csv"), encoding="utf-8")):
-            kinds = {t.endswith("*") for t in r["codes"].split()}
-            self.assertEqual(len(kinds), 1, r)
+        for m in ("bvmap", "overture"):
+            for r in csv.DictReader(open(os.path.join(ROOT, f"mappings/{m}.csv"), encoding="utf-8")):
+                kinds = {t.endswith("*") for t in r["codes"].split()}
+                self.assertEqual(len(kinds), 1, r)
 
     def test_every_row_names_a_known_plane(self):
         planes = {"zone", "contour", "stream", "boundary", "transport", "building",
                   "works", "zone-outline", "label"}
-        for r in csv.DictReader(open(os.path.join(ROOT, "mappings/bvmap.csv"), encoding="utf-8")):
-            self.assertIn(r["plane"], planes, r)
+        for m in ("bvmap", "overture"):
+            for r in csv.DictReader(open(os.path.join(ROOT, f"mappings/{m}.csv"), encoding="utf-8")):
+                self.assertIn(r["plane"], planes, r)
+
+    def test_overture_rules(self):
+        def ft(type_, geom, **p):
+            return {"type": "Feature", "geometry": geom, "properties": dict(type=type_, **p)}
+        line = {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}
+        pt = {"type": "Point", "coordinates": [0, 0]}
+        src = [
+            ft("segment", line, subtype="road", **{"class": "trunk"}, level_rules=[{"value": 1, "between": [0, 1]}],
+               road_flags=[{"values": ["is_bridge"], "between": None}]),
+            ft("segment", line, subtype="road", **{"class": "footway"},
+               road_flags=[{"values": ["is_tunnel"], "between": [0.2, 0.4]}]),
+            ft("place", pt, basic_category="hospital", confidence=0.8, names={"primary": "X"}),
+            ft("connector", pt),
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "s.geojsonl")
+            open(sp, "w").write("\n".join(json.dumps(x) for x in src) + "\n")
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools/transcode.py"), sp,
+                            os.path.join(ROOT, "mappings/overture.csv"), d, "overture"],
+                           check=True, capture_output=True)
+            out = [json.loads(l)["properties"] for l in open(os.path.join(d, "yozora.geojsonl"))]
+            rep = json.load(open(os.path.join(d, "report.json")))
+        self.assertEqual((out[0]["plane"], out[0]["rank"], out[0]["state"], out[0]["level"]), ("transport", 0.9, "bridge", 1))
+        self.assertEqual(out[1]["state"], "surface")  # a flag on part of a line is not read as the whole line
+        self.assertEqual((out[2]["plane"], out[2]["rank"], out[2]["name"]), ("label", 0.8, "X"))
+        self.assertEqual((rep["features_in"], rep["features_out"], rep["features_unmapped"]), (4, 3, 1))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-"""Transcode bvmap source features (GeoJSON Lines) to yozora features.
+"""Transcode source features (GeoJSON Lines) to yozora features.
 
-Reads the mapping table (mappings/bvmap.csv). Geometry is carried over
+Reads a mapping table (mappings/<dataset>.csv). Geometry is carried over
 as is. Nothing is dropped: a feature with no row in the table goes to
 the unmapped output with all its attributes.
 
-Usage: transcode.py SRC.geojsonl MAPPING.csv OUT_DIR
+Datasets: bvmap (default) and overture. A dataset says how to read the
+layer and the code of a feature; the rest is shared.
+
+Usage: transcode.py SRC.geojsonl MAPPING.csv OUT_DIR [DATASET]
 Writes OUT_DIR/yozora.geojsonl, OUT_DIR/unmapped.geojsonl, OUT_DIR/report.json
 """
 import collections, csv, json, os, sys
 
-DATASET = "bvmap"
+def bvmap_key(p):
+    return p["_layer"], p.get("vt_code")
+
+def overture_key(p):
+    """Layer is the Overture type. Code is subtype/class, `-` if empty."""
+    return p["type"], "%s/%s" % (p.get("subtype") or "-", p.get("class") or "-")
+
+DATASETS = {"bvmap": bvmap_key, "overture": overture_key}
 
 def code_match(pattern, code):
     for p in pattern.split():
@@ -36,6 +46,16 @@ RAIL_STATE = {"通常部": "surface", "橋・高架": "bridge", "トンネル": 
 ROAD_CODE_STATE = {1: "surface", 2: "tunnel", 3: "bridge", 4: "tunnel"}
 TRACK_CODE_STATE = {1: "surface", 2: "tunnel", 3: "bridge", 4: "tunnel", 6: "surface"}
 
+# Overture ranks. Judgments, marked provisional in mappings/overture.csv.
+OV_ROAD_RANK = {"motorway": 1.0, "trunk": 0.9, "primary": 0.8, "secondary": 0.7,
+                "tertiary": 0.6, "residential": 0.4, "unclassified": 0.4,
+                "living_street": 0.3, "service": 0.2, "track": 0.1, "pedestrian": 0.1,
+                "footway": 0.1, "steps": 0.1, "path": 0.1, "cycleway": 0.1, "bridleway": 0.1}
+OV_RAIL_RANK = {"standard_gauge": 1.0, "subway": 0.83, "tram": 0.67}
+OV_PLACE_WEIGHT = {"hospital": 1.0, "park": 1.0, "historic_site": 1.0, "train_station": 1.0,
+                   "museum": 0.9, "university": 0.9, "school": 0.8, "hotel": 0.6,
+                   "restaurant": 0.3, "bar": 0.3, "cafe": 0.3}
+
 def rank_of(rule, p):
     if rule == "none": return None
     if rule.startswith("const:"): return float(rule[6:])
@@ -43,11 +63,24 @@ def rank_of(rule, p):
         if p.get("vt_rdctg") == RDCTG_MOTORWAY: return 1.0
         return ROAD_WIDTH_RANK.get(p.get("vt_rnkwidth"))
     if rule == "rail": return RAIL_RANK.get(p.get("vt_rtcode"))
+    if rule == "ov-road": return OV_ROAD_RANK.get(p.get("class"))
+    if rule == "ov-rail": return OV_RAIL_RANK.get(p.get("class"), 0.5)
+    if rule == "ov-place":
+        w = OV_PLACE_WEIGHT.get(p.get("basic_category"), 0.5)
+        return round(w * (p.get("confidence") or 0), 3)
     raise ValueError(rule)
 
 def state_of(rule, p):
     if rule == "none": return None
-    if rule == "surface": return "surface"
+    if rule in ("surface", "bridge", "tunnel", "underground"): return rule
+    if rule in ("ov-flags", "ov-rail-flags"):
+        flags = p.get("rail_flags" if rule == "ov-rail-flags" else "road_flags") or []
+        for fl in flags:
+            if fl.get("between") is None:  # the flag covers the whole feature
+                v = fl.get("values") or []
+                if "is_bridge" in v: return "bridge"
+                if "is_tunnel" in v or "is_covered" in v: return "tunnel"
+        return "surface"
     if rule == "road-code": return ROAD_CODE_STATE.get(p["vt_code"] % 10)
     if rule == "railtrack-code": return TRACK_CODE_STATE.get(p["vt_code"] % 10)
     if rule == "rail-state": return RAIL_STATE.get(p.get("vt_railstate"))
@@ -55,9 +88,17 @@ def state_of(rule, p):
 
 def level_of(rule, p):
     if rule == "0": return 0
+    if rule == "ov-level":
+        v = p.get("level")
+        if isinstance(v, int): return max(0, v)
+        rules = p.get("level_rules") or []
+        if len(rules) == 1 and rules[0].get("between") in (None, [0, 1], [0.0, 1.0]):
+            return max(0, int(rules[0]["value"]))
+        return 0
     return int(p.get(rule, 0))
 
-def main(src, table, out):
+def main(src, table, out, dataset="bvmap"):
+    key_of = DATASETS[dataset]
     rows = list(csv.DictReader(open(table, encoding="utf-8")))
     os.makedirs(out, exist_ok=True)
     n_in = n_out = n_un = 0
@@ -70,7 +111,7 @@ def main(src, table, out):
          open(f"{out}/unmapped.geojsonl", "w", encoding="utf-8") as fu:
         for line in fi:
             ft = json.loads(line); n_in += 1
-            p = ft["properties"]; layer = p["_layer"]; code = p.get("vt_code")
+            p = ft["properties"]; layer, code = key_of(p)
             row = next((r for r in rows if r["layer"] == layer
                         and geom_match(r["geometry"], ft["geometry"]["type"])
                         and code_match(r["codes"], code)), None)
@@ -87,9 +128,11 @@ def main(src, table, out):
             if st is not None: q["state"] = st
             elif row["state"] != "none": unresolved[(layer, "state")] += 1
             if layer == "Anno" and p.get("vt_text"): q["name"] = p["vt_text"]
-            q["src_dataset"] = DATASET; q["src_layer"] = layer; q["src_code"] = code
+            if dataset == "overture" and isinstance(p.get("names"), dict) and p["names"].get("primary"):
+                q["name"] = p["names"]["primary"]
+            q["src_dataset"] = dataset; q["src_layer"] = layer; q["src_code"] = code
             for k, v in p.items():
-                if k in ("_layer", "vt_code"): continue
+                if k in ("_layer", "vt_code", "geometry"): continue
                 q["src_" + ("tile" if k == "_tile" else k)] = v
             fo.write(json.dumps({"type": "Feature", "properties": q, "geometry": ft["geometry"]}, ensure_ascii=False) + "\n")
             if is_pattern(row["codes"]):
@@ -114,4 +157,4 @@ def main(src, table, out):
     for d in rep["unmapped_detail"]: print("unmapped:", d)
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

@@ -15,13 +15,13 @@ P = {
    waterline="rgb(169,175,170)", boundary="rgb(203,208,203)", contour="rgb(110,118,110)", landform="rgb(116,124,117)",
    road_casing="rgb(161,167,161)", road_fill="rgb(47,58,48)", road_hidden="rgba(161,167,161,0.5)",
    rail="rgb(161,167,161)", bld_fill="rgb(61,72,62)", bld_line="rgb(108,116,108)",
-   struct="rgb(116,124,116)", power="rgb(150,157,151)", outline="rgb(117,125,118)",
+   struct="rgb(116,124,116)", power="rgb(150,157,151)", outline="rgb(117,125,118)", cover="rgb(54,67,55)", settle="rgb(56,63,58)",
    text="rgb(234,237,234)", halo="rgb(38,48,39)", elev="rgb(110,118,110)", edge="rgb(150,157,151)"),
  "starlight": dict(bg="rgb(255,255,255)", water="rgb(212,213,215)", coast="rgb(100,100,100)", river="rgb(209,209,209)",
    waterline="rgb(88,88,88)", boundary="rgb(40,42,44)", contour="rgb(168,169,172)", landform="rgb(161,161,161)",
    road_casing="rgb(100,100,100)", road_fill="rgb(255,255,255)", road_hidden="rgba(100,100,100,0.5)",
    rail="rgb(100,100,100)", bld_fill="rgb(234,235,237)", bld_line="rgb(171,172,174)",
-   struct="rgb(160,161,163)", power="rgb(113,114,116)", outline="rgb(158,159,162)",
+   struct="rgb(160,161,163)", power="rgb(113,114,116)", outline="rgb(158,159,162)", cover="rgb(244,245,244)", settle="rgb(241,241,243)",
    text="rgb(0,0,0)", halo="rgb(255,255,255)", elev="rgb(168,169,172)", edge="rgb(113,114,116)"),
 }
 GLYPHS = "https://stars.optgeo.org/font/{fontstack}/{range}"
@@ -45,6 +45,8 @@ def build(name, pal, rail_over_road=True):
     # 1 zone: water -> land -> landcover -> settlement -> regulated
     add("1-zone-land", "fill", f("zone", cls("land")), {"fill-color": pal["bg"]})
     add("1-zone-water", "fill", f("zone", cls("water")), {"fill-color": pal["water"]})
+    add("1-zone-landcover", "fill", f("zone", cls("landcover"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["cover"]})
+    add("1-zone-settlement", "fill", f("zone", cls("settlement"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["settle"]})
     # 2 contour
     add("2-contour-landform", "line", f("contour", cls("landform-line")), {"line-color": pal["landform"], "line-width": 0.8})
     add("2-contour-line", "line", f("contour", cls("contour")), {"line-color": pal["contour"], "line-width": 0.7})
