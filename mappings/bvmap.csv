@@ -19,7 +19,7 @@ RdCL,27*,any,transport,road,road,vt_lvorder,road-code,source-spec,"27 = road cen
 RdEdg,22*,any,transport,road-edge,none,0,none,style,"nightsky: road edge, from z17."
 RdCompt,24*,any,transport,road-component,none,0,none,style,"nightsky: road component line (median, tunnel road), from z17."
 RailCL,82*,any,transport,rail,rail,vt_lvorder,rail-state,source-spec,State from vt_railstate; width table by vt_rtcode (bvmap ADR 0025).
-RailTrCL,28*,any,transport,rail-track,rail,0,railtrack-code,source-spec,"28xx: kind 2 digits, state last digit: 1 normal, 2 shield, 3 bridge, 4 tunnel, 6 suspended (bvmap ADR 0025)."
+RailTrCL,28*,any,transport,rail-track,none,0,railtrack-code,source-spec,"28xx: kind 2 digits, state last digit: 1 normal, 2 shield, 3 bridge, 4 tunnel, 6 suspended (bvmap ADR 0025)."
 BldA,31*,any,building,building,none,vt_lvorder,surface,source-spec,"3101 normal, 3102 solid, 3103 high-rise, 3111 3112 wall-less (bvmap ADR 0010)."
 StrctArea,43*,any,utility-structure,structure,none,0,surface,style,nightsky: structure area fill and outline; 4301 4302 colored.
 StrctLine,42*,any,utility-structure,structure,none,0,surface,style,nightsky: structure line; 4201 4202 colored.
