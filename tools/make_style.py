@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Write the yozora nightsky and starlight styles (MapLibre style JSON).
+
+A style reads only plane, class, rank, level, state. It knows no country
+codes. Layer order = plane order (schema/yozora.md). Palettes are taken
+from the bvmap nightsky and starlight styles (same grays, same roles).
+
+Usage: make_style.py OUT_DIR [--rail-over-road|--road-over-rail]
+Data source name is "yozora"; the viewer supplies its GeoJSON.
+"""
+import json, os, sys
+
+P = {
+ "nightsky": dict(bg="rgb(47,58,48)", water="rgb(30,40,43)", coast="rgb(161,167,161)", river="rgb(81,90,82)",
+   waterline="rgb(169,175,170)", boundary="rgb(203,208,203)", contour="rgb(110,118,110)", landform="rgb(116,124,117)",
+   road_casing="rgb(161,167,161)", road_fill="rgb(47,58,48)", road_hidden="rgba(161,167,161,0.5)",
+   rail="rgb(161,167,161)", bld_fill="rgb(61,72,62)", bld_line="rgb(108,116,108)",
+   struct="rgb(116,124,116)", power="rgb(150,157,151)", outline="rgb(117,125,118)",
+   text="rgb(234,237,234)", halo="rgb(38,48,39)", elev="rgb(110,118,110)", edge="rgb(150,157,151)"),
+ "starlight": dict(bg="rgb(255,255,255)", water="rgb(212,213,215)", coast="rgb(100,100,100)", river="rgb(209,209,209)",
+   waterline="rgb(88,88,88)", boundary="rgb(40,42,44)", contour="rgb(168,169,172)", landform="rgb(161,161,161)",
+   road_casing="rgb(100,100,100)", road_fill="rgb(255,255,255)", road_hidden="rgba(100,100,100,0.5)",
+   rail="rgb(100,100,100)", bld_fill="rgb(234,235,237)", bld_line="rgb(171,172,174)",
+   struct="rgb(160,161,163)", power="rgb(113,114,116)", outline="rgb(158,159,162)",
+   text="rgb(0,0,0)", halo="rgb(255,255,255)", elev="rgb(168,169,172)", edge="rgb(113,114,116)"),
+}
+GLYPHS = "https://stars.optgeo.org/font/{fontstack}/{range}"
+FONT = ["Noto Sans JP Regular"]
+
+def zoom_w(scale, add=0):
+    # width in px from rank (0..1) and zoom; rank-less features count as 0.3
+    w = ["interpolate", ["linear"], ["coalesce", ["get", "rank"], 0.3], 0.1, 1.0, 0.5, 3.0, 0.9, 6.0, 1.0, 7.0]
+    return ["interpolate", ["exponential", 1.6], ["zoom"], 12, ["+", ["*", w, 0.35 * scale], add], 16, ["+", ["*", w, scale], add], 20, ["+", ["*", w, 8 * scale], add]]
+
+def build(name, pal, rail_over_road=True):
+    f = lambda plane, *cond: ["all", ["==", ["get", "plane"], plane], *cond]
+    cls = lambda c: ["==", ["get", "class"], c]
+    lvl = lambda op, n: [op, ["get", "level"], n]
+    st = lambda *s: ["in", ["get", "state"], ["literal", list(s)]]
+    L = [{"id": "background", "type": "background", "paint": {"background-color": pal["bg"]}}]
+    def add(id, type, flt, paint, layout=None, **kw):
+        d = {"id": id, "type": type, "source": "yozora", "filter": flt, "paint": paint}
+        if layout: d["layout"] = layout
+        d.update(kw); L.append(d)
+    # 1 zone: water -> land -> landcover -> settlement -> regulation
+    add("1-zone-land", "fill", f("zone", cls("land")), {"fill-color": pal["bg"]})
+    add("1-zone-water", "fill", f("zone", cls("water")), {"fill-color": pal["water"]})
+    # 2 contour
+    add("2-contour-landform", "line", f("contour", cls("landform-line")), {"line-color": pal["landform"], "line-width": 0.8})
+    add("2-contour-line", "line", f("contour", cls("contour")), {"line-color": pal["contour"], "line-width": 0.7})
+    add("2-contour-depth", "line", f("contour", cls("depth-contour")), {"line-color": pal["contour"], "line-width": 0.7})
+    add("2-contour-value", "symbol", f("contour", cls("elevation-value")),
+        {"text-color": pal["elev"], "text-halo-color": pal["bg"], "text-halo-width": 1},
+        {"text-field": ["get", "name"], "text-font": FONT, "text-size": 10})
+    # 3 stream
+    add("3-stream-river", "line", f("stream", cls("river-centerline")), {"line-color": pal["river"], "line-width": 1})
+    add("3-stream-waterline", "line", f("stream", cls("waterline")), {"line-color": pal["waterline"], "line-width": 1})
+    add("3-stream-annotation", "line", f("stream", cls("water-line-annotation")), {"line-color": pal["waterline"], "line-width": 0.8})
+    add("3-stream-coast", "line", f("stream", cls("coastline")), {"line-color": pal["coast"], "line-width": 1})
+    # 4 boundary
+    add("4-boundary", "line", f("boundary"), {"line-color": pal["boundary"], "line-width": ["interpolate", ["linear"], ["get", "rank"], 0.4, 0.8, 0.9, 2]},
+        {"line-join": "round"})
+    # 5 transport: by level, then rail/road (display parameter)
+    def road(level_cond, tag):
+        vis = st("surface", "bridge")
+        hid = st("tunnel")
+        add(f"5-road-tunnel-{tag}", "line", f("transport", cls("road"), lvl(*level_cond), hid),
+            {"line-color": pal["road_hidden"], "line-width": zoom_w(1.0), "line-dasharray": [2, 2]})
+        add(f"5-road-casing-{tag}", "line", f("transport", cls("road"), lvl(*level_cond), vis),
+            {"line-color": pal["road_casing"], "line-width": zoom_w(1.0, 1.6)}, {"line-cap": "butt", "line-join": "round"})
+        add(f"5-road-fill-{tag}", "line", f("transport", cls("road"), lvl(*level_cond), vis),
+            {"line-color": pal["road_fill"], "line-width": zoom_w(1.0)}, {"line-cap": "butt", "line-join": "round"})
+    def rail(level_cond, tag):
+        add(f"5-rail-underground-{tag}", "line", f("transport", cls("rail"), lvl(*level_cond), st("underground", "tunnel")),
+            {"line-color": pal["road_hidden"], "line-width": zoom_w(0.64), "line-dasharray": [3, 2]})
+        add(f"5-rail-{tag}", "line", f("transport", cls("rail"), lvl(*level_cond), st("surface", "bridge")),
+            {"line-color": pal["rail"], "line-width": zoom_w(0.64)})
+    for tag, cond in (("L0", ("==", 0)), ("L1", ("==", 1)), ("L2", (">=", 2))):
+        for fn in ((road, rail) if rail_over_road else (rail, road)):
+            fn(cond, tag)
+    add("5-rail-track", "line", f("transport", cls("rail-track")), {"line-color": pal["rail"], "line-width": 1}, minzoom=16)
+    add("5-road-edge", "line", f("transport", cls("road-edge")), {"line-color": pal["edge"], "line-width": 1}, minzoom=17)
+    add("5-road-component", "line", f("transport", cls("road-component")), {"line-color": pal["edge"], "line-width": 0.8}, minzoom=17)
+    # 6 building
+    add("6-building-fill", "fill", f("building"), {"fill-color": pal["bld_fill"]})
+    add("6-building-line", "line", f("building"), {"line-color": pal["bld_line"], "line-width": 0.8})
+    # 7 utility-structure: structure -> utility
+    add("7-structure-fill", "fill", f("utility-structure", cls("structure"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["struct"]})
+    add("7-structure-line", "line", f("utility-structure", cls("structure"), ["==", ["geometry-type"], "LineString"]), {"line-color": pal["struct"], "line-width": 1.5})
+    add("7-power-line", "line", f("utility-structure", cls("power-line")), {"line-color": pal["power"], "line-width": 0.6, "line-dasharray": [4, 3]})
+    # 8 zone-outline
+    add("8-zone-outline", "line", f("zone-outline"), {"line-color": pal["outline"], "line-width": 0.8})
+    # 9 label: symbol -> text; road number
+    tp = {"text-color": pal["text"], "text-halo-color": pal["halo"], "text-halo-width": 1}
+    add("9-label-symbol-text", "symbol", f("label", cls("symbol-text")), tp,
+        {"text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-anchor": "left", "text-offset": [0.6, 0]})
+    add("9-label-text", "symbol", f("label", cls("text")), tp, {"text-field": ["get", "name"], "text-font": FONT, "text-size": 12})
+    add("9-label-road-number", "symbol", f("label", cls("road-number")), tp, {"text-field": ["get", "name"], "text-font": FONT, "text-size": 10})
+    return {"version": 8, "name": f"yozora-{name}", "glyphs": GLYPHS,
+            "sources": {"yozora": {"type": "geojson", "data": "data.geojson"}}, "layers": L}
+
+def main(out, rail_over_road=True):
+    os.makedirs(out, exist_ok=True)
+    for name, pal in P.items():
+        json.dump(build(name, pal, rail_over_road), open(f"{out}/yozora-{name}.json", "w"), ensure_ascii=False, indent=1)
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    main(a[0], "--road-over-rail" not in a)
