@@ -19,7 +19,7 @@
     {
       "id": "sapporo-bvmap",
       "name": "Sapporo, bvmap",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-3",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-4",
       "stitchFeatures": true,
       "center": [141.3556, 43.0608],
       "zoom": 16,
