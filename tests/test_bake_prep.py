@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from tools.bake_prep import prepare
+from tools.bake_prep import clip, parse_thin, prepare, thin
 
 
 class BakePrepTest(unittest.TestCase):
