@@ -24,6 +24,7 @@
     const center = (query.get('c') || '24.746,59.4395').split(',').map(Number);
     const zoom = Number(query.get('z') || 16);
     const bundle = new URL(query.get('bundle') || '../out/etak-tallinn/equaltiles', location.href);
+    const bundleUrl = bundle.href.replace(/\/$/, '');
     const status = document.getElementById('status');
 
     function showError(error) {
@@ -35,23 +36,33 @@
     try {
       if (!['nightsky', 'starlight'].includes(name)) throw new Error('Unknown yozora style');
       const {Protocol} = await import('../out/equaltiles-deps/reader/build/index.js');
-      const response = await fetch(`../styles/yozora-${name}.json`);
-      if (!response.ok) throw new Error(`Style request failed (${response.status})`);
-      const style = await response.json();
+      const [styleResponse, catalogResponse] = await Promise.all([
+        fetch(`../styles/yozora-${name}.json`),
+        fetch(`${bundleUrl}/index.json`)
+      ]);
+      if (!styleResponse.ok) throw new Error(`Style request failed (${styleResponse.status})`);
+      if (!catalogResponse.ok) throw new Error(`Catalog request failed (${catalogResponse.status})`);
+      const [style, catalog] = await Promise.all([styleResponse.json(), catalogResponse.json()]);
+      const planes = new Set(catalog.layers);
 
       const protocol = new Protocol({overview: false, prefetch: false});
       maplibregl.addProtocol('equaltiles', protocol.tile);
-      style.sources.yozora = {type: 'vector', url: `equaltiles://${bundle.href.replace(/\/$/, '')}`};
+      style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`};
       const attribution = query.get('attribution');
       if (attribution) style.sources.yozora.attribution = attribution;
 
-      for (const layer of style.layers) {
-        if (layer.source !== 'yozora') continue;
+      style.layers = style.layers.filter(layer => {
+        if (layer.source !== 'yozora') return true;
         // Existing styles select a single plane in the first filter clause.
-        const plane = layer.filter?.[1]?.[2];
-        if (typeof plane !== 'string') throw new Error(`Missing plane for ${layer.id}`);
+        const selector = layer.filter?.[1];
+        const plane = selector?.[2];
+        if (selector?.[0] !== '==' || selector?.[1]?.[0] !== 'get' ||
+            selector?.[1]?.[1] !== 'plane' || typeof plane !== 'string') {
+          throw new Error(`Missing plane for ${layer.id}`);
+        }
         layer['source-layer'] = plane;
-      }
+        return planes.has(plane);
+      });
 
       const map = new maplibregl.Map({
         container: 'map', style, center, zoom, fadeDuration: 0
