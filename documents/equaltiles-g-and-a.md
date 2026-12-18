@@ -16,10 +16,29 @@ and E (ellipsoid), which are not used.
 |---|---|---|
 | EqualTiles SPEC v0.1, written | G | SPEC §2: "Latitude is geodetic latitude on WGS84", z = sin(latitude). `main` and the branch `lod2-spec-data` say the same; the last spec commit is 2026-12-08 |
 | Maintainer's direction, not written | A | hfu, 2026-12-19. Not in the public spec, branches, commits or issues |
+| dorayaki, Nagasaki prefecture production bake (started 2026-12-17) | A | reported by the dorayaki orchestration session on 2026-12-19, from `src/equaltiles/geo.ts` on its unpushed branch `claude/dorayaki-equaltiles-sasebo`; mix has not read that file. Its earlier trials (Sasebo, NYC Midtown) are G |
 | Public base map `osm-world-base-mlt` (made 2026-12-05) | G | measured, see below |
 | mix: baker, reader, the three bundles | G | `healpix.js` `lonLatToXYF` uses `sin(lat)` on the input; no authalic code exists |
 
-The spec is behind the direction. mix follows the written spec.
+The spec is behind the direction. mix follows the written spec. An A
+implementation exists (dorayaki's), so A is not only a direction; it is not
+specified in public yet.
+
+### The dorayaki A, as reported (not verified by mix)
+
+- Standard authalic latitude in closed form on WGS84: f = 1/298.257223563,
+  e² = f(2 − f), q(s) = (1 − e²)(s/(1 − e²s²) − ln((1 − es)/(1 + es))/(2e)) with
+  s = sin(geodetic latitude), QP = q(1), authalic β = asin(q(sin φ)/QP); the poles
+  are returned as they are. This is the same closed form that mix used in its
+  check script.
+- Inverse (authalic to geodetic): a series start (terms in sin 2β, 4β, 6β, to e⁶),
+  then up to 4 Newton steps on q. mix's check script uses bisection instead; the
+  two should agree to rounding, which has not been compared.
+- The upstream HEALPix code is untouched: latitude is converted before and after, and
+  authalic latitude is used only to draw tile edges. Positions inside tiles stay
+  geodetic.
+- The catalog `index.json` gets `latitude: "authalic"`, and the archive metadata gets
+  the same value. A catalog without it is read as geodetic.
 
 ## Evidence that the base map is G
 
@@ -48,15 +67,19 @@ vertices (median 0.1 m). Decoded as A, the median is 11.7 km.
    formula, and is called `A-draft`. It is not published as A until the
    maintainer's spec exists, because small differences (constants, how the
    inverse is computed) would make a second, different "A".
-4. Catch up when A is specified. Do not get ahead of it.
+4. Catch up when A is specified. Do not get ahead of it. When mix makes an `A-draft`, use the dorayaki formula above so that the two do not differ.
 
 ## Proposal: say which cut a bundle has (not done yet)
 
-Add `"cut": "geodetic"` or `"cut": "authalic"` to `healpix` in the bundle
-`index.json`, and let the reader refuse a bundle whose cut it does not support.
-The three published bundles (`etak-tallinn-1`, `overture-tallinn-1`,
-`bvmap-sapporo-1`) have no such field; they are G. Change the baker after
-the spec says what the field is called, so mix does not invent its own.
+Put the cut in the bundle `index.json` and in the archive metadata, and let the
+reader refuse a bundle whose cut it does not support. The three published bundles
+(`etak-tallinn-1`, `overture-tallinn-1`, `bvmap-sapporo-1`) have no such
+field; they are G.
+
+Name: dorayaki already writes `latitude: "authalic"` and reads a missing value as
+geodetic, so old G data stays valid. mix's first idea was `cut`. Use one name; the
+dorayaki one exists and is backward compatible, so it is the natural choice.
+hfu decides. Do not post this upstream before hfu's go.
 
 ## What catching up on A would take
 
