@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mix map</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.css">
+  <style>
+    html, body, #map { height: 100%; margin: 0; }
+    body { font: 14px system-ui, sans-serif; background: #141917; }
+    .bar {
+      position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      max-width: calc(100% - 70px); padding: 8px 10px; border-radius: 9px; background: #141917e6; color: #eef0ea;
+    }
+    .bar a { color: #f0c27f; font-weight: 700; text-decoration: none; }
+    .bar select, .bar button { font: inherit; color: #eef0ea; background: #202820; border: 1px solid #ffffff33; border-radius: 6px; padding: 3px 8px; }
+    .bar button[aria-pressed="true"] { background: #eab969; color: #17190f; border-color: #eab969; }
+    #status { position: absolute; left: 10px; bottom: 36px; z-index: 2; max-width: calc(100% - 20px); margin: 0; padding: 8px 12px; border-radius: 9px; background: #202820; color: #eef0ea; }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="mix map"></div>
+  <div class="bar">
+    <a href="./">mix</a>
+    <select id="place" aria-label="Place and source"></select>
+    <span role="group" aria-label="Style">
+      <button type="button" data-style="nightsky">nightsky</button>
+      <button type="button" data-style="starlight">starlight</button>
+    </span>
+  </div>
+  <p id="status" role="status">Loading…</p>
+  <script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
+  <script type="module">
+    // The map reads one EqualTiles bundle (a directory with index.json and face*.pmtiles).
+    // Where bundles live is set in places.json ("bundle"); a full URL works as well as a path.
+    // Optional URL parameters: place, style, c=lon,lat, z, bundle (overrides places.json).
+    import {Protocol} from './vendor/equaltiles/index.js';
+
+    const query = new URLSearchParams(location.search);
+    const status = document.getElementById('status');
+    const select = document.getElementById('place');
+    const hash = new URLSearchParams(location.hash.slice(1));
+
+    const places = (await (await fetch('places.json')).json()).places;
+    for (const p of places) select.append(new Option(p.name, p.id));
+    const place = places.find(p => p.id === query.get('place')) || places[0];
+    select.value = place.id;
+    const styleName = ['nightsky', 'starlight'].includes(query.get('style')) ? query.get('style') : 'nightsky';
+    for (const b of document.querySelectorAll('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === styleName));
+
+    function go(next) {
+      const q = new URLSearchParams(location.search);
+      for (const [k, v] of Object.entries(next)) q.set(k, v);
+      if (next.place) { q.delete('c'); q.delete('z'); q.delete('bundle'); }
+      location.search = q.toString();
+    }
+    select.addEventListener('change', () => go({place: select.value}));
+    for (const b of document.querySelectorAll('[data-style]')) b.addEventListener('click', () => go({style: b.dataset.style}));
+
+    function fail(error) {
+      status.textContent = error.message;
+      status.hidden = false;
+      document.title = 'mix map error';
+    }
+
+    try {
+      const center = query.get('c') ? query.get('c').split(',').map(Number) : place.center;
+      const zoom = query.get('z') ? Number(query.get('z')) : place.zoom;
+      const bundleUrl = new URL(query.get('bundle') || place.bundle, location.href).href.replace(/\/$/, '');
+
+      const [styleResponse, catalogResponse] = await Promise.all([
+        fetch(`styles/yozora-${styleName}.json`),
+        fetch(`${bundleUrl}/index.json`)
+      ]);
+      if (!styleResponse.ok) throw new Error(`Style request failed (${styleResponse.status})`);
+      if (!catalogResponse.ok) throw new Error(`The tiles for ${place.name} are not available yet (${catalogResponse.status} from ${bundleUrl}).`);
+      const style = await styleResponse.json();
+      const catalog = await catalogResponse.json();
+      const planes = new Set(catalog.layers);
+
+      maplibregl.addProtocol('equaltiles', new Protocol({overview: false, prefetch: false}).tile);
+      style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
+
+      // The committed styles name the plane in the first filter clause; the layer of the bundle is that plane.
+      style.layers = style.layers.filter(layer => {
+        if (layer.source !== 'yozora') return true;
+        const selector = layer.filter?.[1];
+        const plane = selector?.[2];
+        if (selector?.[0] !== '==' || selector?.[1]?.[0] !== 'get' || selector?.[1]?.[1] !== 'plane' || typeof plane !== 'string') {
+          throw new Error(`Missing plane for ${layer.id}`);
+        }
+        layer['source-layer'] = plane;
+        return planes.has(plane);
+      });
+
+      const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0, hash: false});
+      window.mixMap = map; // for checks from the console
+      map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+      map.addControl(new maplibregl.ScaleControl());
+      map.on('error', event => fail(event.error));
+      map.on('idle', () => {
+        if (document.title.endsWith('error')) return;
+        const rendered = map.queryRenderedFeatures().length;
+        status.hidden = rendered > 0;
+        status.textContent = 'No features in this view. Zoom in or pan back to the place.';
+        document.title = `mix ${place.name} ${styleName}`;
+        document.body.dataset.rendered = String(rendered);
+      });
+    } catch (error) {
+      fail(error);
+    }
+  </script>
+</body>
+</html>
