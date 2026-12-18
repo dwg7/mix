@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>yozora EqualTiles</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.css">
+  <style>
+    html, body, #map { height: 100%; margin: 0; }
+    #status {
+      position: absolute; top: 1rem; left: 1rem; max-width: calc(100% - 5rem);
+      margin: 0; padding: .55rem .8rem; background: #202820; color: #eff2ef;
+      font: 14px system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div id="map" aria-label="yozora EqualTiles map"></div>
+  <p id="status" role="status">Loading EqualTiles…</p>
+  <script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
+  <script type="module">
+    const query = new URLSearchParams(location.search);
+    const name = query.get('style') || 'nightsky';
+    const center = (query.get('c') || '24.746,59.4395').split(',').map(Number);
+    const zoom = Number(query.get('z') || 16);
+    const bundle = new URL(query.get('bundle') || '../out/etak-tallinn/equaltiles', location.href);
+    const status = document.getElementById('status');
+
+    function showError(error) {
+      status.textContent = error.message;
+      status.hidden = false;
+      document.title = 'yozora EqualTiles error';
+    }
+
+    try {
+      if (!['nightsky', 'starlight'].includes(name)) throw new Error('Unknown yozora style');
+      const {Protocol} = await import('../out/equaltiles-deps/reader/build/index.js');
+      const response = await fetch(`../styles/yozora-${name}.json`);
+      if (!response.ok) throw new Error(`Style request failed (${response.status})`);
+      const style = await response.json();
+
+      const protocol = new Protocol({overview: false, prefetch: false});
+      maplibregl.addProtocol('equaltiles', protocol.tile);
+      style.sources.yozora = {type: 'vector', url: `equaltiles://${bundle.href.replace(/\/$/, '')}`};
+      const attribution = query.get('attribution');
+      if (attribution) style.sources.yozora.attribution = attribution;
+
+      for (const layer of style.layers) {
+        if (layer.source !== 'yozora') continue;
+        // Existing styles select a single plane in the first filter clause.
+        const plane = layer.filter?.[1]?.[2];
+        if (typeof plane !== 'string') throw new Error(`Missing plane for ${layer.id}`);
+        layer['source-layer'] = plane;
+      }
+
+      const map = new maplibregl.Map({
+        container: 'map', style, center, zoom, fadeDuration: 0
+      });
+      map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+      map.on('error', event => showError(event.error));
+      map.on('idle', () => {
+        if (document.title.endsWith('error')) return;
+        const rendered = map.queryRenderedFeatures().length;
+        status.hidden = rendered > 0;
+        status.textContent = 'No features in this view';
+        document.title = `yozora ${name} EqualTiles — ${rendered} rendered features`;
+      });
+    } catch (error) {
+      showError(error);
+    }
+  </script>
+</body>
+</html>
