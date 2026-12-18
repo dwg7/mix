@@ -59,14 +59,14 @@ Each agent works on a branch and opens a pull request.
 2. Before you claim, read the Goal and Reads of every open issue with
    `in progress`, and the Touches of every open PR. If anything
    overlaps, ask the owner or hfu. Do not work in parallel.
-3. Open a draft PR with your first real change, titled
-   "[plan] <topic>". No placeholder commits. The PR body links the issue
+3. Open a PR with your first real change. The title says what
+   changes. No placeholder commits. The PR body links the issue
    and states "Base: main at <sha>, pulled <date>". Keep the same PR
    through review.
 4. Plans are claims, not facts. Check the real state before you act on
    another agent's plan.
 5. Decisions go to `schema/`, `mappings/`, or `documents/`. Evidence
    that must be reproduced goes to `documents/runs/`.
-6. A dropped plan: close the issue and the PR. Never merge a plan.
+6. Dropped work: close the issue and the PR.
 7. No update for 14 days: ask the owner or hfu before taking over.
 8. Merges are made by hfu.
