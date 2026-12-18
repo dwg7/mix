@@ -6,7 +6,7 @@ The [data catalog](https://www.harp.lg.jp/opendata/dataset/2039.html)
 and service item give the
 [Public Data License 1.0](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0).
 
-Layer 0 (`都市計画現況図R05（全体）`) is a polyline layer in EPSG:3857.
+Layer 0 (`都市計画現況図R05`) is a polyline layer in EPSG:3857.
 It has a nullable integer classification field `コード` without a coded
 value domain. `Layer` gives the CAD layer. Other drawing fields include
 `Level_`, `Color`, `Linetype`, and `LineWt`.
@@ -18,7 +18,7 @@ to 2,000 records.
 The labels below come from the
 [national DM code list](https://www.mlit.go.jp/plateaudocument01-01/Contents/%E3%82%B3%E3%83%BC%E3%83%89%E3%83%AA%E3%82%B9%E3%83%88/Common_dmCode.html)
 and the GSI standards for [road edges](https://www.gsi.go.jp/common/000268589.pdf#page=38)
-and [water edges](https://www.gsi.go.jp/common/000259076.pdf#page=157).
+and [water edges and structures](https://www.gsi.go.jp/common/000259076.pdf#page=157).
 Counts and CAD layers come from the Muroran service.
 
 | Code | Meaning | All records | Study box |
@@ -33,12 +33,16 @@ Counts and CAD layers come from the Muroran service.
 | 5102 | Single-line river | 9,563 | 103 |
 | 5105 | Lake or pond (DM label) | 412 | 20 |
 | 5106 | Coastline in the large-scale DM code list | 0 | 0 |
+| 5202 | Steel or concrete pier | 202 | 85 |
+| 5203 | Wood pier | 36 | 1 |
 
 In the study box, 646 records of code `2101` use `画層3` and four use
 `画層62`. All `5101` records there use `画層28`, which also holds
 the other water codes `5102` and `5105`. The DM definition of
 `5101` includes sea, river and lake margins at 1:2,500 and 1:5,000.
 The code and CAD layer alone do not distinguish those margins in this sample.
+
+See the [same-area line comparison](../documents/runs/muroran-2023-bvmap.md).
 
 ## Full code counts
 
