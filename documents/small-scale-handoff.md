@@ -1,0 +1,63 @@
+# Small scales: hand-over from osm-world-base-mlt to mix
+
+Status: **proposal** for hfu. Issue dwg7/mix#52. Measurements:
+`documents/runs/base-map-latitude-and-seam.md`.
+
+## Scope
+
+mix covers large scales only. For small scales it uses the public
+`osm-world-base-mlt` bundle of EqualTiles (equaltiles.org) as a guideline. Making
+small-scale tiles for each country, for example Estonia, is a different problem
+and is not part of mix.
+
+The base map is not transcoded to yozora. It has its own five layers (`earth`,
+`landuse`, `water`, `roads`, `places`) and needs its own small style that looks like
+nightsky and starlight. The yozora planes begin where the mix bundles begin.
+
+## Proposal: the seam is order 12 | 13
+
+| Orders | Mercator zoom | Served by |
+|---|---|---|
+| 12 and below | 14 and below | `osm-world-base-mlt` |
+| 13 and above | 15 and above | the mix bundle of that country |
+
+Why 12 | 13:
+
+1. The base map ends at order 12. That is a fixed limit; ours can start anywhere,
+   because the baker does not generalize (every feature is in every order).
+2. Both are G, so a base order-12 tile is the parent of four of our order-13
+   tiles. The seam sits on the cell grid and needs no reprojection.
+3. From zoom 15 up a viewer wants buildings, which the base map does not have.
+
+## Rules that follow
+
+1. **First baked order is 13 for every source.** This keeps a country-wide view at
+   zoom 15 to a few thousand tiles. A dense source is thinned with `_orders` (by
+   rank) to stay under the 512 KB cap. Of the three sources so far, ETAK (starts at
+   12) and bvmap (13) already fit. Overture does not: it is 2.0 MB at order 13 and
+   613 KB at order 14 without thinning. Whether thinning gets it under the cap
+   is **not measured**.
+2. **Exception, per source and written down:** a source that cannot be thinned
+   under the cap at order 13 may start at 14 or 15. Then the base map is drawn
+   enlarged over the gap, and the seam for that source is at that order.
+3. **Pin the base map.** Its `index.json` `made` is 2026-12-05 (G). If it is baked again
+   as A, a G reader would draw it about 12 km off. The page checks `made` before it
+   reads the bundle, and until A is supported a different `made` is a stop, not a
+   guess. See `documents/equaltiles-g-and-a.md`.
+4. **Credit.** The attribution string in the base map's `index.json` (OpenStreetMap,
+   ODbL) is shown wherever the base map is shown.
+5. **Ask the maintainer.** A public page would read a 33 GB bundle from the
+   maintainer's host. hfu asks before the site does so.
+
+## Not decided here
+
+- Whether the page draws the base map and a mix bundle together (two protocols
+  in one map; not tried) or switches by zoom.
+- The look of the base-map style, and whether a cross-fade over zoom 14 to 15 is wanted.
+- Whether to bake Overture from order 13 with thinning, or to accept the exception.
+
+## Next test
+
+Draw `osm-world-base-mlt` under the Tallinn page for zoom 10 to 15 and look
+at the seam at zoom 14 to 15. Read-only. If it works, open a PR with the page
+change.

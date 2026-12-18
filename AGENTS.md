@@ -34,6 +34,10 @@ schema.
 - What does not fit is kept as an attribute, not dropped.
 - Tiles are EqualTiles. Do not conflate the bake order with the
   reading or display order.
+- Tiles are EqualTiles G (cut by geodetic latitude) until the
+  EqualTiles spec defines A (authalic latitude). Do not mix G and A in
+  one map. An A experiment is named `A-draft` and is not published as A.
+  See `documents/equaltiles-g-and-a.md`.
 - Merges are made by hfu. Agents do not merge.
 - Commit author email: 18297+hfu@users.noreply.github.com
 
