@@ -5,7 +5,7 @@ Reads a mapping table (mappings/<dataset>.csv). Geometry is carried over
 as is. Nothing is dropped: a feature with no row in the table goes to
 the unmapped output with all its attributes.
 
-Datasets: bvmap (default) and overture. A dataset says how to read the
+Datasets: bvmap (default), overture and etak. A dataset says how to read the
 layer and the code of a feature; the rest is shared.
 
 Usage: transcode.py SRC.geojsonl MAPPING.csv OUT_DIR [DATASET]
@@ -20,7 +20,11 @@ def overture_key(p):
     """Layer is the Overture type. Code is subtype/class, `-` if empty."""
     return p["type"], "%s/%s" % (p.get("subtype") or "-", p.get("class") or "-")
 
-DATASETS = {"bvmap": bvmap_key, "overture": overture_key}
+def etak_key(p):
+    """Layer is the WFS feature type. Code is `tyyp`, `-` if empty."""
+    return p["_layer"], "-" if p.get("tyyp") is None else p["tyyp"]
+
+DATASETS = {"bvmap": bvmap_key, "overture": overture_key, "etak": etak_key}
 
 def code_match(pattern, code):
     for p in pattern.split():
@@ -56,6 +60,11 @@ OV_PLACE_WEIGHT = {"hospital": 1.0, "park": 1.0, "historic_site": 1.0, "train_st
                    "museum": 0.9, "university": 0.9, "school": 0.8, "hotel": 0.6,
                    "restaurant": 0.3, "bar": 0.3, "cafe": 0.3}
 
+# ETAK ranks. `tahtsus` (importance) is empty on most roads, so `tyyp` backs it up.
+ETAK_TAHTSUS = {10: 0.9, 20: 0.6, 30: 0.4, 40: 0.3}
+ETAK_ROAD_TYYP = {10: 0.9, 50: 0.4, 70: 0.1, 80: 0.1}
+ETAK_RAIL_TYYP = {10: 1.0, 40: 0.67}
+
 def rank_of(rule, p):
     if rule == "none": return None
     if rule.startswith("const:"): return float(rule[6:])
@@ -63,6 +72,9 @@ def rank_of(rule, p):
         if p.get("vt_rdctg") == RDCTG_MOTORWAY: return 1.0
         return ROAD_WIDTH_RANK.get(p.get("vt_rnkwidth"))
     if rule == "rail": return RAIL_RANK.get(p.get("vt_rtcode"))
+    if rule == "etak-road":
+        return ETAK_TAHTSUS.get(p.get("tahtsus"), ETAK_ROAD_TYYP.get(p.get("tyyp")))
+    if rule == "etak-rail": return ETAK_RAIL_TYYP.get(p.get("tyyp"))
     if rule == "ov-road": return OV_ROAD_RANK.get(p.get("class"))
     if rule == "ov-rail": return OV_RAIL_RANK.get(p.get("class"), 0.5)
     if rule == "ov-place":
@@ -73,6 +85,11 @@ def rank_of(rule, p):
 def state_of(rule, p):
     if rule == "none": return None
     if rule in ("surface", "bridge", "tunnel", "underground"): return rule
+    if rule == "etak-level":
+        a, l = p.get("a_tasand"), p.get("l_tasand")
+        if a is not None and a == l:  # both ends on the same level
+            return "bridge" if a > 0 else "tunnel" if a < 0 else "surface"
+        return "surface"
     if rule in ("ov-flags", "ov-rail-flags"):
         flags = p.get("rail_flags" if rule == "ov-rail-flags" else "road_flags") or []
         for fl in flags:
@@ -88,6 +105,9 @@ def state_of(rule, p):
 
 def level_of(rule, p):
     if rule == "0": return 0
+    if rule == "etak-level":
+        a, l = p.get("a_tasand"), p.get("l_tasand")
+        return a if a is not None and a == l and a > 0 else 0
     if rule == "ov-level":
         v = p.get("level")
         if isinstance(v, int): return max(0, v)
@@ -128,11 +148,14 @@ def main(src, table, out, dataset="bvmap"):
             if st is not None: q["state"] = st
             elif row["state"] != "none": unresolved[(layer, "state")] += 1
             if layer == "Anno" and p.get("vt_text"): q["name"] = p["vt_text"]
+            if dataset == "etak":
+                nm = p.get("nimetus") or p.get("ads_nimetus") or p.get("karto_nimi")
+                if nm: q["name"] = nm
             if dataset == "overture" and isinstance(p.get("names"), dict) and p["names"].get("primary"):
                 q["name"] = p["names"]["primary"]
             q["src_dataset"] = dataset; q["src_layer"] = layer; q["src_code"] = code
             for k, v in p.items():
-                if k in ("_layer", "vt_code", "geometry"): continue
+                if k in ("_layer", "vt_code", "geometry") or (dataset == "etak" and k == "tyyp"): continue
                 q["src_" + ("tile" if k == "_tile" else k)] = v
             fo.write(json.dumps({"type": "Feature", "properties": q, "geometry": ft["geometry"]}, ensure_ascii=False) + "\n")
             if is_pattern(row["codes"]):
