@@ -22,6 +22,11 @@ says so on the map.
 
 ## Where the tiles are
 
+**Since 2026-12-19 the three bundles are on Source Cooperative** (see
+[publishing.md](publishing.md) and the [upload record](runs/source-cooperative-upload.md));
+`places.json` holds the full URLs. The text below says how the choice was
+made and how to work locally.
+
 The bundles (`face*.pmtiles` and `index.json`) are not in git. They are
 7 MB for the three places of this version. `bundle` in `places.json` is
 relative to `docs/` (`data/<name>`), so the site works in two ways without
