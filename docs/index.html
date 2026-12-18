@@ -51,6 +51,7 @@
         <h3><a href="map.html?place=tallinn-etak">Tallinn Old Town, ETAK</a></h3>
         <p>The official Estonian Topographic Database: 3561 features, all mapped, none left over.</p>
         <p class="credit">Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18), transcoded to yozora by mix</p>
+        <p class="tour"><a href="map.html?place=tallinn-etak&amp;grid=1&amp;z=14.6">Show the EqualTiles grid</a></p>
       </li>
       <li class="card">
         <a href="map.html?place=tallinn-overture"><img src="img/tallinn-overture.jpg" alt="Tallinn Old Town from Overture, nightsky style" loading="lazy" /></a>
@@ -70,8 +71,12 @@
       </li>
     </ul>
 
-    <details>
+    <details open>
       <summary>How it works</summary>
+      <figure style="margin: 14px 0">
+        <img src="img/tallinn-etak-grid.jpg" alt="Tallinn Old Town with the outlines of EqualTiles cells drawn as thin amber lines" style="width: 100%; border-radius: 8px" loading="lazy" />
+        <figcaption class="credit" style="font-size: 12px; color: #98a39a">The tiles are equal-area HEALPix cells, not Web Mercator squares. Thin amber lines: the cells read at this zoom (order 13). Use the grid button on any map. Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18).</figcaption>
+      </figure>
       <p>Each country keeps its own codes. A mapping table says where each code goes in yozora; what does not fit is kept as an attribute, not dropped. Features are transcoded with their geometry unchanged, baked into <a href="https://github.com/yuiseki/maplibre-gl-equaltiles">EqualTiles</a> (equal-area HEALPix tiles), and drawn with the nightsky or starlight style.</p>
       <p><a href="https://github.com/dwg7/mix/blob/main/schema/yozora.md">The schema</a><a href="https://github.com/dwg7/mix/blob/main/documents/transcoding.md">What transcoding means</a><a href="https://github.com/dwg7/mix/tree/main/mappings">Mapping tables</a><a href="https://github.com/dwg7/mix/tree/main/documents/runs">Run records</a></p>
     </details>
