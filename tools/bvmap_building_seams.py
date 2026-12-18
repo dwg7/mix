@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pilot: join corroborated z16 Sapporo bvmap building fragments."""
+"""Pilot: join z16 Sapporo bvmap building fragments across tile cuts."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -108,12 +108,15 @@ def one_reference(joined, left, right, footprints, building_ids):
     return matches[0] if len(matches) == 1 else None
 
 
-def merge_buildings(features, parent_features, reference):
+def merge_buildings(features, parent_features=None, reference=None):
+    if (parent_features is None) != (reference is None):
+        raise ValueError("Supply both z15 and PLATEAU inputs for the corroborated run")
+    corroborate = parent_features is not None
     tiles = read_buildings(features, 16)
-    parents = read_buildings(parent_features, 15)
+    parents = read_buildings(parent_features, 15) if corroborate else {}
     footprint_shapes = []
     building_ids = []
-    for feature in reference:
+    for feature in reference or []:
         identity = feature["properties"].get("gml_id")
         if identity and feature["geometry"]:
             footprint = to_grid(shape(feature["geometry"]), None)
@@ -152,20 +155,22 @@ def merge_buildings(features, parent_features, reference):
         if neighbors[i] != 1 or neighbors[j] != 1:
             counts["competing_z16_fragments"] += 1
             continue
-        code = features[i]["properties"]["vt_code"]
-        matches = [
-            (tile, k) for tile, records in parents.items()
-            if joined.within(tile_bounds(tile))
-            for k, footprint in records.items()
-            if parent_features[k]["properties"]["vt_code"] == code and jaccard(joined, footprint) >= 0.95
-        ]
-        if len(matches) != 1:
-            counts["no_unique_z15_match"] += 1
-            continue
-        reference_id = one_reference(joined, left, right, footprints, building_ids)
-        if reference_id is None:
-            counts["no_unique_plateau_match"] += 1
-            continue
+        reference_id = None
+        if corroborate:
+            code = features[i]["properties"]["vt_code"]
+            matches = [
+                (tile, k) for tile, records in parents.items()
+                if joined.within(tile_bounds(tile))
+                for k, footprint in records.items()
+                if parent_features[k]["properties"]["vt_code"] == code and jaccard(joined, footprint) >= 0.95
+            ]
+            if len(matches) != 1:
+                counts["no_unique_z15_match"] += 1
+                continue
+            reference_id = one_reference(joined, left, right, footprints, building_ids)
+            if reference_id is None:
+                counts["no_unique_plateau_match"] += 1
+                continue
         interior = joined.buffer(-1)
         seam = left.boundary.union(right.boundary).intersection(interior).length
         if seam <= 0:
@@ -179,7 +184,7 @@ def merge_buildings(features, parent_features, reference):
     removed = set()
     evidence = []
     for i, j, joined, reference_id, seam in accepted:
-        if id_counts[reference_id] != 1:
+        if reference_id is not None and id_counts[reference_id] != 1:
             counts["reused_plateau_id"] += 1
             continue
         geometry = to_lonlat(joined)
@@ -205,13 +210,16 @@ def read_lines(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
-    parser.add_argument("parents", type=Path)
-    parser.add_argument("plateau", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("evidence", type=Path)
+    parser.add_argument("--parents", type=Path, help="z15 bvmap GeoJSON Lines for corroboration")
+    parser.add_argument("--plateau", type=Path, help="PLATEAU footprint GeoJSON for corroboration")
     args = parser.parse_args()
-    reference = json.loads(args.plateau.read_text())["features"]
-    features, evidence = merge_buildings(read_lines(args.source), read_lines(args.parents), reference)
+    if (args.parents is None) != (args.plateau is None):
+        parser.error("supply both --parents and --plateau for the corroborated run")
+    parents = read_lines(args.parents) if args.parents else None
+    reference = json.loads(args.plateau.read_text())["features"] if args.plateau else None
+    features, evidence = merge_buildings(read_lines(args.source), parents, reference)
     with args.output.open("w") as stream:
         for feature in features:
             stream.write(json.dumps(feature, ensure_ascii=False) + "\n")

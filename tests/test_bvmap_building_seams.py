@@ -40,6 +40,12 @@ class BuildingSeamsTest(unittest.TestCase):
         self.assertEqual(evidence["pairs"][0]["plateau_id"], "one")
         self.assertGreater(evidence["pairs"][0]["interior_boundary_grid_units"], 0)
 
+    def test_join_with_source_geometry_alone(self):
+        output, evidence = merge_buildings(self.clipped_pair())
+        self.assertEqual(len(output), 1)
+        self.assertTrue(to_grid(shape(output[0]["geometry"]), 1).equals(self.full))
+        self.assertIsNone(evidence["pairs"][0]["plateau_id"])
+
     def test_touching_buildings_with_same_code_stay_separate(self):
         source = [self.building(self.upper, self.north), self.building(self.lower, self.south)]
         output, evidence = merge_buildings(
@@ -49,6 +55,9 @@ class BuildingSeamsTest(unittest.TestCase):
         self.assertEqual(output, source)
         self.assertEqual(evidence["counts"]["touch_only"], 1)
         self.assertEqual(evidence["pairs"], [])
+        output, evidence = merge_buildings(source)
+        self.assertEqual(output, source)
+        self.assertEqual(evidence["counts"]["touch_only"], 1)
 
     def test_separate_reference_buildings_veto_a_join(self):
         source = self.clipped_pair()
