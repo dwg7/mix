@@ -68,6 +68,16 @@ vertices (median 0.1 m). Decoded as A, the median is 11.7 km.
    maintainer's spec exists, because small differences (constants, how the
    inverse is computed) would make a second, different "A".
 4. Catch up when A is specified. Do not get ahead of it. When mix makes an `A-draft`, use the dorayaki formula above so that the two do not differ.
+5. Say which cut you mean. Data cut by A says so in its metadata. Until the
+   EqualTiles spec adopts A, documents call it "EqualTiles A (draft)". Plain
+   "EqualTiles" means G.
+6. A reader reads the cut from the metadata before it computes tile numbers. A
+   bundle without the field is G.
+7. Nothing goes to the EqualTiles maintainer before hfu has seen the text and said go.
+
+Policy, confirmed by hfu on 2026-12-19: mix keeps G, in the spirit of staying in
+step with `osm-world-base-mlt`. dorayaki uses A, in the spirit of contributing to
+the future of EqualTiles. The two do not mix their data.
 
 ## Proposal: say which cut a bundle has (not done yet)
 
