@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>mix: official maps of many countries, one small schema, one style</title>
+    <meta name="description" content="An experiment: map official topographic data from many countries to one small core schema (yozora), then draw every country with one display style." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="mix: official maps of many countries, one small schema, one style" />
+    <meta property="og:description" content="Map Interoperability eXperiment: official topographic data from different countries, drawn with one style." />
+    <link rel="icon" href="data:," />
+    <style>
+      :root { color-scheme: dark; font: 16px/1.6 system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; color: #eef0ea; background: radial-gradient(ellipse at 80% 0%, #243a52 0, transparent 40%), #141917; }
+      main { max-width: 860px; margin: 0 auto; padding: 9vh 16px 48px; }
+      h1 { margin: 0; font-size: clamp(40px, 9vw, 68px); line-height: 1; letter-spacing: -0.04em; }
+      .lead { max-width: 40em; margin: 16px 0 0; font-size: clamp(17px, 2.6vw, 21px); color: #f0c27f; }
+      .main { display: inline-block; margin: 26px 0 14px; padding: 12px 22px; border-radius: 9px; background: #eab969; color: #17190f; font-weight: 700; text-decoration: none; }
+      .main:hover { background: #ffdc97; }
+      h2 { margin: 30px 0 10px; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #aeb9b0; }
+      .cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+      .card { padding: 14px 16px; border: 1px solid #ffffff22; border-radius: 10px; background: #ffffff0a; }
+      .card img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; margin-bottom: 10px; background: #0d110f; }
+      .card h3 { margin: 0 0 4px; font-size: 19px; }
+      .card p { margin: 6px 0 0; font-size: 14px; color: #cfd5cd; }
+      .card .credit { font-size: 11px; line-height: 1.45; color: #98a39a; overflow-wrap: anywhere; }
+      .card .note { color: #f0c27f; font-size: 13px; }
+      a { color: #f0c27f; }
+      .planes { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+      .planes li { padding: 2px 10px; border: 1px solid #ffffff22; border-radius: 99px; font-size: 13px; color: #cfd5cd; }
+      details { margin-top: 30px; }
+      summary { cursor: pointer; color: #aeb9b0; }
+      details a { margin-right: 14px; }
+      footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid #ffffff1c; font-size: 12px; color: #98a39a; }
+    </style>
+  </head>
+  <body>
+  <main>
+    <h1>mix</h1>
+    <p class="lead">Official maps of many countries, one small schema, one style.</p>
+    <a class="main" href="map.html?place=tallinn-etak">Open Tallinn</a>
+    <p>mix maps official topographic data to one core schema, called yozora, and draws every country with the same display style. The schema is a stack of nine planes, from the ground to labels. Drawing order is the schema.</p>
+    <ul class="planes" aria-label="The nine planes of yozora, bottom to top">
+      <li>zone</li><li>contour</li><li>stream</li><li>boundary</li><li>transport</li><li>building</li><li>works</li><li>zone-outline</li><li>label</li>
+    </ul>
+
+    <h2>Estonia</h2>
+    <ul class="cards">
+      <li class="card">
+        <a href="map.html?place=tallinn-etak"><img src="img/tallinn-etak.jpg" alt="Tallinn Old Town from ETAK, nightsky style" loading="lazy" /></a>
+        <h3><a href="map.html?place=tallinn-etak">Tallinn Old Town, ETAK</a></h3>
+        <p>The official Estonian Topographic Database: 3561 features, all mapped, none left over.</p>
+        <p class="credit">Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18), transcoded to yozora by mix</p>
+      </li>
+      <li class="card">
+        <a href="map.html?place=tallinn-overture"><img src="img/tallinn-overture.jpg" alt="Tallinn Old Town from Overture, nightsky style" loading="lazy" /></a>
+        <h3><a href="map.html?place=tallinn-overture">Tallinn Old Town, Overture</a></h3>
+        <p>The same place from Overture Maps (release 2026-12-16.0). Same style, different source: compare the two.</p>
+        <p class="credit">Overture Maps Foundation, OpenStreetMap contributors (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), others, transcoded to yozora by mix</p>
+      </li>
+    </ul>
+
+    <h2>Japan</h2>
+    <ul class="cards">
+      <li class="card">
+        <a href="map.html?place=sapporo-bvmap"><img src="img/sapporo-bvmap.jpg" alt="Central Sapporo from bvmap, nightsky style" loading="lazy" /></a>
+        <h3><a href="map.html?place=sapporo-bvmap">Sapporo, bvmap</a></h3>
+        <p>The optimal vector tiles of the Geospatial Information Authority of Japan, around Sapporo Station.</p>
+        <p class="credit">Geospatial Information Authority of Japan, optimal vector tiles (bvmap), transcoded to yozora by mix</p>
+      </li>
+    </ul>
+
+    <details>
+      <summary>How it works</summary>
+      <p>Each country keeps its own codes. A mapping table says where each code goes in yozora; what does not fit is kept as an attribute, not dropped. Features are transcoded with their geometry unchanged, baked into <a href="https://github.com/yuiseki/maplibre-gl-equaltiles">EqualTiles</a> (equal-area HEALPix tiles), and drawn with the nightsky or starlight style.</p>
+      <p><a href="https://github.com/dwg7/mix/blob/main/schema/yozora.md">The schema</a><a href="https://github.com/dwg7/mix/blob/main/documents/transcoding.md">What transcoding means</a><a href="https://github.com/dwg7/mix/tree/main/mappings">Mapping tables</a><a href="https://github.com/dwg7/mix/tree/main/documents/runs">Run records</a></p>
+    </details>
+    <footer>An experiment, not a standard · <a href="https://github.com/dwg7/mix">source code and experiment records</a></footer>
+  </main>
+  </body>
+</html>
