@@ -28,6 +28,7 @@
       <button type="button" data-style="nightsky">nightsky</button>
       <button type="button" data-style="starlight">starlight</button>
     </span>
+    <button type="button" id="grid" aria-pressed="false" title="Show the equal-area HEALPix cells that the reader loads at this zoom">grid</button>
   </div>
   <p id="status" role="status">Loading…</p>
   <script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
@@ -35,7 +36,7 @@
     // The map reads one EqualTiles bundle (a directory with index.json and face*.pmtiles).
     // Where bundles live is set in places.json ("bundle"); a full URL works as well as a path.
     // Optional URL parameters: place, style, c=lon,lat, z, bundle (overrides places.json).
-    import {Protocol} from './vendor/equaltiles/index.js';
+    import {Protocol, chooseOrder, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
     const status = document.getElementById('status');
@@ -48,6 +49,39 @@
     select.value = place.id;
     const styleName = ['nightsky', 'starlight'].includes(query.get('style')) ? query.get('style') : 'nightsky';
     for (const b of document.querySelectorAll('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === styleName));
+
+    const gridOn = query.get('grid') === '1';
+    document.getElementById('grid').setAttribute('aria-pressed', String(gridOn));
+    document.getElementById('grid').addEventListener('click', () => go({grid: gridOn ? '0' : '1'}));
+
+    // Outlines of the EqualTiles cells (order chosen as the reader chooses it) in the view.
+    // Cells are squares of the HEALPix face plane; their edges are curved on the map.
+    function gridLines(map, minOrder, maxOrder) {
+      const b = map.getBounds(), z = map.getZoom();
+      const order = chooseOrder(z, map.getCenter().lat, minOrder, maxOrder);
+      const n = 2 ** order;
+      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
+      for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
+        const [u, v] = lonLatToPlane(b.getWest() + (b.getEast() - b.getWest()) * i / 24, b.getSouth() + (b.getNorth() - b.getSouth()) * j / 24);
+        u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+      }
+      const features = [];
+      const x0 = Math.floor(u0 * n), x1 = Math.floor(u1 * n), y0 = Math.floor(v0 * n), y1 = Math.floor(v1 * n);
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 2500) return {order, type: 'FeatureCollection', features};
+      const steps = 8;
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const ring = [];
+        const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]];
+        for (let c = 0; c < 4; c++) for (let t = 0; t < steps; t++) {
+          const a = corners[c], d = corners[c + 1];
+          ring.push(planeToLonLat((a[0] + (d[0] - a[0]) * t / steps) / n, (a[1] + (d[1] - a[1]) * t / steps) / n));
+        }
+        if (ring.some(p => p === null)) continue;
+        ring.push(ring[0]);
+        features.push({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: ring}});
+      }
+      return {order, type: 'FeatureCollection', features};
+    }
 
     function go(next) {
       const q = new URLSearchParams(location.search);
@@ -96,6 +130,23 @@
 
       const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0, hash: false});
       window.mixMap = map; // for checks from the console
+      if (gridOn) {
+        const button = document.getElementById('grid');
+        const update = () => {
+          const g = gridLines(map, catalog.minOrder, catalog.maxOrder);
+          map.getSource('equaltiles-grid').setData(g);
+          button.textContent = `grid · order ${g.order}`;
+        };
+        map.on('load', () => {
+          map.addSource('equaltiles-grid', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+          map.addLayer({
+            id: 'equaltiles-grid', type: 'line', source: 'equaltiles-grid',
+            paint: {'line-color': styleName === 'nightsky' ? '#f0c27f' : '#a8540a', 'line-opacity': 0.55, 'line-width': 1.5}
+          });
+          update();
+          map.on('moveend', update);
+        });
+      }
       map.addControl(new maplibregl.NavigationControl({showCompass: false}));
       map.addControl(new maplibregl.ScaleControl());
       map.on('error', event => fail(event.error));
