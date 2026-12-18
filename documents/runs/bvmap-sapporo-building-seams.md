@@ -1,9 +1,9 @@
 # Sapporo bvmap building seams
 
-Issue #43. The pilot joined **9 pairs** in the 16-tile Sapporo sample.
-Each accepted pair matched one PLATEAU building. The other 8,575 source
-records were identical in the trial output. The normal mix bake and the
-published Sapporo bundle continued to use the existing inputs.
+Issue #43. Joining from source geometry alone gives **178 pairs** in the
+16-tile Sapporo sample. Requiring both reference sources gives nine.
+The experiment weighs visible source cuts more heavily and keeps the
+stricter run available for comparison.
 
 ## Evidence of a shared building
 
@@ -21,7 +21,7 @@ inside the shared buffer must have at least 99.5% intersection over union
 (IoU). Their union must be a valid single polygon with a former outline
 inside it.
 
-A single z15 footprint with the same building code must cover the union
+In the corroborated run, a single z15 footprint with the same building code must cover the union
 with at least 95% IoU. The union must lie inside that z15 tile. One
 independent footprint must also match the union at 95% IoU and cover
 at least 98% of each fragment. Another footprint covering 5% or more of
@@ -57,7 +57,7 @@ an older survey and can miss or generalize buildings. These checks
 support the nine joins in this sample. Citywide accuracy and the true
 count of all joinable buildings remain unknown.
 
-## EqualTiles before and after
+## EqualTiles before and after the corroborated run
 
 | Measure | Before | After |
 | --- | ---: | ---: |
@@ -78,6 +78,47 @@ joined buildings. The gaps to their neighboring buildings remain.
 Starlight at `141.3556364,43.0550472`. Display data: Geospatial
 Information Authority of Japan, optimal vector tiles (bvmap).
 
+## Source geometry alone
+
+The wider run keeps the same code, overlap, tile-cut and ambiguity
+checks. It uses z15 and PLATEAU for auditing. With the two references
+required independently, 30 of the 178 pairs match a unique z15 footprint
+and 48 match a unique PLATEAU footprint. Nine match both.
+
+All 102 pairs of nearby different-ID buildings from the control stayed
+separate. The 178 joins preserve the combined footprint of each pair
+and leave the other 8,237 records unchanged. The estimated internal
+outline removed rises from 342 m to about 4.4 km. Some joins lack a
+reference match, so the rate of incorrect building identities remains
+unknown. The opt-in bake maps 8,415 records, including 3,943 building
+records, and passes the verifier for the same 155 EqualTiles cells.
+
+| Corroborated run | Source geometry alone | Source geometry and reader stitching |
+| --- | --- | --- |
+| ![Vertical Z/X/Y cuts and diagonal EqualTiles cuts](img/bvmap-sapporo-building-seams-corroborated.jpg) | ![The vertical cuts are gone and diagonal cuts remain](img/bvmap-sapporo-building-seams-geometry-only.jpg) | ![The diagonal cuts are also gone](img/bvmap-sapporo-building-seams-reader.jpg) |
+
+Starlight at zoom 19 and `141.3557751,43.0632571`. Both variants also
+drew in nightsky. Display data: Geospatial Information Authority of
+Japan, optimal vector tiles (bvmap).
+
+## Which stage joins each cut
+
+mix joins fragments cut by the source Z/X/Y grid before baking. The
+[reader's stitching proposal](https://github.com/yuiseki/maplibre-gl-equaltiles/pull/3)
+works after projecting the EqualTiles cells into a requested Mercator
+tile and clipping to that output tile, before MVT encoding. In that
+pass, matching polygon shells with exactly reversed shared edges can
+join when the integer area is preserved. It runs within a single
+requested Mercator tile and defaults to off. The proposal compares
+edge geometry, properties and IDs. It does not record which grid
+caused each edge.
+
+The diagonal cuts in the middle image align with the order 15 grid.
+The right image uses the same archive with `stitchFeatures: true`
+in a temporary copy of the site. It uses the checked-in reader build.
+The first two views use the default setting. The current proposal
+head (`1b7fa58`) also passed all 10 stitching tests and type checking.
+
 ## Reproduce
 
 Use [the previous run](bvmap-tile-orientation.md) for the z16 input,
@@ -92,8 +133,9 @@ url=https://flateau.s3.ap-northeast-1.amazonaws.com/data/plateau/2022/buildings2
 curl -fL "$url/01100_sapporo-shi_2020_building_lod0.parquet" -o "$run/sapporo.parquet"
 ogr2ogr -f GeoJSON -spat 141.342 43.050 141.370 43.072 -a_srs EPSG:4326 \
   -select gml_id -dim XY "$run/plateau.geojson" "$run/sapporo.parquet"
-python3 tools/bvmap_building_seams.py "$run/source.geojsonl" "$run/z15.geojsonl" \
-  "$run/plateau.geojson" "$run/joined.geojsonl" "$run/joins.json"
+python3 tools/bvmap_building_seams.py "$run/source.geojsonl" "$run/joined.geojsonl" "$run/joins.json"
+python3 tools/bvmap_building_seams.py "$run/source.geojsonl" "$run/strict.geojsonl" "$run/strict.json" \
+  --parents "$run/z15.geojsonl" --plateau "$run/plateau.geojson"
 python3 -m unittest discover -s tests -p test_bvmap_building_seams.py
 ```
 
