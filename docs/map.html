@@ -113,7 +113,9 @@
       const catalog = await catalogResponse.json();
       const planes = new Set(catalog.layers);
 
-      maplibregl.addProtocol('equaltiles', new Protocol({overview: false, prefetch: false}).tile);
+      maplibregl.addProtocol('equaltiles', new Protocol({
+        overview: false, prefetch: false, stitchFeatures: place.stitchFeatures === true
+      }).tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
       // The committed styles name the plane in the first filter clause; the layer of the bundle is that plane.

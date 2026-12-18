@@ -19,7 +19,8 @@
     {
       "id": "sapporo-bvmap",
       "name": "Sapporo, bvmap",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-2",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-3",
+      "stitchFeatures": true,
       "center": [141.3556, 43.0608],
       "zoom": 16,
       "attribution": "Geospatial Information Authority of Japan, optimal vector tiles (bvmap)"
