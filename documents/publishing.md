@@ -57,9 +57,9 @@ public bucket listing; the first run confirms or corrects this note.
 ## Terms and credit
 
 hfu's decision, 2026-12-19: publish all three, with the source named.
-The credit goes in two places that must agree: the baker's
-`--attribution` (in `index.json`) and `attribution` in `docs/places.json`
-(and the card on the top page).
+The credit goes in places that must agree: the baker's `--attribution`
+(written into the metadata of each `.pmtiles`, not into `index.json`) and
+`attribution` in `docs/places.json` (and the card on the top page).
 
 | Bundle | Credit |
 | --- | --- |

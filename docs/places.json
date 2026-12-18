@@ -3,7 +3,7 @@
     {
       "id": "tallinn-etak",
       "name": "Tallinn Old Town, ETAK",
-      "bundle": "data/etak-tallinn",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/etak-tallinn-1",
       "center": [24.746, 59.4395],
       "zoom": 16,
       "attribution": "Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18)"
@@ -11,7 +11,7 @@
     {
       "id": "tallinn-overture",
       "name": "Tallinn Old Town, Overture",
-      "bundle": "data/overture-tallinn",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/overture-tallinn-1",
       "center": [24.746, 59.4395],
       "zoom": 16,
       "attribution": "Overture Maps Foundation, OpenStreetMap contributors (ODbL), others"
@@ -19,7 +19,7 @@
     {
       "id": "sapporo-bvmap",
       "name": "Sapporo, bvmap",
-      "bundle": "data/bvmap-sapporo",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-1",
       "center": [141.3556, 43.0608],
       "zoom": 16,
       "attribution": "Geospatial Information Authority of Japan, optimal vector tiles (bvmap)"
