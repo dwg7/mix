@@ -78,7 +78,7 @@ class Transcode(unittest.TestCase):
                 self.assertNotIn("source-layer", layer, layer["id"])
 
     def test_no_row_mixes_explicit_and_pattern_codes(self):
-        for m in ("bvmap", "overture"):
+        for m in ("bvmap", "overture", "etak"):
             for r in csv.DictReader(open(os.path.join(ROOT, f"mappings/{m}.csv"), encoding="utf-8")):
                 kinds = {t.endswith("*") for t in r["codes"].split()}
                 self.assertEqual(len(kinds), 1, r)
@@ -86,9 +86,29 @@ class Transcode(unittest.TestCase):
     def test_every_row_names_a_known_plane(self):
         planes = {"zone", "contour", "stream", "boundary", "transport", "building",
                   "works", "zone-outline", "label"}
-        for m in ("bvmap", "overture"):
+        for m in ("bvmap", "overture", "etak"):
             for r in csv.DictReader(open(os.path.join(ROOT, f"mappings/{m}.csv"), encoding="utf-8")):
                 self.assertIn(r["plane"], planes, r)
+
+    def test_etak_rules(self):
+        line = {"type": "LineString", "coordinates": [[0, 0], [1, 1]]}
+        def ft(layer, **p):
+            return {"type": "Feature", "geometry": line, "properties": dict(_layer=layer, **p)}
+        src = [ft("e_501_tee_j", tyyp=50, tahtsus=997, a_tasand=1, l_tasand=1, nimetus="Pikk"),
+               ft("e_501_tee_j", tyyp=50, tahtsus=10, a_tasand=-1, l_tasand=0),
+               ft("e_501_tee_j", tyyp=70, tahtsus=997, a_tasand=0, l_tasand=0),
+               ft("e_999_new_j", tyyp=1)]
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "s.geojsonl")
+            open(sp, "w").write("\n".join(json.dumps(x) for x in src) + "\n")
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools/transcode.py"), sp,
+                            os.path.join(ROOT, "mappings/etak.csv"), d, "etak"], check=True, capture_output=True)
+            out = [json.loads(l)["properties"] for l in open(os.path.join(d, "yozora.geojsonl"))]
+            rep = json.load(open(os.path.join(d, "report.json")))
+        self.assertEqual((out[0]["rank"], out[0]["state"], out[0]["level"], out[0]["name"]), (0.4, "bridge", 1, "Pikk"))
+        self.assertEqual((out[1]["rank"], out[1]["state"]), (0.9, "surface"))  # ends on different levels
+        self.assertEqual(out[2]["rank"], 0.1)
+        self.assertEqual((rep["features_out"], rep["features_unmapped"]), (3, 1))
 
     def test_overture_rules(self):
         def ft(type_, geom, **p):

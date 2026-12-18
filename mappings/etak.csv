@@ -1,0 +1,44 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+e_201_meri_a,*,Polygon,zone,water,none,0,surface,source-spec,mappings/etak-inventory.md: Sea.
+e_202_seisuveekogu_a,*,Polygon,zone,water,none,0,surface,source-spec,mappings/etak-inventory.md: Standing water.
+e_203_vooluveekogu_a,*,Polygon,zone,water,none,0,surface,source-spec,mappings/etak-inventory.md: Watercourses wider than 8 m.
+e_301_muu_kolvik_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: green space and wasteland.
+e_301_muu_kolvik_ka,*,Polygon,zone,settlement,none,0,surface,provisional,"mappings/etak-inventory.md: cemeteries, ports, airfields, landfills, sports complexes, quarries."
+e_302_ou_a,*,Polygon,zone,settlement,none,0,surface,provisional,mappings/etak-inventory.md: private and industrial yards.
+e_303_haritav_maa_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Fields and horticultural land.
+e_304_lage_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Open land.
+e_305_puittaimestik_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Forest and scrub.
+e_306_margala_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Wetlands.
+e_306_margala_ka,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Reed beds.
+e_307_turbavali_a,*,Polygon,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: Peat fields.
+e_305_puittaimestik_j,*,LineString,zone,landcover,none,0,surface,provisional,"mappings/etak-inventory.md: rows of trees or shrubs. Linear cover, as Overture tree_row; not drawn."
+e_503_siht_j,*,LineString,zone,landcover,none,0,surface,provisional,mappings/etak-inventory.md: forest cutlines. Linear; not drawn.
+e_102_nolv_j,*,LineString,contour,landform-line,none,0,surface,source-spec,"mappings/etak-inventory.md: slopes, natural cliffs, quarry edges. As bvmap landform lines."
+e_103_pinnavorm_j,*,LineString,contour,landform-line,none,0,surface,provisional,"mappings/etak-inventory.md: ditches, embankments, waterfalls."
+e_203_vooluveekogu_j,*,LineString,stream,river-centerline,none,0,surface,source-spec,"mappings/etak-inventory.md: rivers, canals, streams, ditches."
+e_204_kaldajoon_j,*,LineString,stream,coastline,none,0,surface,provisional,mappings/etak-inventory.md: shorelines. Class coastline as bvmap Cstline.
+e_206_truup_j,*,LineString,stream,river-centerline,none,0,tunnel,provisional,mappings/etak-inventory.md: culverts; a water line under a road.
+e_501_tee_j,10 50 70 80,LineString,transport,road,etak-road,etak-level,etak-level,source-spec,"mappings/etak-inventory.md: roads and streets. tyyp: 10 main road, 50 street, 70 track, 80 light-traffic way. Rank from tahtsus, else tyyp."
+e_501_tee_j,*,LineString,transport,road,etak-road,etak-level,etak-level,provisional,Road types not seen in the sample.
+e_501_tee_a,*,Polygon,transport,road-component,none,0,surface,provisional,mappings/etak-inventory.md: road areas and open squares. As bvmap RdCompt.
+e_502_roobastee_j,10 40,LineString,transport,rail,etak-rail,0,surface,source-spec,"mappings/etak-inventory.md: railways. tyyp 10 broad gauge, 40 tram."
+e_502_roobastee_j,*,LineString,transport,rail,const:0.5,0,surface,provisional,Rail types not seen in the sample.
+e_401_hoone_ka,10 20 30 40 50,Polygon,building,building,none,0,surface,source-spec,"mappings/etak-inventory.md: buildings, foundations, ruins, under construction. tyyp stays in src_code."
+e_401_hoone_ka,*,Polygon,building,building,none,0,surface,provisional,Building types not seen in the sample.
+e_404_maaalune_hoone_ka,*,Polygon,building,building,none,0,underground,provisional,mappings/etak-inventory.md: underground structures such as cellars and garages.
+e_403_muu_rajatis_ka,*,Polygon,works,structure,none,0,surface,provisional,"mappings/etak-inventory.md: greenhouses, shelters, other structures."
+e_405_piire_j,*,LineString,works,structure,none,0,surface,provisional,mappings/etak-inventory.md: fences and walls. bvmap has no layer for them; Overture maps them to the same class.
+e_205_hudrotehniline_rajatis_j,*,LineString,works,structure,none,0,surface,provisional,"mappings/etak-inventory.md: piers, dams, boat jetties."
+e_505_liikluskorralduslik_rajatis_j,50,LineString,works,structure,none,0,tunnel,source-spec,mappings/etak-inventory.md: tunnel (tyyp 50).
+e_505_liikluskorralduslik_rajatis_j,*,LineString,works,structure,none,0,surface,provisional,"mappings/etak-inventory.md: crossings, road barriers, footbridges."
+e_505_liikluskorralduslik_rajatis_ka,*,Polygon,works,structure,none,1,bridge,provisional,mappings/etak-inventory.md: bridges and viaducts. Level 1 is a judgment; ETAK gives no level here.
+e_601_elektriliin_j,*,LineString,works,power-line,none,0,surface,source-spec,mappings/etak-inventory.md: power lines of 1 kV and above.
+e_603_torujuhe_j,*,LineString,works,structure,none,0,surface,provisional,mappings/etak-inventory.md: above-ground pipelines.
+e_402_korgrajatis_p,*,Point,label,symbol,const:0.4,0,none,provisional,"mappings/etak-inventory.md: Towers, chimneys, masts. Points are symbols (hfu); rank is an importance tier."
+e_301_muu_kolvik_p,*,Point,label,symbol,const:0.3,0,none,provisional,mappings/etak-inventory.md: Graves and monuments. Points are symbols (hfu); rank is an importance tier.
+e_602_tehnopaigaldis_p,*,Point,label,symbol,const:0.1,0,none,provisional,"mappings/etak-inventory.md: Transformers, turbines, tanks. Points are symbols (hfu); rank is an importance tier."
+e_403_muu_rajatis_p,*,Point,label,symbol,const:0.1,0,none,provisional,mappings/etak-inventory.md: Other structures. Points are symbols (hfu); rank is an importance tier.
+e_305_puittaimestik_p,*,Point,label,symbol,const:0.1,0,none,provisional,mappings/etak-inventory.md: Single trees and groves. Points are symbols (hfu); rank is an importance tier.
+e_101_kivi_p,*,Point,label,symbol,const:0.1,0,none,provisional,mappings/etak-inventory.md: Boulders. Points are symbols (hfu); rank is an importance tier.
+e_103_pinnavorm_p,*,Point,label,symbol,const:0.1,0,none,provisional,"mappings/etak-inventory.md: Pits, mounds, caves. Points are symbols (hfu); rank is an importance tier."
+e_202_seisuveekogu_p,*,Point,label,symbol,const:0.2,0,none,provisional,mappings/etak-inventory.md: Springs. Points are symbols (hfu); rank is an importance tier.
