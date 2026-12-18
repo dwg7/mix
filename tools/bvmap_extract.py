@@ -18,7 +18,8 @@ URL = "https://stars.optgeo.org/bvmap/{z}/{x}/{y}"
 def lonlat(z, x, y, px, py, extent):
     n = 2 ** z
     lon = (x + px / extent) / n * 360 - 180
-    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + (1 - py / extent)) / n))))
+    # The decoder keeps MVT Y down, with zero at the north edge.
+    lat = math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * (y + py / extent) / n))))
     return [round(lon, 7), round(lat, 7)]
 
 def conv(g, f):
@@ -31,7 +32,8 @@ def conv(g, f):
 
 def fetch(url, cache):
     if os.path.exists(cache):
-        return open(cache, "rb").read() or None
+        with open(cache, "rb") as cached:
+            return cached.read() or None
     try:
         d = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "mix-transcoder"}), timeout=30).read()
     except urllib.error.HTTPError as e:
