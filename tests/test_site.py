@@ -33,6 +33,27 @@ class SiteTest(unittest.TestCase):
         for src in re.findall(r'<img src="([^"]+)"', html):
             self.assertTrue((DOCS / src).is_file(), src)
 
+    def test_base_map_is_configured_with_its_credit(self):
+        base = json.loads((DOCS / "places.json").read_text())["base"]
+        for key in ("name", "bundle", "seamZoom", "credit", "attribution"):
+            self.assertTrue(base.get(key), key)
+        self.assertTrue(base["bundle"].startswith("https://"))
+        self.assertIn(base["name"], (DOCS / "index.html").read_text())
+
+    def test_map_page_keeps_later_minzoom_and_refuses_other_cuts(self):
+        html = (DOCS / "map.html").read_text()
+        # Layers that start later than the seam (rail track, road edge) keep their own minzoom.
+        self.assertIn("Math.max(layer.minzoom ?? 0, seam)", html)
+        # A bundle cut by authalic latitude (A) is refused, not drawn about 12 km off.
+        self.assertIn("assertGeodetic(catalog,", html)
+        self.assertIn("assertGeodetic(baseCatalog,", html)
+
+    def test_style_layers_used_for_base_colours_exist(self):
+        ids = {l["id"] for l in json.loads((DOCS / "styles/yozora-nightsky.json").read_text())["layers"]}
+        html = (DOCS / "map.html").read_text()
+        for layer_id in re.findall(r"paint\('([0-9a-z-]+)'", html):
+            self.assertIn(layer_id, ids, layer_id)
+
     def test_vendored_reader_has_its_licence(self):
         self.assertTrue((DOCS / "vendor/equaltiles/index.js").is_file())
         self.assertIn("MIT", (DOCS / "vendor/equaltiles/LICENSE").read_text()[:20])
