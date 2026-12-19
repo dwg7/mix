@@ -16,7 +16,7 @@ and E (ellipsoid), which are not used.
 |---|---|---|
 | EqualTiles SPEC v0.1, written | G | SPEC §2: "Latitude is geodetic latitude on WGS84", z = sin(latitude). `main` and the branch `lod2-spec-data` say the same; the last spec commit is 2026-12-08 |
 | Maintainer's direction, not written | A | hfu, 2026-12-19. Not in the public spec, branches, commits or issues |
-| dorayaki, Nagasaki prefecture production bake (started 2026-12-17) | A | reported by the dorayaki orchestration session on 2026-12-19, from `src/equaltiles/geo.ts` on its unpushed branch `claude/dorayaki-equaltiles-sasebo`; mix has not read that file. Its earlier trials (Sasebo, NYC Midtown) are G |
+| dorayaki, Nagasaki prefecture bake, in progress and not published (started 2026-12-17) | A | reported by the dorayaki orchestration session and by hfu in UNopenGIS/7#1043 on 2026-12-19, from `src/equaltiles/geo.ts` on its unpushed branch `claude/dorayaki-equaltiles-sasebo`; mix has not read that file. Its earlier trials (Sasebo, NYC Midtown) are G |
 | Public base map `osm-world-base-mlt` (made 2026-12-05) | G | measured, see below |
 | mix: baker, reader, the three bundles | G | `healpix.js` `lonLatToXYF` uses `sin(lat)` on the input; no authalic code exists |
 
@@ -60,6 +60,15 @@ vertices (median 0.1 m). Decoded as A, the median is 11.7 km.
   ellipsoid area element, (1−e²)/(1−e²z²)², and is not checked against another
   source. A removes the spread. The name "equal-area" in the README and on the site
   is the EqualTiles name; this note is where the exact statement lives.
+
+## Open: which ellipsoid constants
+
+The spec and the dorayaki A use WGS84 (f = 1/298.257223563). hfu has asked in
+UNopenGIS/7#1043 whether to take GRS80 (f = 1/298.257222101), the Japanese survey
+law ellipsoid, for A. The effect is below the data: the polar radius differs by
+0.105 mm and the authalic latitude, which draws the tile edges, by at most
+6.3×10⁻¹⁰ degrees (0.07 mm); both recomputed by mix. It is a choice to be made
+once, in the spec, and written into the metadata. G does not depend on it.
 
 ## Rules for mix
 
