@@ -13,6 +13,7 @@
       position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
       max-width: calc(100% - 70px); padding: 8px 10px; border-radius: 9px; background: #141917e6; color: #eef0ea;
     }
+    .bar[hidden] { display: none; }
     .bar a { color: #f0c27f; font-weight: 700; text-decoration: none; }
     .bar select, .bar button { font: inherit; color: #eef0ea; background: #202820; border: 1px solid #ffffff33; border-radius: 6px; padding: 3px 8px; }
     .bar button[aria-pressed="true"] { background: #eab969; color: #17190f; border-color: #eab969; }
@@ -39,6 +40,8 @@
     import {Protocol, chooseOrder, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
+    const embedded = query.get('embed') === '1' && window.parent !== window;
+    document.querySelector('.bar').hidden = embedded;
     const status = document.getElementById('status');
     const select = document.getElementById('place');
     const hash = new URLSearchParams(location.hash.slice(1));
@@ -131,7 +134,10 @@
       });
 
       const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0, hash: false});
-      window.mixMap = map; // for checks from the console
+      window.mixMap = map; // for checks from the console and the comparison page
+      if (embedded) {
+        map.once('load', () => window.parent.postMessage('mix-compare-map-ready', location.origin));
+      }
       if (gridOn) {
         const button = document.getElementById('grid');
         const update = () => {
