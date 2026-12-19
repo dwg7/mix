@@ -39,7 +39,9 @@
     <div class="controls" role="group" aria-label="Comparison controls">
       <button type="button" data-style="nightsky" aria-pressed="true">nightsky</button>
       <button type="button" data-style="starlight" aria-pressed="false">starlight</button>
-      <button type="button" id="reset">Reset view</button>
+      <button type="button" data-view="old-town">Old Town</button>
+      <button type="button" data-view="pond">Snelli Pond</button>
+      <button type="button" data-view="harbour">Harbour</button>
     </div>
   </header>
   <div class="maps">
@@ -60,6 +62,7 @@
   const buttons = [...document.querySelectorAll('button[data-style]')];
   const archiveBase = 'https://data.source.coop/smartmaps/foil4gr1/mix';
   const openingView = { center: [24.746, 59.4395], zoom: 17, pitch: 0, bearing: 0 };
+  const centers = { 'old-town': openingView.center, pond: [24.7375, 59.4378], harbour: [24.749, 59.4456] };
   const maps = new Map();
   let camera = openingView;
   let syncing = false;
@@ -104,7 +107,7 @@
       const source = frame.dataset.source;
       const query = new URLSearchParams({
         place: 'tallinn-' + source,
-        bundle: archiveBase + '/' + source + '-tallinn-compare-1',
+        bundle: archiveBase + '/' + source + '-tallinn-compare-1/order15',
         style, embed: '1', c: camera.center.join(','), z: String(camera.zoom),
       });
       frame.src = 'map.html?' + query;
@@ -121,7 +124,11 @@
       loadStyle();
     });
   }
-  document.getElementById('reset').addEventListener('click', () => updateCamera(openingView));
+  for (const button of document.querySelectorAll('button[data-view]')) {
+    button.addEventListener('click', () => updateCamera({
+      ...openingView, center: centers[button.dataset.view],
+    }));
+  }
   loadStyle();
 </script>
 </body>
