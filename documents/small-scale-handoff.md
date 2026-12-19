@@ -49,15 +49,24 @@ Why 12 | 13:
 5. **Ask the maintainer.** A public page would read a 33 GB bundle from the
    maintainer's host. hfu asks before the site does so.
 
+## Seam test (2026-12-20)
+
+`documents/runs/base-map-seam-test.md`. The two bundles draw in one map with two
+`Protocol` instances (the second with its own `scheme`). The switch at zoom 15 works,
+with no empty tiles. One finding changes the rules:
+
+6. **Keep the base map underneath above zoom 15.** A mix bundle covers a small area;
+   outside it a plain switch at zoom 15 draws nothing. The base map stays on
+   (enlarged from order 12) and the mix layers draw over it. Muting the base map
+   above zoom 15 is not tested.
+
 ## Not decided here
 
-- Whether the page draws the base map and a mix bundle together (two protocols
-  in one map; not tried) or switches by zoom.
-- The look of the base-map style, and whether a cross-fade over zoom 14 to 15 is wanted.
+- The look of the base-map style, and whether a cross-fade over zoom 14.5 to 15.5 is wanted.
 - Whether to bake Overture from order 13 with thinning, or to accept the exception.
+- Whether to mute the base map under the mix layers above zoom 15.
 
-## Next test
+## Next
 
-Draw `osm-world-base-mlt` under the Tallinn page for zoom 10 to 15 and look
-at the seam at zoom 14 to 15. Read-only. If it works, open a PR with the page
-change.
+If hfu agrees, a PR changes the map page to draw the base map under the mix
+bundle, with its credit, after the maintainer has been asked.

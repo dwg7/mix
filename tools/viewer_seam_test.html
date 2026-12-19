@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>seam test: base map and a mix bundle in one map</title>
+<!-- Test page for documents/runs/base-map-seam-test.md. Serve the repository root over HTTP
+     (the reader needs Range requests), open /tools/viewer_seam_test.html?mode=switch|overlap|base|mix&z=..&c=lon,lat&sz=15 -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
+<style>html,body,#map{margin:0;height:100%}#info{position:absolute;top:8px;left:8px;background:#000a;color:#eee;font:12px monospace;padding:6px 8px;z-index:2}</style>
+<div id="map"></div><div id="info"></div>
+<script type="module">
+import {Protocol} from '../docs/vendor/equaltiles/index.js';
+try {
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'switch';           // switch | overlap | base | mix
+const sz = Number(q.get('sz') || 15);              // zoom where the mix bundle takes over
+const center = (q.get('c') || '24.746,59.4395').split(',').map(Number);
+const zoom = Number(q.get('z') || 14);
+const MIX = 'https://data.source.coop/smartmaps/foil4gr1/mix/etak-tallinn-1';
+const BASE = 'https://tiles.equaltiles.org/osm-world-base-mlt';
+const style = await (await fetch('../docs/styles/yozora-nightsky.json')).json();
+const catalog = await (await fetch(`${MIX}/index.json`)).json();
+const baseCatalog = await (await fetch(`${BASE}/index.json`)).json();
+maplibregl.addProtocol('equaltiles', new Protocol({overview: false, prefetch: false}).tile);
+maplibregl.addProtocol('eqbase', new Protocol({scheme: 'eqbase', overview: false, prefetch: false}).tile);
+style.sources.yozora = {type: 'vector', url: `equaltiles://${MIX}`, attribution: 'ETAK'};
+style.sources.base = {type: 'vector', url: `eqbase://${BASE}`, attribution: baseCatalog.attribution};
+const planes = new Set(catalog.layers);
+const mixLayers = style.layers.filter(l => l.source === 'yozora').filter(l => { l['source-layer'] = l.filter[1][2]; return planes.has(l['source-layer']); });
+const bg = style.layers.filter(l => l.source !== 'yozora');
+const poly = ['==', ['geometry-type'], 'Polygon'], line = ['==', ['geometry-type'], 'LineString'];
+const baseLayers = [
+  {id: 'b-earth', type: 'fill', source: 'base', 'source-layer': 'earth', filter: poly, paint: {'fill-color': '#26302b'}},
+  {id: 'b-landuse', type: 'fill', source: 'base', 'source-layer': 'landuse', filter: poly, paint: {'fill-color': '#2e3d33'}},
+  {id: 'b-water', type: 'fill', source: 'base', 'source-layer': 'water', filter: poly, paint: {'fill-color': '#1d3b52'}},
+  {id: 'b-rail', type: 'line', source: 'base', 'source-layer': 'roads', filter: ['==', ['get', 'kind'], 'rail'], paint: {'line-color': '#9aa', 'line-width': 1}},
+  {id: 'b-minor', type: 'line', source: 'base', 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['minor_road', 'path']]], paint: {'line-color': '#c8b27a', 'line-width': 1}},
+  {id: 'b-major', type: 'line', source: 'base', 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['major_road', 'highway']]], paint: {'line-color': '#f0c27f', 'line-width': 2}}
+];
+if (mode === 'switch') { for (const l of baseLayers) l.maxzoom = sz; for (const l of mixLayers) l.minzoom = sz; }
+const keepBase = mode !== 'mix', keepMix = mode !== 'base';
+style.layers = [...bg, ...(keepBase ? baseLayers : []), ...(keepMix ? mixLayers : [])];
+const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0});
+window.mixMap = map;
+const info = document.getElementById('info');
+const upd = () => info.textContent = `${mode} sz=${sz} z=${map.getZoom().toFixed(2)}`;
+map.on('move', upd); upd();
+} catch (e) { document.getElementById('info').textContent = 'ERR ' + e.message; }
+</script>
