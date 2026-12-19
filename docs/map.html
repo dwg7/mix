@@ -157,8 +157,9 @@
       assertGeodetic(catalog, `bundle of ${place.name}`);
       const planes = new Set(catalog.layers);
 
+      const stitchFeatures = place.stitchFeatures === true || (embedded && query.get('stitch') === '1');
       maplibregl.addProtocol('equaltiles', new Protocol({
-        overview: false, prefetch: false, stitchFeatures: place.stitchFeatures === true
+        overview: false, prefetch: false, stitchFeatures
       }).tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
