@@ -1,6 +1,6 @@
 # Small scales: hand-over from osm-world-base-mlt to mix
 
-Status: **proposal** for hfu. Issue dwg7/mix#52. Measurements:
+Status: **decided and built** (2026-12-20, hfu: the maintainer has been told; the page change and the look are done, see below). Issue dwg7/mix#52. Measurements:
 `documents/runs/base-map-latitude-and-seam.md`.
 
 ## Scope
@@ -40,10 +40,10 @@ Why 12 | 13:
 2. **Exception, per source and written down:** a source that cannot be thinned
    under the cap at order 13 may start at 14 or 15. Then the base map is drawn
    enlarged over the gap, and the seam for that source is at that order.
-3. **Pin the base map.** Its `index.json` `made` is 2026-12-05 (G). If it is baked again
-   as A, a G reader would draw it about 12 km off. The page checks `made` before it
-   reads the bundle, and until A is supported a different `made` is a stop, not a
-   guess. See `documents/equaltiles-g-and-a.md`.
+3. **Refuse a base map that is not G.** Its `index.json` `made` is 2026-12-05 (G). If
+   it is baked again as A, a G reader would draw it about 12 km off. The page reads
+   the cut from the catalog (`latitude` or `cut`; no field means geodetic) and refuses
+   anything but geodetic. See `documents/equaltiles-g-and-a.md`.
 4. **Credit.** The attribution string in the base map's `index.json` (OpenStreetMap,
    ODbL) is shown wherever the base map is shown.
 5. **Ask the maintainer.** A public page would read a 33 GB bundle from the
@@ -60,13 +60,28 @@ with no empty tiles. One finding changes the rules:
    (enlarged from order 12) and the mix layers draw over it. Muting the base map
    above zoom 15 is not tested.
 
-## Not decided here
+## Decided and built (2026-12-20)
 
-- The look of the base-map style, and whether a cross-fade over zoom 14.5 to 15.5 is wanted.
-- Whether to bake Overture from order 13 with thinning, or to accept the exception.
-- Whether to mute the base map under the mix layers above zoom 15.
+- **Look.** The base map has no style of its own. Its five layers use colours read
+  from the yozora style, and its roads take the colour of the mix road casing, so
+  they sit unseen under the mix roads. No muting and no cross-fade: the base roads
+  coincide with the mix roads (median 0.1 m), so there is nothing to mute, and the
+  mix layers appear at zoom 15 as the new information (buildings, zones, labels).
+- **Seam.** The mix layers start at zoom 15 (order 13); the base map stays on at
+  every zoom, enlarged from order 12 beyond zoom 14. Layers that start later keep
+  their own start.
+- **Guard.** Rule 3 is carried out by the cut, not by `made`: a bundle whose
+  catalog says `authalic` is refused; a catalog without the field is G. The base
+  map's `made` (2026-12-05) is recorded here only.
+- **Credit.** The base map's own attribution and the place's, on the map and in the
+  footer of the top page.
+- **Where.** `docs/map.html`, `docs/places.json` (`base`), `docs/index.html`,
+  `documents/site.md`.
 
-## Next
+## Left open
 
-If hfu agrees, a PR changes the map page to draw the base map under the mix
-bundle, with its credit, after the maintainer has been asked.
+- Overture from order 13 with thinning (2.0 MB at order 13, 613 KB at 14 without it;
+  not measured thinned). Overture's first order is 15 and the page works with it.
+- Naming and writing the cut in the bundle `index.json` and metadata of our own
+  bundles (`documents/equaltiles-g-and-a.md`).
+- A cross-fade, if the jump at zoom 15 turns out to matter to viewers.

@@ -1,4 +1,11 @@
 {
+  "base": {
+    "name": "osm-world-base-mlt",
+    "bundle": "https://tiles.equaltiles.org/osm-world-base-mlt",
+    "seamZoom": 15,
+    "credit": "EqualTiles base map osm-world-base-mlt by Kenji Yoshida; data OpenStreetMap contributors, ODbL",
+    "attribution": "OpenStreetMap contributors, ODbL"
+  },
   "places": [
     {
       "id": "tallinn-etak",

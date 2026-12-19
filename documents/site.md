@@ -11,14 +11,38 @@ top page is plain HTML with no script.
 | --- | --- |
 | `docs/index.html` | Top page: what mix is, the nine planes, one card per place and source. |
 | `docs/map.html` | Map page. Reads `places.json`, one EqualTiles bundle, and `styles/`. Chooses place, `nightsky` or `starlight`. |
-| `docs/places.json` | Per place: id, name, `bundle` (path or full URL), centre, zoom, attribution string for the map. |
+| `docs/places.json` | `base`: the small-scale base map (see below). Per place: id, name, `bundle` (path or full URL), centre, zoom, attribution string for the map. |
 | `docs/styles/` | Copies of `styles/yozora-*.json`. `tests/test_site.py` fails if they differ. |
 | `docs/vendor/equaltiles/` | The EqualTiles reader build (MIT), with its licence and its provenance. |
 | `docs/img/` | Card pictures, copied from `documents/runs/img/`. |
 
-URL parameters of the map page: `place`, `style`, `c=lon,lat`, `z`, and
-`bundle` (overrides `places.json`). If the bundle cannot be read, the page
-says so on the map.
+URL parameters of the map page: `place`, `style`, `c=lon,lat`, `z`, `grid=1`,
+`bundle` (overrides `places.json`), `base=0` (no base map) and `basebundle`
+(overrides the base map URL). If the bundle cannot be read, the page says so
+on the map.
+
+## Small scales: the base map
+
+Since 2026-12-20 the map page draws the EqualTiles base map
+`osm-world-base-mlt` (Kenji Yoshida; data OpenStreetMap contributors, ODbL)
+under the mix layers. hfu has told the maintainer that the public site reads it.
+The decision and the tests: [small-scale-handoff.md](small-scale-handoff.md),
+[seam test](runs/base-map-seam-test.md).
+
+- The base map is on at every zoom. The mix layers start at zoom 15 (order 13);
+  layers that already start later (rail track 16, road edge and component 17)
+  keep their own start.
+- The base map has its own five layers (earth, landuse, water, roads). Its
+  colours are taken from the yozora style (land, land cover, water, road casing,
+  rail), so one style change moves both. Its roads lie under the mix roads in the
+  same colour as their casing.
+- Both credits show on the map: the base map's own and the place's.
+- A bundle whose catalog says it is cut by authalic latitude (`latitude` or
+  `cut` other than `geodetic`) is refused. A bundle without the field is G
+  ([equaltiles-g-and-a.md](equaltiles-g-and-a.md)). If the base map cannot be
+  used, the map still draws the mix bundle and a note says why.
+- Not tested: a phone-sized window; the base map under places other than the
+  three.
 
 ## Where the tiles are
 
