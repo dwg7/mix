@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tallinn Old Town comparison · mix</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; background: #141917; color: #eef0ea; }
+    main { max-width: 1600px; margin: auto; padding: 20px clamp(12px, 3vw, 36px); }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+    a { color: #f0c27f; }
+    .home { font-weight: 700; text-decoration: none; }
+    h1 { font-size: clamp(25px, 4vw, 40px); line-height: 1.15; margin: 4px 0; }
+    p { margin: 4px 0; color: #cfd5cd; font-size: 14px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { font: inherit; font-size: 14px; color: #eef0ea; background: #202820; border: 1px solid #ffffff33; border-radius: 6px; padding: 6px 10px; }
+    button[aria-pressed="true"] { background: #eab969; color: #17190f; border-color: #eab969; }
+    .maps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+    section { border: 1px solid #ffffff22; border-radius: 9px; overflow: hidden; }
+    h2 { font-size: 16px; margin: 0; padding: 8px 12px; background: #202820; }
+    iframe { display: block; width: 100%; height: clamp(330px, 69vh, 740px); border: 0; }
+    footer { margin-top: 12px; font-size: 13px; color: #b6c1b7; }
+    @media (max-width: 660px) {
+      .maps { grid-template-columns: minmax(0, 1fr); }
+      iframe { height: clamp(190px, 37vh, 370px); }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <a class="home" href="./">mix</a>
+      <h1>Tallinn Old Town</h1>
+      <p>Same view and style · EqualTiles G, order 15</p>
+    </div>
+    <div class="controls" role="group" aria-label="Comparison controls">
+      <button type="button" data-style="nightsky" aria-pressed="true">nightsky</button>
+      <button type="button" data-style="starlight" aria-pressed="false">starlight</button>
+      <button type="button" id="reset">Reset view</button>
+    </div>
+  </header>
+  <div class="maps">
+    <section aria-labelledby="etak">
+      <h2 id="etak">ETAK · Estonian Topographic Database</h2>
+      <iframe title="Tallinn Old Town from ETAK" data-source="etak"></iframe>
+    </section>
+    <section aria-labelledby="overture">
+      <h2 id="overture">Overture Maps</h2>
+      <iframe title="Tallinn Old Town from Overture" data-source="overture"></iframe>
+    </section>
+  </div>
+  <footer><a href="https://github.com/dwg7/mix/blob/main/documents/runs/tallinn-source-comparison.md">Building, road and water comparison</a> · Overture includes OpenStreetMap data under the <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>.</footer>
+  <noscript>The map comparison requires JavaScript.</noscript>
+</main>
+<script type="module">
+  const frames = [...document.querySelectorAll('iframe[data-source]')];
+  const buttons = [...document.querySelectorAll('button[data-style]')];
+  const archiveBase = 'https://data.source.coop/smartmaps/foil4gr1/mix';
+  const openingView = { center: [24.746, 59.4395], zoom: 17, pitch: 0, bearing: 0 };
+  const maps = new Map();
+  let camera = openingView;
+  let syncing = false;
+  let style = new URLSearchParams(location.search).get('style') === 'starlight' ? 'starlight' : 'nightsky';
+
+  function updateCamera(next, source) {
+    camera = next;
+    syncing = true;
+    try {
+      for (const map of maps.values()) {
+        if (map !== source) map.jumpTo(camera);
+      }
+    } finally {
+      syncing = false;
+    }
+  }
+
+  window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin || event.data !== 'mix-compare-map-ready') return;
+    const frame = frames.find(item => item.contentWindow === event.source);
+    const map = frame?.contentWindow.mixMap;
+    if (!map || maps.has(frame)) return;
+    maps.set(frame, map);
+    updateCamera(camera);
+    map.on('move', () => {
+      if (syncing || maps.get(frame) !== map) return;
+      updateCamera({
+        center: map.getCenter().toArray(),
+        zoom: map.getZoom(),
+        bearing: map.getBearing(),
+        pitch: map.getPitch(),
+      }, map);
+    });
+  });
+
+  function loadStyle() {
+    maps.clear();
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.style === style));
+    }
+    for (const frame of frames) {
+      const source = frame.dataset.source;
+      const query = new URLSearchParams({
+        place: 'tallinn-' + source,
+        bundle: archiveBase + '/' + source + '-tallinn-compare-1',
+        style, embed: '1', c: camera.center.join(','), z: String(camera.zoom),
+      });
+      frame.src = 'map.html?' + query;
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      if (style === button.dataset.style) return;
+      style = button.dataset.style;
+      const url = new URL(location.href);
+      url.searchParams.set('style', style);
+      history.replaceState(null, '', url);
+      loadStyle();
+    });
+  }
+  document.getElementById('reset').addEventListener('click', () => updateCamera(openingView));
+  loadStyle();
+</script>
+</body>
+</html>
