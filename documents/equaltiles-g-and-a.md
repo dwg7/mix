@@ -51,7 +51,9 @@ vertices (median 0.1 m). Decoded as A, the median is 11.7 km.
 
 - A cell cut by G and the same cell cut by A are about 12 km apart at
   60°N (about 0.11° of latitude). A G reader on an A bundle, or the reverse, draws
-  features about 12 km off. Nothing in the data says which one a bundle is.
+  features about 12 km off. The shift is largest near 45°N: 0.128° (about 14 km).
+  Nagasaki (32.7°N) 0.117°, Sapporo (43.1°N) 0.128°, Tallinn (59.4°N) 0.112°.
+  Nothing in the data says which one a bundle is.
 - G is exactly equal-area on a sphere only. On WGS84, cell area per equal step of z
   changes with latitude: −0.45% (equator) to +0.90% (pole) of the mean, pole to
   equator 1.0135; Tallinn +0.55%, Sapporo +0.18%. This is our calculation from the
