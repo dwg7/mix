@@ -66,18 +66,32 @@ candidate round.
 
 ## Proposed sequence
 
-1. **Make the baseline repeatable.** Finish the independent runs in
-   [#26](https://github.com/dwg7/mix/issues/26) after the implementation
-   in [#23](https://github.com/dwg7/mix/issues/23). Then address verified
-   extraction failures and add small offline checks. Use the existing
-   [mapping criteria](success-criteria.md) and a source manifest for new
-   runs.
-2. **Add two small evidence runs.** Start with a Muroran line-code
-   inventory over the same area as a bvmap comparison. Start the next
-   international pilot with Finland once the exact MTK or KMTK product
-   and its retrieval path are recorded. Poland or Czechia is a useful
-   next comparison. Keep coverage separate by source so that missing
-   geography and missing mapping stay visible.
+Updated 2026-12-20, after the whole-repository review and hfu's
+decisions of the same day. The baseline work is done: the
+independent runs of [#23](https://github.com/dwg7/mix/issues/23) and
+[#26](https://github.com/dwg7/mix/issues/26), the Muroran inventory
+([#31](https://github.com/dwg7/mix/issues/31),
+[#33](https://github.com/dwg7/mix/issues/33)), the three-source
+bake, the Source Cooperative publication, and the site with the
+small-scale base map.
+
+1. **Finland first.** The next international pilot is Finland.
+   hfu approved starting it on 2026-12-20. Whoever starts opens a
+   claim issue first, records exactly which MTK or KMTK product
+   and release is used, and takes one Helsinki coastal cut.
+   Poland or Czechia is a useful next comparison. Keep coverage
+   separate by source so that missing geography and missing
+   mapping stay visible.
+2. **Close the small-scale follow-ups.** Bake Overture from
+   order 13 with thinning
+   ([#58](https://github.com/dwg7/mix/issues/58)). Write the
+   latitude cut into bundle metadata as `latitude: "authalic"`,
+   without waiting for the EqualTiles spec to define A, and
+   rebake and republish the bundles under new names
+   ([#59](https://github.com/dwg7/mix/issues/59); hfu gave the go
+   on 2026-12-20). Decide on a cross-fade at zoom 15 after
+   looking at the live site
+   ([#60](https://github.com/dwg7/mix/issues/60); low priority).
 3. **Test regional and overview delivery.** Use one dense area, one
    sparse area, and one coastal area. Compare the received features,
    decoded tiles, and screenshots at fixed views. Treat bake-order

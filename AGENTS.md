@@ -13,14 +13,19 @@ schema.
 
 ## Work plan
 
-1. Fix a first version of the yozora schema.
+1. Fix a first version of the yozora schema. — done; the schema
+   stays a draft for review.
 2. Transcode bvmap to the yozora schema. Define what transcoding
-   means. Draw the result in nightsky and starlight styles.
+   means. Draw the result in nightsky and starlight styles. — done
 3. Transcode Overture to the yozora schema. Draw the result in
-   nightsky and starlight styles.
+   nightsky and starlight styles. — done
 4. Transcode Estonia ETAK to the yozora schema. Draw the result
-   in nightsky and starlight styles.
-5. Review at scale. Iterate.
+   in nightsky and starlight styles. — done
+5. Review at scale. Iterate. — current step
+
+The three sources are baked as EqualTiles, published on Source
+Cooperative, and drawn on the site over a small-scale base map.
+See `documents/plan.md` and `documents/roadmap.md`.
 
 ## Rules
 
@@ -45,6 +50,10 @@ schema.
 
 - `schema/` — the yozora core schema
 - `mappings/` — per-source mapping tables (bvmap, overture, etak)
+- `styles/` — the nightsky and starlight styles
+- `tools/` — extract, transcode and bake preparation
+- `tests/` — unit tests, including the site style copy check
+- `scripts/` — small checks, such as the Markdown link check
 - `documents/` — design notes and decisions
 - `docs/` — GitHub Pages site
 

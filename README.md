@@ -19,13 +19,17 @@ equal-area HEALPix cells. Map usability — scale, density,
 transfer size, and the unit of production — stays the same
 at all latitudes.
 
-We start with Estonia (ETAK). Japan (bvmap) is the reference
-the schema was drawn from.
+Three sources are transcoded so far: Japan (bvmap, the reference
+the schema was drawn from), Overture, and Estonia (ETAK).
+
+See the maps: <https://dwg7.unopengis.org/mix/>
 
 ## Status
 
-Early experiment. The schema is not stable. Names and files
-may change.
+Early experiment, review and iterate. The three sources are baked
+as EqualTiles and published on Source Cooperative; the site draws
+them over a small-scale base map. The schema is a draft for review.
+Names and files may change.
 
 Design notes use the name **yozora**.
 
