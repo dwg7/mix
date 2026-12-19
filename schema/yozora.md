@@ -96,7 +96,7 @@ uses; other sources may add more (**Open**: fix a list at step 5).
 | `building` | `building` |
 | `works` | `structure`, `power-line` |
 | `zone-outline` | `special-district-line` |
-| `label` | `text`, `symbol-text`, `road-number` |
+| `label` | `symbol`, `text`, `symbol-text`, `road-number` |
 
 ## What is not in the schema
 
