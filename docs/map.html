@@ -102,11 +102,13 @@
     select.addEventListener('change', () => go({place: select.value}));
     for (const b of document.querySelectorAll('[data-style]')) b.addEventListener('click', () => go({style: b.dataset.style}));
 
-    // Which latitude a bundle's tiles are cut by (documents/equaltiles-g-and-a.md). A bundle without the field is G.
-    // This page reads G only; a bundle that says otherwise is refused instead of being drawn about 12 km off.
+    // Which latitude a bundle's tiles are cut by (documents/equaltiles-g-and-a.md). The SPEC field is `lat`
+    // (missing: geodetic); `latitude` is our earlier name. This page's reader reads G only, so any other
+    // value in any of the fields is refused instead of being drawn about 12 km off.
     function assertGeodetic(catalog, label) {
-      const cut = catalog.latitude ?? catalog.cut ?? catalog.healpix?.latitude ?? catalog.healpix?.cut ?? 'geodetic';
-      if (cut !== 'geodetic') throw new Error(`The ${label} is cut by ${cut} latitude; this page reads geodetic (EqualTiles G) only.`);
+      const cut = [catalog.lat, catalog.latitude, catalog.cut, catalog.healpix?.lat, catalog.healpix?.latitude, catalog.healpix?.cut]
+        .find(value => value !== undefined && value !== 'geodetic');
+      if (cut !== undefined) throw new Error(`The ${label} is cut by ${cut} latitude; this page reads geodetic (EqualTiles G) only.`);
     }
 
     // The base map is a guideline, not yozora: five layers of its own, drawn in colours taken from the yozora style,

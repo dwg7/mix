@@ -1,6 +1,8 @@
 """Checks for the static site in docs/ (no browser, no network)."""
 import json
 import re
+import subprocess
+import shutil
 import unittest
 from pathlib import Path
 
@@ -47,6 +49,21 @@ class SiteTest(unittest.TestCase):
         # A bundle cut by authalic latitude (A) is refused, not drawn about 12 km off.
         self.assertIn("assertGeodetic(catalog,", html)
         self.assertIn("assertGeodetic(baseCatalog,", html)
+
+    @unittest.skipUnless(shutil.which("node"), "node is needed to run the guard")
+    def test_guard_refuses_every_name_of_an_authalic_cut(self):
+        html = (DOCS / "map.html").read_text()
+        guard = re.search(r"    function assertGeodetic\(.*?\n    }\n", html, re.S).group(0)
+        accepted = [{}, {"lat": "geodetic"}, {"latitude": "geodetic"}, {"healpix": {"face": 0}}]
+        refused = [{"lat": "authalic"}, {"latitude": "authalic"}, {"lat": "geodetic", "latitude": "authalic"},
+                   {"healpix": {"lat": "authalic"}}, {"lat": "something-new"}]
+        script = guard + """
+const [accepted, refused] = JSON.parse(process.argv[1]);
+const ok = c => { try { assertGeodetic(c, 'x'); return true; } catch { return false; } };
+console.log(JSON.stringify([accepted.map(ok), refused.map(ok)]));"""
+        out = subprocess.run(["node", "-e", script, json.dumps([accepted, refused])],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [[True] * len(accepted), [False] * len(refused)])
 
     def test_style_layers_used_for_base_colours_exist(self):
         ids = {l["id"] for l in json.loads((DOCS / "styles/yozora-nightsky.json").read_text())["layers"]}

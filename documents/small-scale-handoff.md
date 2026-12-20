@@ -42,7 +42,7 @@ Why 12 | 13:
    enlarged over the gap, and the seam for that source is at that order.
 3. **Refuse a base map that is not G.** Its `index.json` `made` is 2026-12-05 (G). If
    it is baked again as A, a G reader would draw it about 12 km off. The page reads
-   the cut from the catalog (`latitude` or `cut`; no field means geodetic) and refuses
+   the cut from the catalog (`lat`, or the older `latitude`; no field means geodetic) and refuses
    anything but geodetic. See `documents/equaltiles-g-and-a.md`.
 4. **Credit.** The attribution string in the base map's `index.json` (OpenStreetMap,
    ODbL) is shown wherever the base map is shown.
@@ -82,6 +82,6 @@ with no empty tiles. One finding changes the rules:
 
 - Overture from order 13 with thinning (2.0 MB at order 13, 613 KB at 14 without it;
   not measured thinned). Overture's first order is 15 and the page works with it.
-- Naming and writing the cut in the bundle `index.json` and metadata of our own
-  bundles (`documents/equaltiles-g-and-a.md`).
+- Moving to A: the SPEC defines it now (`documents/equaltiles-g-and-a.md`);
+  reader, bundles and base map change in one step.
 - A cross-fade, if the jump at zoom 15 turns out to matter to viewers.
