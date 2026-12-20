@@ -18,7 +18,7 @@
     {
       "id": "tallinn-overture",
       "name": "Tallinn Old Town, Overture",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/overture-tallinn-2",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/overture-tallinn-3",
       "center": [24.746, 59.4395],
       "zoom": 16,
       "attribution": "Overture Maps Foundation, OpenStreetMap contributors (ODbL), others"
