@@ -80,13 +80,15 @@ third step for `building` or a per-source start at order 14 (rule 2 of
 | Zoom | 14 | 15 | 15.5 | 16 | 17 |
 |---|---|---|---|---|---|
 | published (orders 15–16) | – | 0 | 0 | 3891 | 1260 |
-| thinned (orders 13–16) | 5579 | 3587 | 2441 | see below | 1260 |
+| thinned (orders 13–16) | 5579 | 3587 | 2441 | 3451 | 1260 |
 
 Zoom 17 is identical to the published bundle (same order 15 content). At
 zoom 15 the bundle now draws 2597 buildings, 212 roads and 47 place names
-where the published one draws nothing. Not looked at beside the base map
-at the seam; not measured at zoom 16 with the final thinning
-(zoom 16 reads order 14, which now keeps all roads).
+where the published one draws nothing. At zoom 16 (order 14) it draws 3451
+features against 3891 (11 % fewer; buildings 1560 against 1732, roads 758
+against 863). The gap is not explained feature by feature; order 14 is
+the cell size of zoom 16 while the published bundle reads order 15 there.
+Not looked at beside the base map at the seam.
 
 ## Not done
 
