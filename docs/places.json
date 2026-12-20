@@ -31,6 +31,14 @@
       "center": [141.3556, 43.0608],
       "zoom": 16,
       "attribution": "Geospatial Information Authority of Japan, optimal vector tiles (bvmap)"
+    },
+    {
+      "id": "helsinki-mtk",
+      "name": "Helsinki South Harbour, MTK",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/mtk-helsinki-1",
+      "center": [24.953, 60.1635],
+      "zoom": 16,
+      "attribution": "National Land Survey of Finland, Topographic Database, March 2025 (CC BY 4.0)"
     }
   ]
 }
