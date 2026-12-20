@@ -83,20 +83,25 @@ Every yozora feature has these properties. Geometry is carried over.
 
 ## Classes in v1
 
-Free text per plane for now. These are the values the bvmap mapping
-uses; other sources may add more (**Open**: fix a list at step 5).
+The draft list follows the bvmap, ETAK, and Overture mappings and
+both styles. Plane-wide layers also draw the mapped classes on that
+plane, for example `building/building-part`.
 
-| Plane | Classes used so far |
-|---|---|
-| `zone` | `water`, `land`, `landcover`, `settlement`, `regulated` |
-| `contour` | `contour`, `depth-contour`, `landform-line`, `elevation-value` |
-| `stream` | `coastline`, `river-centerline`, `waterline`, `water-line-annotation` |
-| `boundary` | `admin-boundary` |
-| `transport` | `road`, `road-edge`, `road-component`, `rail`, `rail-track` |
-| `building` | `building` |
-| `works` | `structure`, `power-line` |
-| `zone-outline` | `special-district-line` |
-| `label` | `symbol`, `text`, `symbol-text`, `road-number` |
+| Plane | Mapped classes | Unused classes |
+|---|---|---|
+| `zone` | `water`, `land`, `landcover`, `settlement` | `regulated` |
+| `contour` | `contour`, `depth-contour`, `landform-line`, `elevation-value` | |
+| `stream` | `coastline`, `river-centerline`, `waterline`, `water-line-annotation` | |
+| `boundary` | `admin-boundary` | |
+| `transport` | `road`, `road-edge`, `road-component`, `rail`, `rail-track` | |
+| `building` | `building`, `building-part` | |
+| `works` | `structure`, `power-line` | |
+| `zone-outline` | `special-district-line` | |
+| `label` | `symbol`, `text`, `symbol-text`, `road-number` | |
+
+Reserve `zone/regulated` for a light fill on regulated areas, below
+their `zone-outline` line. Add the fill when a source maps regulated
+area polygons. No current mapping or style uses this class.
 
 ## What is not in the schema
 
@@ -132,6 +137,6 @@ Other open points of the first version:
 4. **The `level` drawing rule** above, and how far it reaches.
 5. **`rank` normalization.** Country road grades and widths do not
    have the same number of steps. v1 only fixes the range, 0 to 1.
-6. **`class` vocabulary.** Free text now; fix a list after the three
-   sources are mapped.
+6. **`class` vocabulary.** Review the draft list as more sources are
+   mapped.
 7. **The name `yozora`** itself is not yet confirmed.
