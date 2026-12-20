@@ -23,7 +23,8 @@ pmtiles extract https://tile.openstreetmap.jp/static/planet.pmtiles tallinn.pmti
 3. `tools/authalic_bake_input.py`: latitude to authalic latitude (WGS84).
    The baker cuts by `sin(lat)`, so this cuts by authalic latitude. The
    baker was not changed (bvmapet `tools/bake-geojson.mjs`).
-4. `tools/add_latitude_field.py --latitude authalic`.
+4. `tools/add_latitude_field.py --latitude authalic` (the option is `--lat`, and the
+   field is `lat` as in the SPEC, after dwg7/mix#88).
 5. `tools/make_adraft_reader.py`: a copy of the vendored reader that reads A,
    in `out/`. `tools/viewer_adraft.html` shows it.
 

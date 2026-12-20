@@ -13,7 +13,7 @@
   const {Protocol} = await import(q.get('reader') === 'g' ? '../docs/vendor/equaltiles/index.js' : '../out/adraft/reader/index.js');
   const bundle = new URL('../out/adraft/equaltiles', location.href).href;
   const catalog = await (await fetch(`${bundle}/index.json`)).json();
-  if (catalog.latitude !== 'authalic') throw new Error('this page draws authalic (A-draft) bundles only');
+  if ((catalog.lat ?? catalog.latitude) !== 'authalic') throw new Error('this page draws authalic (A-draft) bundles only');
   const style = await (await fetch('../docs/styles/yozora-nightsky.json')).json();
   const planes = new Set(catalog.layers);
   style.sources = {yozora: {type: 'vector', url: `equaltiles://${bundle}`}};
