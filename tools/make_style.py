@@ -16,13 +16,13 @@ P = {
    road_casing="rgb(161,167,161)", road_fill="rgb(47,58,48)", road_hidden="rgba(161,167,161,0.5)",
    rail="rgb(161,167,161)", bld_fill="rgb(61,72,62)", bld_line="rgb(108,116,108)",
    struct="rgb(116,124,116)", power="rgb(150,157,151)", outline="rgb(117,125,118)", cover="rgb(54,67,55)", settle="rgb(56,63,58)",
-   text="rgb(234,237,234)", halo="rgb(38,48,39)", elev="rgb(110,118,110)", edge="rgb(150,157,151)"),
+   text="rgb(234,237,234)", halo="rgb(38,48,39)", elev="rgb(110,118,110)", edge="rgb(150,157,151)", sym="rgb(150,157,151)"),
  "starlight": dict(bg="rgb(255,255,255)", water="rgb(212,213,215)", coast="rgb(100,100,100)", river="rgb(209,209,209)",
    waterline="rgb(88,88,88)", boundary="rgb(40,42,44)", contour="rgb(168,169,172)", landform="rgb(161,161,161)",
    road_casing="rgb(100,100,100)", road_fill="rgb(255,255,255)", road_hidden="rgba(100,100,100,0.5)",
    rail="rgb(100,100,100)", bld_fill="rgb(234,235,237)", bld_line="rgb(171,172,174)",
    struct="rgb(160,161,163)", power="rgb(113,114,116)", outline="rgb(158,159,162)", cover="rgb(244,245,244)", settle="rgb(241,241,243)",
-   text="rgb(0,0,0)", halo="rgb(255,255,255)", elev="rgb(168,169,172)", edge="rgb(113,114,116)"),
+   text="rgb(0,0,0)", halo="rgb(255,255,255)", elev="rgb(168,169,172)", edge="rgb(113,114,116)", sym="rgb(113,114,116)"),
 }
 GLYPHS = "https://stars.optgeo.org/font/{fontstack}/{range}"
 FONT = ["Noto Sans JP Regular"]
@@ -31,6 +31,13 @@ def zoom_w(scale, add=0):
     # width in px from rank (0..1) and zoom; rank-less features count as 0.3
     w = ["interpolate", ["linear"], ["coalesce", ["get", "rank"], 0.3], 0.1, 1.0, 0.5, 3.0, 0.9, 6.0, 1.0, 7.0]
     return ["interpolate", ["exponential", 1.6], ["zoom"], 12, ["+", ["*", w, 0.35 * scale], add], 16, ["+", ["*", w, scale], add], 20, ["+", ["*", w, 8 * scale], add]]
+
+def zoom_r(scale=1.0):
+    # radius in px of a point symbol from rank (0..1) and zoom, in the family of zoom_w:
+    # rank weights the size, zoom scales it (exponential). Like every other size in the
+    # styles it follows the Mercator zoom; there is no extra concentration or latitude term.
+    r = ["interpolate", ["linear"], ["coalesce", ["get", "rank"], 0.3], 0.1, 2.0, 0.6, 3.4, 1.0, 4.0]
+    return ["interpolate", ["exponential", 1.6], ["zoom"], 15, ["*", r, 0.6 * scale], 16, ["*", r, scale], 20, ["*", r, 3 * scale]]
 
 def build(name, pal, rail_over_road=True):
     f = lambda plane, *cond: ["all", ["==", ["get", "plane"], plane], *cond]
@@ -99,7 +106,11 @@ def build(name, pal, rail_over_road=True):
     add("7-power-line", "line", f("works", cls("power-line")), {"line-color": pal["power"], "line-width": 0.6, "line-dasharray": [4, 3]})
     # 8 zone-outline
     add("8-zone-outline", "line", f("zone-outline"), {"line-color": pal["outline"], "line-width": 0.8})
-    # 9 label: symbol -> text; road number
+    # 9 label: symbol -> text; road number. The symbol (a point without text) is the lowest
+    # of the label plane (schema/yozora.md): the text layers below are drawn above it.
+    add("9-label-symbol", "circle", f("label", cls("symbol"), ["==", ["geometry-type"], "Point"]),
+        {"circle-color": pal["sym"], "circle-radius": zoom_r(), "circle-stroke-color": pal["halo"], "circle-stroke-width": 0.8},
+        minzoom=15)
     tp = {"text-color": pal["text"], "text-halo-color": pal["halo"], "text-halo-width": 1}
     add("9-label-symbol-text", "symbol", f("label", cls("symbol-text")), tp,
         {"text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "text-anchor": "left", "text-offset": [0.6, 0]})

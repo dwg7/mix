@@ -3108,6 +3108,128 @@
    }
   },
   {
+   "id": "9-label-symbol",
+   "type": "circle",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "label"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "symbol"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ]
+   ],
+   "paint": {
+    "circle-color": "rgb(150,157,151)",
+    "circle-radius": [
+     "interpolate",
+     [
+      "exponential",
+      1.6
+     ],
+     [
+      "zoom"
+     ],
+     15,
+     [
+      "*",
+      [
+       "interpolate",
+       [
+        "linear"
+       ],
+       [
+        "coalesce",
+        [
+         "get",
+         "rank"
+        ],
+        0.3
+       ],
+       0.1,
+       2.0,
+       0.6,
+       3.4,
+       1.0,
+       4.0
+      ],
+      0.6
+     ],
+     16,
+     [
+      "*",
+      [
+       "interpolate",
+       [
+        "linear"
+       ],
+       [
+        "coalesce",
+        [
+         "get",
+         "rank"
+        ],
+        0.3
+       ],
+       0.1,
+       2.0,
+       0.6,
+       3.4,
+       1.0,
+       4.0
+      ],
+      1.0
+     ],
+     20,
+     [
+      "*",
+      [
+       "interpolate",
+       [
+        "linear"
+       ],
+       [
+        "coalesce",
+        [
+         "get",
+         "rank"
+        ],
+        0.3
+       ],
+       0.1,
+       2.0,
+       0.6,
+       3.4,
+       1.0,
+       4.0
+      ],
+      3.0
+     ]
+    ],
+    "circle-stroke-color": "rgb(38,48,39)",
+    "circle-stroke-width": 0.8
+   },
+   "minzoom": 15
+  },
+  {
    "id": "9-label-symbol-text",
    "type": "symbol",
    "source": "yozora",
