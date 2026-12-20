@@ -5,7 +5,7 @@ Reads a mapping table (mappings/<dataset>.csv). Geometry is carried over
 as is. Nothing is dropped: a feature with no row in the table goes to
 the unmapped output with all its attributes.
 
-Datasets: bvmap (default), overture and etak. A dataset says how to read the
+Datasets: bvmap (default), overture, etak and finland-mtk. A dataset says how to read the
 layer and the code of a feature; the rest is shared.
 
 Usage: transcode.py SRC.geojsonl MAPPING.csv OUT_DIR [DATASET]
@@ -24,7 +24,11 @@ def etak_key(p):
     """Layer is the WFS feature type. Code is `tyyp`, `-` if empty."""
     return p["_layer"], "-" if p.get("tyyp") is None else p["tyyp"]
 
-DATASETS = {"bvmap": bvmap_key, "overture": overture_key, "etak": etak_key}
+def mtk_key(p):
+    return p["_layer"], p["LUOKKA"]
+
+DATASETS = {"bvmap": bvmap_key, "overture": overture_key, "etak": etak_key,
+            "finland-mtk": mtk_key}
 
 def code_match(pattern, code):
     for p in pattern.split():
@@ -82,6 +86,12 @@ def rank_of(rule, p):
         return round(w * (p.get("confidence") or 0), 3)
     raise ValueError(rule)
 
+# MTK underpasses and tunnels share the existing covered-road style.
+MTK_VERTICAL_STATE = {
+    -11: "tunnel", -3: "tunnel", -2: "tunnel", -1: "tunnel", 0: "surface",
+    1: "bridge", 2: "bridge", 3: "bridge", 4: "bridge", 5: "bridge",
+}
+
 def state_of(rule, p):
     if rule == "none": return None
     if rule in ("surface", "bridge", "tunnel", "underground"): return rule
@@ -98,6 +108,7 @@ def state_of(rule, p):
                 if "is_bridge" in v: return "bridge"
                 if "is_tunnel" in v or "is_covered" in v: return "tunnel"
         return "surface"
+    if rule == "mtk-vertical": return MTK_VERTICAL_STATE.get(p.get("VERSUH"))
     if rule == "road-code": return ROAD_CODE_STATE.get(p["vt_code"] % 10)
     if rule == "railtrack-code": return TRACK_CODE_STATE.get(p["vt_code"] % 10)
     if rule == "rail-state": return RAIL_STATE.get(p.get("vt_railstate"))
@@ -115,6 +126,9 @@ def level_of(rule, p):
         if len(rules) == 1 and rules[0].get("between") in (None, [0, 1], [0.0, 1.0]):
             return max(0, int(rules[0]["value"]))
         return 0
+    if rule == "mtk-vertical":
+        relation = p.get("VERSUH")
+        return relation if MTK_VERTICAL_STATE.get(relation) == "bridge" else 0
     return int(p.get(rule, 0))
 
 def main(src, table, out, dataset="bvmap"):
@@ -153,6 +167,8 @@ def main(src, table, out, dataset="bvmap"):
                 if nm: q["name"] = nm
             if dataset == "overture" and isinstance(p.get("names"), dict) and p["names"].get("primary"):
                 q["name"] = p["names"]["primary"]
+            if dataset == "finland-mtk" and row["plane"] == "label" and p.get("TEKSTI"):
+                q["name"] = p["TEKSTI"]
             q["src_dataset"] = dataset; q["src_layer"] = layer; q["src_code"] = code
             for k, v in p.items():
                 if k in ("_layer", "vt_code", "geometry") or (dataset == "etak" and k == "tyyp"): continue

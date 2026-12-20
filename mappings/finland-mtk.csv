@@ -1,0 +1,12 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+r_p,42211 42212 42221 42222 42241 42242 42251 42252 42260 42261 42262 42270,Polygon,building,building,none,0,surface,provisional,MTK building areas in the Helsinki sample.
+l_v,12121 12122,LineString,transport,road,const:0.7,mtk-vertical,mtk-vertical,provisional,MTK road class II.
+l_v,12131 12132,LineString,transport,road,const:0.4,mtk-vertical,mtk-vertical,provisional,MTK road class III.
+l_v,12141,LineString,transport,road,const:0.3,mtk-vertical,mtk-vertical,provisional,MTK driveable road.
+l_v,12313 12314,LineString,transport,road,const:0.1,mtk-vertical,mtk-vertical,provisional,MTK path or pedestrian and cycle route.
+l_v,14111 14131 14141 14142,LineString,transport,rail,const:0.5,mtk-vertical,mtk-vertical,provisional,MTK rail lines in the Helsinki sample.
+m_p,36211,Polygon,zone,water,none,0,surface,source-spec,MTK sea water area.
+m_sea_edge,30100 30211 30212,LineString,stream,coastline,none,0,surface,provisional,MTK area edge restricted to shared sea polygon boundary.
+m_p,32900 33100,Polygon,zone,landcover,none,0,surface,provisional,MTK park or sports and recreation area.
+k_v,52100,LineString,contour,contour,none,0,surface,source-spec,MTK contour line; height in KORARV.
+m_t,32401 35040 35070,Point,label,text,none,0,surface,provisional,MTK traffic area hill or island name.

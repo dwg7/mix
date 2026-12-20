@@ -1,2 +1,3 @@
 mapbox-vector-tile
-shapely  # only for tools/bake_prep.py --clip
+shapely  # geometry checks and clipping
+pyproj  # MTK extraction
