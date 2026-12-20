@@ -5,7 +5,7 @@ Reads a mapping table (mappings/<dataset>.csv). Geometry is carried over
 as is. Nothing is dropped: a feature with no row in the table goes to
 the unmapped output with all its attributes.
 
-Datasets: bvmap (default), overture, etak and finland-mtk. A dataset says how to read the
+Datasets: bvmap (default), overture, etak, finland-mtk and openmaptiles. A dataset says how to read the
 layer and the code of a feature; the rest is shared.
 
 Usage: transcode.py SRC.geojsonl MAPPING.csv OUT_DIR [DATASET]
@@ -24,11 +24,15 @@ def etak_key(p):
     """Layer is the WFS feature type. Code is `tyyp`, `-` if empty."""
     return p["_layer"], "-" if p.get("tyyp") is None else p["tyyp"]
 
+def omt_key(p):
+    """Layer is the OpenMapTiles layer. Code is `class`, `-` if empty."""
+    return p["_layer"], p.get("class") or "-"
+
 def mtk_key(p):
     return p["_layer"], p["LUOKKA"]
 
 DATASETS = {"bvmap": bvmap_key, "overture": overture_key, "etak": etak_key,
-            "finland-mtk": mtk_key}
+            "finland-mtk": mtk_key, "openmaptiles": omt_key}
 
 def code_match(pattern, code):
     for p in pattern.split():
@@ -95,6 +99,8 @@ MTK_VERTICAL_STATE = {
 def state_of(rule, p):
     if rule == "none": return None
     if rule in ("surface", "bridge", "tunnel", "underground"): return rule
+    if rule == "omt-brunnel":
+        return {"bridge": "bridge", "tunnel": "tunnel"}.get(p.get("brunnel"), "surface")
     if rule == "etak-level":
         a, l = p.get("a_tasand"), p.get("l_tasand")
         if a is not None and a == l:  # both ends on the same level
@@ -165,6 +171,8 @@ def main(src, table, out, dataset="bvmap"):
             if dataset == "etak":
                 nm = p.get("nimetus") or p.get("ads_nimetus") or p.get("karto_nimi")
                 if nm: q["name"] = nm
+            if dataset == "openmaptiles" and p.get("name"):
+                q["name"] = p["name"]
             if dataset == "overture" and isinstance(p.get("names"), dict) and p["names"].get("primary"):
                 q["name"] = p["names"]["primary"]
             if dataset == "finland-mtk" and row["plane"] == "label" and p.get("TEKSTI"):
