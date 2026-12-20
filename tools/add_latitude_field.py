@@ -3,7 +3,8 @@
 
 Usage: add_latitude_field.py SRC_DIR DST_DIR [--lat geodetic|authalic] [--ellipsoid WGS84|GRS80]
 
-Tiles are copied byte for byte. Only index.json changes: it gains `lat`
+Bundles without a latitude declaration are geodetic. The copy must use
+the source bundle's latitude mode. Only index.json changes: it gains `lat`
 (EqualTiles SPEC section 7), `geodetic` (EqualTiles G) or `authalic`
 (EqualTiles A), and for authalic also `ellipsoid`. Our earlier field name
 `latitude` is removed. The PMTiles metadata is not touched (the baker is
@@ -20,9 +21,12 @@ def main():
     if os.path.exists(a.dst):
         sys.exit(f"{a.dst} exists; will not overwrite")
     index = json.load(open(os.path.join(a.src, "index.json"), encoding="utf-8"))
-    for name in ("lat", "latitude"):
-        if index.get(name, a.lat) != a.lat:
-            sys.exit(f"index.json already says {name}={index[name]}")
+    declarations = {name: index[name] for name in ("lat", "latitude") if name in index}
+    if not declarations and a.lat != "geodetic":
+        sys.exit("index.json has no latitude declaration; the source bundle is geodetic")
+    for name, source_lat in declarations.items():
+        if source_lat != a.lat:
+            sys.exit(f"index.json already says {name}={source_lat}")
     if a.lat == "authalic" and index.get("ellipsoid", a.ellipsoid) != a.ellipsoid:
         sys.exit(f"index.json already says ellipsoid={index['ellipsoid']}")
     shutil.copytree(a.src, a.dst)
