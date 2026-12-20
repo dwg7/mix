@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A-draft viewer (experiment, not published)</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.css">
+<style>html,body,#map{margin:0;height:100%}#tag{position:absolute;top:8px;left:8px;background:#000c;color:#ffd27a;font:13px sans-serif;padding:4px 8px}</style>
+<div id="map"></div><div id="tag">A-draft: cut by authalic latitude. Experiment, not published.</div>
+<script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
+<script type="module">
+  // Needs out/adraft/reader/index.js (tools/make_adraft_reader.py) and out/adraft/equaltiles.
+  // ?z=14&c=24.745,59.437&roads=1 overlays the source roads (out/adraft/roads.geojson) in red.
+  const q = new URLSearchParams(location.search);
+  // reader=g is a control: the vendored G reader on the same bundle (draws about 12 km off).
+  const {Protocol} = await import(q.get('reader') === 'g' ? '../docs/vendor/equaltiles/index.js' : '../out/adraft/reader/index.js');
+  const bundle = new URL('../out/adraft/equaltiles', location.href).href;
+  const catalog = await (await fetch(`${bundle}/index.json`)).json();
+  if (catalog.latitude !== 'authalic') throw new Error('this page draws authalic (A-draft) bundles only');
+  const style = await (await fetch('../docs/styles/yozora-nightsky.json')).json();
+  const planes = new Set(catalog.layers);
+  style.sources = {yozora: {type: 'vector', url: `equaltiles://${bundle}`}};
+  style.layers = style.layers.filter(l => {
+    if (l.source !== 'yozora') return true;
+    l['source-layer'] = l.filter[1][2];
+    return planes.has(l['source-layer']);
+  });
+  maplibregl.addProtocol('equaltiles', new Protocol({overview: false, prefetch: false}).tile);
+  if (q.get('roads') === '1') {
+    style.sources.src = {type: 'geojson', data: '../out/adraft/roads.geojson'};
+    style.layers.push({id: 'src-roads', type: 'line', source: 'src', paint: {'line-color': '#ff4d4d', 'line-width': 1}});
+  }
+  const map = new maplibregl.Map({container: 'map', style, fadeDuration: 0,
+    center: (q.get('c') ?? '24.745,59.437').split(',').map(Number), zoom: Number(q.get('z') ?? 14)});
+  window.mixMap = map; window.mixErrors = []; map.on('error', e => window.mixErrors.push(String(e.error?.message ?? e.error).slice(0, 300)));
+</script>

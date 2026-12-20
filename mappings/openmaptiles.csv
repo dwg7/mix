@@ -1,0 +1,20 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+water,*,Polygon,zone,water,none,0,surface,provisional,OpenMapTiles water polygons.
+waterway,river canal stream ditch drain,LineString,stream,river-centerline,none,0,surface,provisional,OpenMapTiles waterway lines.
+landcover,*,Polygon,zone,landcover,none,0,surface,provisional,OpenMapTiles landcover classes are surface cover.
+landuse,residential neighbourhood suburb quarter commercial industrial retail,Polygon,zone,settlement,none,0,surface,provisional,Built-up land use.
+landuse,*,Polygon,zone,landcover,none,0,surface,provisional,Other land use (school grounds, cemeteries, pitches).
+park,*,LineString,zone-outline,special-district-line,none,0,surface,provisional,Protected areas and parks: the outline as lines (the extractor drops tile-cut edges).
+transportation,motorway,LineString,transport,road,const:1.0,0,omt-brunnel,provisional,Rank from class.
+transportation,trunk,LineString,transport,road,const:0.9,0,omt-brunnel,provisional,Rank from class.
+transportation,primary,LineString,transport,road,const:0.8,0,omt-brunnel,provisional,Rank from class.
+transportation,secondary,LineString,transport,road,const:0.7,0,omt-brunnel,provisional,Rank from class.
+transportation,tertiary,LineString,transport,road,const:0.6,0,omt-brunnel,provisional,Rank from class.
+transportation,minor busway,LineString,transport,road,const:0.4,0,omt-brunnel,provisional,Rank from class.
+transportation,service,LineString,transport,road,const:0.2,0,omt-brunnel,provisional,Rank from class.
+transportation,track path,LineString,transport,road,const:0.1,0,omt-brunnel,provisional,Rank from class.
+transportation,rail transit,LineString,transport,rail,const:0.67,0,omt-brunnel,provisional,All rail as one class.
+boundary,*,LineString,boundary,admin-boundary,const:0.6,0,surface,provisional,OpenMapTiles boundary lines.
+building,*,Polygon,building,building,none,0,surface,provisional,Buildings.
+place,*,Point,label,text,none,0,surface,provisional,Place names.
+poi,*,Point,label,symbol,const:0.1,0,surface,provisional,Points of interest are symbols.
