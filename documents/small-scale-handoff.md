@@ -36,7 +36,8 @@ Why 12 | 13:
    rank) to stay under the 512 KB cap. Of the three sources so far, ETAK (starts at
    12) and bvmap (13) already fit. Overture does not: it is 2.0 MB at order 13 and
    613 KB at order 14 without thinning. Whether thinning gets it under the cap
-   is **not measured**.
+   was measured on 2026-12-20: it does fit at Tallinn Old Town
+   (`documents/runs/overture-order-13.md`).
 2. **Exception, per source and written down:** a source that cannot be thinned
    under the cap at order 13 may start at 14 or 15. Then the base map is drawn
    enlarged over the gap, and the seam for that source is at that order.
@@ -80,8 +81,8 @@ with no empty tiles. One finding changes the rules:
 
 ## Left open
 
-- Overture from order 13 with thinning (2.0 MB at order 13, 613 KB at 14 without it;
-  not measured thinned). Overture's first order is 15 and the page works with it.
+- Overture from order 13: measured, fits with thinning (`documents/runs/overture-order-13.md`).
+  Not published yet; needs hfu's go and a new bundle name.
 - Naming and writing the cut in the bundle `index.json` and metadata of our own
   bundles (`documents/equaltiles-g-and-a.md`).
 - A cross-fade, if the jump at zoom 15 turns out to matter to viewers.
