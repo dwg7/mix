@@ -42,3 +42,14 @@ class LabelSymbolStyle(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class BuildingStyle(unittest.TestCase):
+    def test_buildings_are_fill_only_at_all_levels(self):
+        for name in NAMES:
+            style = json.loads((ROOT / "styles" / f"yozora-{name}.json").read_text(encoding="utf-8"))
+            buildings = [layer for layer in style["layers"]
+                         if ["==", ["get", "plane"], "building"] in layer.get("filter", [])]
+            self.assertEqual([(layer["id"], layer["type"]) for layer in buildings],
+                             [(f"6-building-fill-L{level}", "fill") for level in range(3)], name)
+            for layer in buildings:
+                self.assertNotIn("fill-outline-color", layer["paint"], name)
