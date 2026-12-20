@@ -20,24 +20,40 @@ class AddLatitudeField(unittest.TestCase):
         (src / "face0.pmtiles").write_bytes(b"tiles")
         return src
 
-    def test_writes_the_field_and_keeps_tiles(self):
-        with tempfile.TemporaryDirectory() as root:
-            src = self.make(root, {"minOrder": 12})
-            dst = pathlib.Path(root) / "dst"
-            self.assertEqual(run(str(src), str(dst)).returncode, 0)
-            index = json.loads((dst / "index.json").read_text())
-            self.assertEqual(index, {"minOrder": 12, "latitude": "geodetic"})
-            self.assertEqual((dst / "face0.pmtiles").read_bytes(), b"tiles")
-            self.assertNotIn("latitude", json.loads((src / "index.json").read_text()))
+    def copy(self, root, index, *args):
+        src = self.make(root, index)
+        dst = pathlib.Path(root) / "dst"
+        result = run(str(src), str(dst), *args)
+        return src, dst, result
 
-    def test_refuses_to_overwrite_and_to_relabel(self):
+    def test_writes_lat_and_keeps_tiles(self):
         with tempfile.TemporaryDirectory() as root:
-            src = self.make(root, {"latitude": "authalic"})
-            dst = pathlib.Path(root) / "dst"
-            self.assertNotEqual(run(str(src), str(dst)).returncode, 0)  # says authalic, asked geodetic
-            self.assertFalse(dst.exists())  # nothing half-made is left behind
-            dst.mkdir()
-            self.assertNotEqual(run(str(src), str(dst), "--latitude", "authalic").returncode, 0)  # exists
+            src, dst, result = self.copy(root, {"minOrder": 12})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads((dst / "index.json").read_text()), {"minOrder": 12, "lat": "geodetic"})
+            self.assertEqual((dst / "face0.pmtiles").read_bytes(), b"tiles")
+            self.assertEqual(json.loads((src / "index.json").read_text()), {"minOrder": 12})
+
+    def test_authalic_names_the_ellipsoid(self):
+        with tempfile.TemporaryDirectory() as root:
+            _, dst, result = self.copy(root, {}, "--lat", "authalic")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads((dst / "index.json").read_text()), {"lat": "authalic", "ellipsoid": "WGS84"})
+
+    def test_replaces_the_earlier_name(self):
+        with tempfile.TemporaryDirectory() as root:
+            _, dst, result = self.copy(root, {"latitude": "geodetic"})
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads((dst / "index.json").read_text()), {"lat": "geodetic"})
+
+    def test_refuses_to_relabel_and_to_overwrite(self):
+        for index in ({"lat": "authalic"}, {"latitude": "authalic"}):
+            with tempfile.TemporaryDirectory() as root:
+                src, dst, result = self.copy(root, index)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(dst.exists())  # nothing half-made is left behind
+                dst.mkdir()
+                self.assertNotEqual(run(str(src), str(dst), "--lat", "authalic").returncode, 0)
 
 
 if __name__ == "__main__":

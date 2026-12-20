@@ -10,6 +10,24 @@ and E (ellipsoid), which are not used.
 - In both, the payload (the coordinates inside tiles and in the data) is
   geodetic latitude and longitude. Only the cut differs.
 
+## Update 2026-12-20: the SPEC defines A
+
+[EqualTiles SPEC](https://github.com/kenjiyoshidahome2026-bit/equaltiles/blob/main/SPEC.md)
+now takes z = sin(authalic latitude), on WGS84 by default or GRS80, and names
+the cut in `index.json`: `"lat": "authalic" | "geodetic"` (missing: geodetic)
+and `"ellipsoid": "WGS84" | "GRS80"` (missing: WGS84). `DATA.md` says the new
+public data sets are all A and that geodetic bundles are withdrawn and must not
+be mixed with them. `maplibre-gl-equaltiles` reads the field per bundle since
+commit f78f77f.
+
+- The sections below "Where things stand" were written before this and describe
+  2026-12-19.
+- Our pages and tool use `lat`. The site refuses any non-geodetic value in
+  `lat` or in the earlier `latitude`; its reader still reads G only.
+- The base map the site reads, `osm-world-base-mlt`, was still G on 2026-12-20.
+- Still to do: update the vendored reader, rebake the bundles as A, switch the
+  base map in the same step, and amend the G rule in `AGENTS.md` (hfu).
+
 ## Where things stand (checked 2026-12-19)
 
 | Layer | Cut | Basis |
@@ -90,17 +108,14 @@ Policy, confirmed by hfu on 2026-12-19: mix keeps G, in the spirit of staying in
 step with `osm-world-base-mlt`. dorayaki uses A, in the spirit of contributing to
 the future of EqualTiles. The two do not mix their data.
 
-## Proposal: say which cut a bundle has (not done yet)
+## The field that says the cut
 
-Put the cut in the bundle `index.json` and in the archive metadata, and let the
-reader refuse a bundle whose cut it does not support. The three published bundles
-(`etak-tallinn-1`, `overture-tallinn-1`, `bvmap-sapporo-1`) have no such
-field; they are G.
-
-Name: dorayaki already writes `latitude: "authalic"` and reads a missing value as
-geodetic, so old G data stays valid. mix's first idea was `cut`. Use one name; the
-dorayaki one exists and is backward compatible, so it is the natural choice.
-hfu decides. Do not post this upstream before hfu's go.
+Decided by the SPEC on 2026-12-20: `lat` and `ellipsoid` (above). Our copies
+made earlier that day say `latitude: "geodetic"`
+(`etak-tallinn-2`, `overture-tallinn-3`, `bvmap-sapporo-5` and `mtk-helsinki-1`). A reader of the
+SPEC ignores that name and reads them as geodetic, which is right. A bundle
+with `latitude: "authalic"` only would be read as G, about 12 km off, so never
+write that; `tools/add_latitude_field.py` writes `lat`.
 
 ## What catching up on A would take
 
