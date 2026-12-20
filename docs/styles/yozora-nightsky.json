@@ -1299,34 +1299,6 @@
    }
   },
   {
-   "id": "6-building-line-L0",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "building"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "level"
-     ],
-     0
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(108,116,108)",
-    "line-width": 0.8
-   }
-  },
-  {
    "id": "5-road-tunnel-L1",
    "type": "line",
    "source": "yozora",
@@ -2129,34 +2101,6 @@
    }
   },
   {
-   "id": "6-building-line-L1",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "building"
-    ],
-    [
-     "==",
-     [
-      "get",
-      "level"
-     ],
-     1
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(108,116,108)",
-    "line-width": 0.8
-   }
-  },
-  {
    "id": "5-road-tunnel-L2",
    "type": "line",
    "source": "yozora",
@@ -2956,34 +2900,6 @@
    ],
    "paint": {
     "fill-color": "rgb(61,72,62)"
-   }
-  },
-  {
-   "id": "6-building-line-L2",
-   "type": "line",
-   "source": "yozora",
-   "filter": [
-    "all",
-    [
-     "==",
-     [
-      "get",
-      "plane"
-     ],
-     "building"
-    ],
-    [
-     ">=",
-     [
-      "get",
-      "level"
-     ],
-     2
-    ]
-   ],
-   "paint": {
-    "line-color": "rgb(108,116,108)",
-    "line-width": 0.8
    }
   },
   {
