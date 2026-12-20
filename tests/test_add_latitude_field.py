@@ -34,11 +34,24 @@ class AddLatitudeField(unittest.TestCase):
             self.assertEqual((dst / "face0.pmtiles").read_bytes(), b"tiles")
             self.assertEqual(json.loads((src / "index.json").read_text()), {"minOrder": 12})
 
-    def test_authalic_names_the_ellipsoid(self):
+    def test_undeclared_bundle_cannot_be_labeled_authalic(self):
         with tempfile.TemporaryDirectory() as root:
-            _, dst, result = self.copy(root, {}, "--lat", "authalic")
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(json.loads((dst / "index.json").read_text()), {"lat": "authalic", "ellipsoid": "WGS84"})
+            index = {"minOrder": 12}
+            src, dst, result = self.copy(root, index, "--lat", "authalic")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("geodetic", result.stderr)
+            self.assertFalse(dst.exists())
+            self.assertEqual(json.loads((src / "index.json").read_text()), index)
+            self.assertEqual((src / "face0.pmtiles").read_bytes(), b"tiles")
+
+    def test_explicit_authalic_bundle_names_the_ellipsoid(self):
+        for field in ("lat", "latitude"):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as root:
+                _, dst, result = self.copy(root, {field: "authalic"}, "--lat", "authalic")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(json.loads((dst / "index.json").read_text()),
+                                 {"lat": "authalic", "ellipsoid": "WGS84"})
+                self.assertEqual((dst / "face0.pmtiles").read_bytes(), b"tiles")
 
     def test_replaces_the_earlier_name(self):
         with tempfile.TemporaryDirectory() as root:
