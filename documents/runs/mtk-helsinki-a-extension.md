@@ -37,7 +37,7 @@ archive (funet mirror, `.../maastotietokanta/2025/shp/L4/L41/`), each 12 by
 | 14 | 2 340 | 1 223 | 37 780 B | 27 287 B |
 | 15 | 9 094 | 4 931 | 17 338 B | 10 432 B |
 
-12.6 MB, 11 434 tiles; `verify.mjs` passes. All tiles are far below the
+Numbers in this table are the first pass; see Mapping for the final bake. All tiles are far below the
 512 KiB limit (hypothesis 3 holds).
 Position: at Olympiaranta (24.9570, 60.1613), order 15, road vertices read as A
 are 0.0 m from the source roads (median and 95 %), read as G 10 033 m
@@ -45,16 +45,36 @@ are 0.0 m from the source roads (median and 95 %), read as G 10 033 m
 way at Otaniemi and Vantaa: the checker failed there with an error in the vendored
 reader (outside face 0 bounds); not investigated.
 
-## Mapping: hypothesis 1 is half wrong
+## Mapping: reviewed
 
-Of 99 505 source features, 54 533 are mapped and **44 972 are not**. Mapped:
-transport 23 030, building 24 219, contour 4 990, stream 1 589, zone 491,
-label 214. The table is the trial one for the harbour. Largest unmapped codes
-(layer, code, features): `r_v` 42111 (10 134), 42161 (6 134), 42200 (4 444),
-42112 (3 992), 42131 (1 877), `m_v` 30211 (3 156), `r_p` 42231 (1 875),
-`m_p` 34100 (1 650), `m_s` 34100 (514). Landcover has only two classes
-mapped, so the larger area draws little ground cover. The table needs a
-review with the NLS code list before this bundle is published.
+First pass with the harbour table: 54 533 mapped, 44 972 not. About 27 000 of the
+unmapped are the line copies of building areas (`r_v` 42111, 42112, 42121,
+42122, 42131, 42141, 42161, 42200 and similar). They duplicate the `r_p`
+polygons, so they stay unmapped on purpose.
+
+Class names were read in the NLS feature guide (Maastotietokohteet_2023_05).
+`mappings/finland-mtk.csv` now also maps: road class I (12111, 12112) and
+driveable track (12316); non-electrified rail and rapid tram (14112, 14151);
+car and air traffic areas as `road-component`; fields, gardens, meadow, fill,
+sand, boulders, marsh, cemetery and bare rock as `landcover`; lakes and river
+areas as `water`; built-up area as `settlement`; building areas 42220 and
+42231; scarp and slope (34400, 34800) as `landform-line`; small streams
+(36311, 36312); power lines (22311, 22312); short jetties; place names of
+areas, capes and waters (`label/text`).
+
+Ferry (12151, 2 features) is not mapped here. The class `ferry` is in
+dwg7/mix#107 and can be added after it is merged.
+
+| | First pass | After review |
+|---|---|---|
+| Mapped | 54 533 | 61 630 |
+| Unmapped | 44 972 | 37 875 |
+
+By plane: building 26 095, transport 24 214, contour 5 692, zone 2 465,
+stream 2 133, works 576, label 455. Rebaked on slate: 14.5 MB, 11 434 tiles,
+largest raw tile 42 122 B (order 14) and 17 597 B (order 15), `verify.mjs`
+passes. Still unmapped and left for later: shipping lanes, protected areas,
+municipal borders, fences, tree rows, house labels.
 
 ## Not done
 

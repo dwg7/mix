@@ -10,3 +10,17 @@ m_sea_edge,30100 30211 30212,LineString,stream,coastline,none,0,surface,provisio
 m_p,32900 33100,Polygon,zone,landcover,none,0,surface,provisional,MTK park or sports and recreation area.
 k_v,52100,LineString,contour,contour,none,0,surface,source-spec,MTK contour line; height in KORARV.
 m_t,32401 35040 35070,Point,label,text,none,0,surface,provisional,MTK traffic area hill or island name.
+l_v,12111 12112,LineString,transport,road,const:0.9,mtk-vertical,mtk-vertical,provisional,"MTK road class I (Ia, Ib)."
+l_v,12316,LineString,transport,road,const:0.1,mtk-vertical,mtk-vertical,provisional,MTK driveable track (ajopolku).
+l_v,14112 14151,LineString,transport,rail,const:0.5,mtk-vertical,mtk-vertical,provisional,MTK non-electrified rail and rapid tram.
+m_p,32421 32417,Polygon,transport,road-component,none,0,surface,provisional,MTK car traffic area and other air traffic area.
+m_p,32611 32612 32800 33000 34300 34700 35300 35411 35412 35421 32200 34100,Polygon,zone,landcover,none,0,surface,provisional,"MTK field, garden, meadow, fill, sand, boulders, marsh, cemetery and bare rock."
+m_p,36200 36313,Polygon,zone,water,none,0,surface,provisional,MTK lake and river area.
+u_p,40200,Polygon,zone,settlement,none,0,surface,provisional,MTK densely built-up area.
+r_p,42220 42231,Polygon,building,building,none,0,surface,provisional,MTK building areas not in the first sample.
+m_v,34400 34800,LineString,contour,landform-line,none,0,surface,provisional,MTK scarp and slope edge.
+m_v,36311 36312,LineString,stream,river-centerline,none,0,surface,provisional,"MTK stream centre line, under 2 m and 2-5 m wide."
+j_v,22311 22312,LineString,works,power-line,none,0,surface,provisional,MTK high and distribution voltage power line.
+r_v,45111 45112,LineString,works,structure,none,0,surface,provisional,MTK short jetty.
+m_t,33101 35010 35020 35030 35060 35080 35090 36201 36301,Point,label,text,none,0,surface,provisional,"MTK place names for areas, capes and waters."
+n_t,36410 38201,Point,label,text,none,0,surface,provisional,MTK water place names.
