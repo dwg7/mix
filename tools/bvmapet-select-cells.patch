@@ -1,0 +1,32 @@
+--- a/tools/bake-geojson.mjs
++++ b/tools/bake-geojson.mjs
+@@ -41,0 +42 @@
++const cells = args.cells ? JSON.parse(readFileSync(args.cells, "utf8")) : undefined;
+@@ -126 +127,4 @@
+-	const targetCells = cellsInBbox(BBOX, order);
++	const targetCells = cells ? cells[order] : cellsInBbox(BBOX, order);
++	if (!Array.isArray(targetCells) || new Set(targetCells).size !== targetCells.length ||
++		targetCells.some((cell) => !Number.isSafeInteger(cell) || cell < 0 || cell >= 12 * 4 ** order))
++		throw new Error(`Invalid target cells at order ${order}`);
+@@ -154 +158 @@
+-				assigned = assignToCells(geom, order, EXTENT);
++				assigned = assignToCells(geom, order, EXTENT, cells ? target : undefined);
+--- a/tools/cellassign.mjs
++++ b/tools/cellassign.mjs
+@@ -109 +109 @@
+-function assignPolygon(coords, order, extent, maxStepDeg) {
++function assignPolygon(coords, order, extent, maxStepDeg, target) {
+@@ -138,0 +139,2 @@
++			const npix = nestOf(order, face, ix, iy);
++			if (target && !target.has(npix)) continue;
+@@ -161 +163 @@
+-			if (parts.length) results.push({ npix: nestOf(order, face, ix, iy), type: "polygon", parts });
++			if (parts.length) results.push({ npix, type: "polygon", parts });
+@@ -172 +174 @@
+-export function assignToCells(geom, order, extent = 4096) {
++export function assignToCells(geom, order, extent = 4096, target) {
+@@ -175 +177 @@
+-	if (geom.type === "polygon") return assignPolygon(geom.coords, order, extent, cellDeg / 4);
++	if (geom.type === "polygon") return assignPolygon(geom.coords, order, extent, cellDeg / 4, target);
+@@ -185,0 +188 @@
++				if (target && !target.has(npix)) continue;
