@@ -2,7 +2,6 @@
 import json
 import re
 import subprocess
-import shutil
 import unittest
 from pathlib import Path
 
@@ -66,7 +65,6 @@ class SiteTest(unittest.TestCase):
         self.assertIn("assertCut(catalog, expectedCut,", html)
         self.assertIn("assertCut(catalog, expectedCut, label)", html)
 
-    @unittest.skipUnless(shutil.which("node"), "node is needed to run the guard")
     def test_guard_requires_one_latitude_cut(self):
         html = (DOCS / "map.html").read_text()
         guard = re.search(r"    function assertCut\(.*?\n    }\n", html, re.S).group(0)
@@ -92,7 +90,6 @@ console.log(JSON.stringify(catalogs.map(c => ['geodetic', 'authalic'].map(cut =>
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [list(expected) for _, *expected in cases])
 
-    @unittest.skipUnless(shutil.which("node"), "node is needed to run the tile planner")
     def test_reader_selects_only_published_orders(self):
         vendor = (DOCS / "vendor/equaltiles/index.js").as_uri()
         script = f"import {{EqualTilesArchive}} from {json.dumps(vendor)};\n" + """
