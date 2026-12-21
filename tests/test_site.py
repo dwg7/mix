@@ -42,12 +42,20 @@ class SiteTest(unittest.TestCase):
         self.assertTrue(base["bundle"].startswith("https://"))
         self.assertIn(base["name"], (DOCS / "index.html").read_text())
 
+    def test_authalic_base_has_a_separate_places_source(self):
+        config = json.loads((DOCS / "places.json").read_text())
+        base = config["authalicBase"]
+        self.assertEqual(base["places"], base["bundle"] + "/places")
+        self.assertEqual(base["seamZoom"], config["base"]["seamZoom"])
+        self.assertIn("OpenStreetMap contributors", base["attribution"])
+        self.assertIn("opendatacommons.org/licenses/odbl", base["attribution"])
+
     def test_map_page_keeps_later_minzoom_and_refuses_other_cuts(self):
         html = (DOCS / "map.html").read_text()
         # Layers that start later than the seam (rail track, road edge) keep their own minzoom.
         self.assertIn("Math.max(layer.minzoom ?? 0, seam)", html)
         self.assertIn("assertCut(catalog, expectedCut,", html)
-        self.assertIn("assertCut(baseCatalog, expectedCut,", html)
+        self.assertIn("assertCut(catalog, expectedCut, label)", html)
 
     @unittest.skipUnless(shutil.which("node"), "node is needed to run the guard")
     def test_guard_requires_one_latitude_cut(self):
