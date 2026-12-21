@@ -1,6 +1,6 @@
 # Helsinki MTK, extended to Otaniemi and Vantaa, as EqualTiles A
 
-Date: 2026-12-21. Issue: dwg7/mix#106. Run on `slate`. Nothing was published.
+Date: 2026-12-22. Issue: dwg7/mix#106. Run on `slate`. Published as `mtk-helsinki-3.equat` (see Published).
 
 ## Area and input
 
@@ -78,6 +78,14 @@ municipal borders, fences, tree rows, house labels.
 
 ## Not done
 
-- No picture. No pack to `.equat`. No upload (hfu's go and the next free number
-  are needed; `mtk-helsinki-1` and `-2.equat` stay as they are).
+- No picture. `mtk-helsinki-1` and `-2.equat` stay as they are.
 - Cross-sheet joins for lines and areas other than buildings.
+
+## Published
+
+Packed with equat at `c2d9147` (`pack`, then `verify --against`: OK, 11 434
+tiles). `mtk-helsinki-3.equat`, 13 930 130 bytes, on Source Cooperative at
+`smartmaps/foil4gr1/mix/mtk-helsinki-3.equat` (next free number after listing
+the prefix; hfu gave the go). The catalog says `lat: "authalic"`,
+`ellipsoid: "WGS84"`. HTTP HEAD returns 200 with the same size. No site entry
+yet.
