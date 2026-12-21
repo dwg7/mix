@@ -6,6 +6,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from authalic_bake_input import authalic, convert  # noqa: E402
+from transcode import level_of, rank_of  # noqa: E402
 
 
 class Authalic(unittest.TestCase):
@@ -17,6 +18,23 @@ class Authalic(unittest.TestCase):
         out = convert([[[24.0, 59.0], [25.0, 60.0]]])
         self.assertEqual([p[0] for p in out[0]], [24.0, 25.0])
         self.assertLess(out[0][0][1], 59.0)
+
+
+class OpenMapTilesRules(unittest.TestCase):
+    def test_place_rank_follows_the_class(self):
+        ranks = [rank_of("omt-place", {"class": c}) for c in ("country", "city", "village", "hamlet")]
+        self.assertEqual(ranks, sorted(ranks, reverse=True))
+        self.assertEqual(rank_of("omt-place", {"class": "unheard-of"}), 0.4)
+
+    def test_boundary_rank_follows_admin_level(self):
+        self.assertEqual(rank_of("omt-boundary", {"admin_level": 2}), 1.0)
+        self.assertLess(rank_of("omt-boundary", {"admin_level": 8}), rank_of("omt-boundary", {"admin_level": 4}))
+        self.assertEqual(rank_of("omt-boundary", {}), 0.3)
+
+    def test_layer_gives_level_but_not_below_zero(self):
+        self.assertEqual(level_of("omt-layer", {"layer": 2}), 2)
+        self.assertEqual(level_of("omt-layer", {"layer": -1}), 0)
+        self.assertEqual(level_of("omt-layer", {}), 0)
 
 
 if __name__ == "__main__":
