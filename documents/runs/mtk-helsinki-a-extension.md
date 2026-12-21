@@ -62,13 +62,12 @@ areas as `water`; built-up area as `settlement`; building areas 42220 and
 (36311, 36312); power lines (22311, 22312); short jetties; place names of
 areas, capes and waters (`label/text`).
 
-Ferry (12151, 2 features) is not mapped here. The class `ferry` is in
-dwg7/mix#107 and can be added after it is merged.
+Ferry (12151, 2 features) is mapped to `transport/ferry` (class from dwg7/mix#107).
 
 | | First pass | After review |
 |---|---|---|
-| Mapped | 54 533 | 61 630 |
-| Unmapped | 44 972 | 37 875 |
+| Mapped | 54 533 | 61 632 |
+| Unmapped | 44 972 | 37 873 |
 
 By plane: building 26 095, transport 24 214, contour 5 692, zone 2 465,
 stream 2 133, works 576, label 455. Rebaked on slate: 14.5 MB, 11 434 tiles,
@@ -101,3 +100,10 @@ only one there.
 The entry is **not** in `docs/places.json`. `tests/test_site.py` now needs a
 `geodeticBundle` and a top page card with an image for every place, and this
 extension has no geodetic bundle. It can be added once those exist.
+
+## Second publication
+
+With the ferry row the bundle was rebaked and published as
+`mtk-helsinki-4.equat` (13 947 641 bytes, 11 434 tiles, `verify --against` OK,
+HTTP HEAD 200, same size). `-1`, `-2.equat` and `-3.equat` are untouched.
+`-3` is the same data without the two ferry features.
