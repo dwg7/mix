@@ -11,63 +11,44 @@ top page is plain HTML with no script.
 | --- | --- |
 | `docs/index.html` | Top page: what mix is, the nine planes, one card per place and source. |
 | `docs/map.html` | Map page. Reads `places.json`, one EqualTiles bundle, and `styles/`. Chooses place, `nightsky` or `starlight`. |
-| `docs/places.json` | `base`: the small-scale base map (see below). Per place: id, name, `bundle` (path or full URL), centre, zoom, attribution string for the map. |
+| `docs/places.json` | Base maps by latitude cut. Each place has its A `.equat` URL, G comparison directory, center, zoom and attribution. |
 | `docs/styles/` | Copies of `styles/yozora-*.json`. `tests/test_site.py` fails if they differ. |
 | `docs/vendor/equaltiles/` | The EqualTiles reader build (MIT), with its licence and its provenance. |
 | `docs/img/` | Card pictures, copied from `documents/runs/img/`. |
 
-URL parameters of the map page: `place`, `style`, `c=lon,lat`, `z`, `grid=1`,
-`bundle` (overrides `places.json`), `base=0` (no base map) and `basebundle`
-(overrides the base map URL). If the bundle cannot be read, the page says so
-on the map.
+Normal map links open the authalic (A) `.equat` map. The EqualTiles
+button switches the whole map between A and the geodetic (G) comparison,
+at the current center and zoom. Use `lat=geodetic` to link directly to G.
+The Tallinn order-15 comparison uses the two frozen G source bundles.
+
+Other map parameters are `place`, `style`, `c=lon,lat`, `z`, `grid=1`,
+`bundle`, `base=0` and `basebundle`. Supply the matching cut when
+overriding a bundle URL. With `equat=1`, a URL without the `.equat`
+suffix gets that suffix.
 
 ## Small scales: the base map
 
-Since 2026-12-20 the map page draws the EqualTiles base map
-`osm-world-base-mlt` (Kenji Yoshida; data OpenStreetMap contributors, ODbL)
-under the mix layers. hfu has told the maintainer that the public site reads it.
-The decision and the tests: [small-scale-handoff.md](small-scale-handoff.md),
-[seam test](runs/base-map-seam-test.md).
+The A map uses Kenji Yoshida's `equaltiles-osm-mlt` and its separate
+places bundle. The G comparison uses the older `osm-world-base-mlt`
+base. Both draw below the mix layers with colors from nightsky and
+starlight. The mix layers start at zoom 15. Layers with a later start
+keep it. The A places layer ends at zoom 15.
 
-- The base map is on at every zoom. The mix layers start at zoom 15 (order 13);
-  layers that already start later (rail track 16, road edge and component 17)
-  keep their own start.
-- The base map has its own five layers (earth, landuse, water, roads). Its
-  colours are taken from the yozora style (land, land cover, water, road casing,
-  rail), so one style change moves both. Its roads lie under the mix roads in the
-  same colour as their casing.
-- Both credits show on the map: the base map's own and the place's.
-- A bundle whose catalog says it is cut by authalic latitude (`latitude` or
-  `cut` other than `geodetic`) is refused. A bundle without the field is G
-  ([equaltiles-g-and-a.md](equaltiles-g-and-a.md)). If the base map cannot be
-  used, the map still draws the mix bundle and a note says why.
-- Not tested: a phone-sized window; the base map under places other than the
-  three.
+The reader checks the cut of every bundle against the map's cut. A
+missing `lat` is G. If a base bundle cannot be used, the page shows a
+note and can still draw the city bundle.
+[Base checks](runs/equaltiles-a-base.md) · [Latitude decision](equaltiles-g-and-a.md)
 
 ## Where the tiles are
 
-**Since 2026-12-19 the three bundles are on Source Cooperative** (see
-[publishing.md](publishing.md) and the [upload record](runs/source-cooperative-upload.md));
-`places.json` holds the full URLs. The text below says how the choice was
-made and how to work locally.
+The four A `.equat` files and their G comparison bundles are on
+Source Cooperative. The [A publication record](runs/equaltiles-a-publication.md)
+lists the URLs, file checks, and the G comparisons. To preview a
+local bundle, pass its URL as `bundle` and serve it with HTTP Range.
 
-The bundles (`face*.pmtiles` and `index.json`) are not in git. They are
-7 MB for the three places of this version. `bundle` in `places.json` is
-relative to `docs/` (`data/<name>`), so the site works in two ways without
-a code change:
+## Early site design notes
 
-1. Put the bundles in `docs/data/` (Pages serves Range requests). Simple;
-   it grows git history by the size of each rebake.
-2. Put them on Source Cooperative and set `bundle` to the full URL. Large
-   archives belong there (the Pages limit is about 1 GB). Range and CORS
-   for a public object: [check](runs/source-cooperative-range-cors.md).
-
-Local check: link `out/<name>/equaltiles` to `docs/data/<name>` and serve
-`docs/` with a server that answers Range. The links are not committed.
-
-## Before the tiles are public
-
-Nothing below is decided; hfu decides.
+These notes preceded the public site.
 
 - Enable Pages for `docs/` of `main` (repository setting). The address is
   then expected to be under `https://dwg7.unopengis.org/mix/`, like

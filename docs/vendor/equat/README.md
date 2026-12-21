@@ -1,7 +1,7 @@
 `index.js` is the equat reader (`@equat/reader`) and MapLibre bridge
 (`@equat/maplibre`) from [hfu/equat](https://github.com/hfu/equat)
 (CC0-1.0), bundled with pmtiles (BSD-3-Clause) into one ES module.
-It is loaded only when the map URL has `equat=1` (dwg7/mix#94).
+It loads the default A map bundles and any explicit `.equat` override.
 
 To rebuild:
 

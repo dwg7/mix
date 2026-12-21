@@ -107,6 +107,7 @@
       const source = frame.dataset.source;
       const query = new URLSearchParams({
         place: 'tallinn-' + source,
+        lat: 'geodetic',
         bundle: archiveBase + '/' + source + '-tallinn-compare-1/order15',
         style, embed: '1', stitch: '1', c: camera.center.join(','), z: String(camera.zoom),
       });
