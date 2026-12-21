@@ -5,16 +5,44 @@ landcover,*,Polygon,zone,landcover,none,0,surface,provisional,OpenMapTiles landc
 landuse,residential neighbourhood suburb quarter commercial industrial retail,Polygon,zone,settlement,none,0,surface,provisional,Built-up land use.
 landuse,*,Polygon,zone,landcover,none,0,surface,provisional,Other land use (school grounds, cemeteries, pitches).
 park,*,LineString,zone-outline,special-district-line,none,0,surface,provisional,Protected areas and parks: the outline as lines (the extractor drops tile-cut edges).
-transportation,motorway,LineString,transport,road,const:1.0,0,omt-brunnel,provisional,Rank from class.
-transportation,trunk,LineString,transport,road,const:0.9,0,omt-brunnel,provisional,Rank from class.
-transportation,primary,LineString,transport,road,const:0.8,0,omt-brunnel,provisional,Rank from class.
-transportation,secondary,LineString,transport,road,const:0.7,0,omt-brunnel,provisional,Rank from class.
-transportation,tertiary,LineString,transport,road,const:0.6,0,omt-brunnel,provisional,Rank from class.
-transportation,minor busway,LineString,transport,road,const:0.4,0,omt-brunnel,provisional,Rank from class.
-transportation,service,LineString,transport,road,const:0.2,0,omt-brunnel,provisional,Rank from class.
-transportation,track path,LineString,transport,road,const:0.1,0,omt-brunnel,provisional,Rank from class.
-transportation,rail transit,LineString,transport,rail,const:0.67,0,omt-brunnel,provisional,All rail as one class.
-boundary,*,LineString,boundary,admin-boundary,const:0.6,0,surface,provisional,OpenMapTiles boundary lines.
+transportation,motorway,LineString,transport,road,const:1.0,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,trunk,LineString,transport,road,const:0.9,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,primary,LineString,transport,road,const:0.8,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,secondary,LineString,transport,road,const:0.7,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,tertiary,LineString,transport,road,const:0.6,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,minor busway,LineString,transport,road,const:0.4,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,service,LineString,transport,road,const:0.2,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,track path,LineString,transport,road,const:0.1,omt-layer,omt-brunnel,provisional,Rank from class.
+transportation,rail transit,LineString,transport,rail,const:0.67,omt-layer,omt-brunnel,provisional,All rail as one class.
+boundary,*,LineString,boundary,admin-boundary,omt-boundary,0,surface,provisional,OpenMapTiles boundary lines. Rank from admin_level (2 country .. 8); maritime and disputed flags stay as src_*.
 building,*,Polygon,building,building,none,0,surface,provisional,Buildings.
-place,*,Point,label,text,none,0,surface,provisional,Place names.
+place,*,Point,label,text,omt-place,0,surface,provisional,"Place names. Rank from class (country highest, hamlet low)."
 poi,*,Point,label,symbol,const:0.1,0,surface,provisional,Points of interest are symbols.
+transportation,pier,LineString,works,structure,none,0,surface,provisional,"Piers and jetties, as ETAK (mappings/etak.md)."
+transportation,pier,Polygon,works,structure,none,0,surface,provisional,Pier areas.
+transportation,bridge,Polygon,works,structure,none,1,bridge,provisional,"Bridge areas (man_made=bridge). Level 1 is a judgment, as ETAK."
+transportation,path,Polygon,transport,road-component,const:0.1,0,surface,provisional,"Pedestrian areas, platforms, footway and step areas: road areas, as ETAK."
+transportation,secondary_construction,LineString,transport,road,const:0.7,0,surface,provisional,Roads under construction keep their class rank; src_code says construction.
+transportation,minor_construction,LineString,transport,road,const:0.4,0,surface,provisional,As secondary_construction.
+transportation,service_construction,LineString,transport,road,const:0.2,0,surface,provisional,As secondary_construction.
+transportation,path_construction,LineString,transport,road,const:0.1,0,surface,provisional,As secondary_construction.
+transportation,raceway,LineString,transport,road,const:0.2,0,surface,provisional,Race tracks drawn as service roads.
+aeroway,runway,LineString,transport,road,const:0.5,0,surface,provisional,Runway centre lines.
+aeroway,taxiway,LineString,transport,road,const:0.3,0,surface,provisional,Taxiways.
+aeroway,runway apron,Polygon,transport,road-component,const:0.1,0,surface,provisional,Runway and apron areas: road areas.
+aerodrome_label,*,Point,label,symbol-text,const:0.5,0,surface,provisional,Aerodrome names with their symbol.
+water_name,*,Point,label,text,const:0.4,0,surface,provisional,"Names of lakes, bays and seas."
+transportation,ferry,LineString,transport,ferry,const:0.3,0,surface,provisional,Ferry routes.
+aeroway,aerodrome,Polygon,zone,settlement,none,0,surface,provisional,Aerodrome areas count as built-up land.
+aeroway,gate,Point,label,symbol,const:0.2,0,surface,provisional,Airport gates are symbols.
+aeroway,helipad,Polygon,transport,road-component,const:0.1,0,surface,provisional,"Helipad areas: road areas, as the apron."
+aeroway,helipad,Point,label,symbol,const:0.3,0,surface,provisional,"Helipad points are symbols, as Overture."
+mountain_peak,peak volcano saddle,Point,contour,elevation-value,none,0,surface,provisional,Peaks with a name and elevation (src_ele).
+mountain_peak,cliff ridge arete,LineString,contour,landform-line,none,0,surface,provisional,Cliff and ridge lines are landform lines.
+transportation_name,motorway trunk primary,LineString,label,text,const:0.8,0,surface,provisional,"Road names, set along the line. Rank from class. Only at orders 13 and above (authalic_bake_input.py --layer-orders), because they overfill order 12."
+transportation_name,secondary tertiary,LineString,label,text,const:0.6,0,surface,provisional,Road names.
+transportation_name,minor service track path ferry raceway,LineString,label,text,const:0.3,0,surface,provisional,Road names.
+transportation_name,minor_construction path_construction secondary_construction service_construction,LineString,label,text,const:0.3,0,surface,provisional,Names of roads under construction.
+housenumber,*,Point,label,text,const:0.05,0,surface,provisional,Address numbers. name = housenumber. Only at orders 13 and above (authalic_bake_input.py --layer-orders).
+transportation_name,*,Point,label,text,const:0.5,0,surface,provisional,Road names given as points.
+water_name,*,LineString,label,text,const:0.4,0,surface,provisional,Names of rivers and other water lines; set along the line.

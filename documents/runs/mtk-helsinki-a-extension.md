@@ -91,9 +91,13 @@ the prefix; hfu gave the go). The catalog says `lat: "authalic"`,
 
 ## Site check
 
-`docs/places.json` has the entry `helsinki-mtk-wide` (bundle `-3`, A, no
-geodetic comparison). Drawn locally with the site map page, nightsky and
-starlight, from the published file: South Harbour (roads, buildings, water,
-names), Otaniemi (road net) and Vantaa airport (terminal, runways, names
-Lentoasema and Lentokenttä) all draw. The position check script still fails
-at those points, so the visual check is the only one there.
+Drawn locally with the site map page (a temporary `helsinki-mtk-wide` entry,
+bundle `-3`, A), nightsky and starlight, from the published file: South
+Harbour (roads, buildings, water, names), Otaniemi (road net) and Vantaa
+airport (terminal, runways, names Lentoasema and Lentokenttä) all draw. The
+position check script still fails at those points, so the visual check is the
+only one there.
+
+The entry is **not** in `docs/places.json`. `tests/test_site.py` now needs a
+`geodeticBundle` and a top page card with an image for every place, and this
+extension has no geodetic bundle. It can be added once those exist.

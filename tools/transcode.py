@@ -73,6 +73,12 @@ ETAK_TAHTSUS = {10: 0.9, 20: 0.6, 30: 0.4, 40: 0.3}
 ETAK_ROAD_TYYP = {10: 0.9, 50: 0.4, 70: 0.1, 80: 0.1}
 ETAK_RAIL_TYYP = {10: 1.0, 40: 0.67}
 
+# OpenMapTiles ranks. Judgments, marked provisional in mappings/openmaptiles.csv.
+OMT_PLACE_RANK = {"continent": 1.0, "country": 1.0, "state": 0.9, "province": 0.9, "city": 0.8,
+                  "town": 0.6, "village": 0.5, "island": 0.5, "suburb": 0.3, "quarter": 0.3,
+                  "neighbourhood": 0.3, "hamlet": 0.3, "isolated_dwelling": 0.2}
+OMT_BOUNDARY_RANK = {2: 1.0, 3: 0.9, 4: 0.8, 5: 0.7, 6: 0.6, 7: 0.5, 8: 0.4}
+
 def rank_of(rule, p):
     if rule == "none": return None
     if rule.startswith("const:"): return float(rule[6:])
@@ -83,6 +89,8 @@ def rank_of(rule, p):
     if rule == "etak-road":
         return ETAK_TAHTSUS.get(p.get("tahtsus"), ETAK_ROAD_TYYP.get(p.get("tyyp")))
     if rule == "etak-rail": return ETAK_RAIL_TYYP.get(p.get("tyyp"))
+    if rule == "omt-place": return OMT_PLACE_RANK.get(p.get("class"), 0.4)
+    if rule == "omt-boundary": return OMT_BOUNDARY_RANK.get(p.get("admin_level"), 0.3)
     if rule == "ov-road": return OV_ROAD_RANK.get(p.get("class"))
     if rule == "ov-rail": return OV_RAIL_RANK.get(p.get("class"), 0.5)
     if rule == "ov-place":
@@ -122,6 +130,9 @@ def state_of(rule, p):
 
 def level_of(rule, p):
     if rule == "0": return 0
+    if rule == "omt-layer":  # OpenMapTiles `layer`: grade separation, -5..5; below ground is a state
+        v = p.get("layer")
+        return max(0, int(v)) if isinstance(v, (int, float)) else 0
     if rule == "etak-level":
         a, l = p.get("a_tasand"), p.get("l_tasand")
         return a if a is not None and a == l and a > 0 else 0
@@ -171,8 +182,8 @@ def main(src, table, out, dataset="bvmap"):
             if dataset == "etak":
                 nm = p.get("nimetus") or p.get("ads_nimetus") or p.get("karto_nimi")
                 if nm: q["name"] = nm
-            if dataset == "openmaptiles" and p.get("name"):
-                q["name"] = p["name"]
+            if dataset == "openmaptiles" and (p.get("name") or (layer == "housenumber" and p.get("housenumber"))):
+                q["name"] = p.get("name") or p["housenumber"]
             if dataset == "overture" and isinstance(p.get("names"), dict) and p["names"].get("primary"):
                 q["name"] = p["names"]["primary"]
             if dataset == "finland-mtk" and row["plane"] == "label" and p.get("TEKSTI"):
