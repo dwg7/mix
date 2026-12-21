@@ -42,8 +42,8 @@
     // Small scales come from the public EqualTiles base map (places.json "base"), drawn under the mix layers;
     // the mix layers start at the seam zoom (15 = order 13). See documents/small-scale-handoff.md.
     // Optional URL parameters: place, style, c=lon,lat, z, bundle (overrides places.json), base=0 (no base map),
-    // basebundle (overrides the base map URL).
-    import {Protocol, chooseOrder, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
+    // basebundle (overrides the base map URL), equat=1 (read <bundle>.equat, one file, instead of the bundle directory).
+    import {Protocol, EqualTilesArchive, chooseOrder, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
     const embedded = query.get('embed') === '1' && window.parent !== window;
@@ -148,21 +148,33 @@
       const zoom = query.get('z') ? Number(query.get('z')) : place.zoom;
       const bundleUrl = new URL(query.get('bundle') || place.bundle, location.href).href.replace(/\/$/, '');
 
-      const [styleResponse, catalogResponse] = await Promise.all([
-        fetch(`styles/yozora-${styleName}.json`),
-        fetch(`${bundleUrl}/index.json`)
-      ]);
+      const useEquat = query.get('equat') === '1';
+      const styleResponse = await fetch(`styles/yozora-${styleName}.json`);
       if (!styleResponse.ok) throw new Error(`Style request failed (${styleResponse.status})`);
-      if (!catalogResponse.ok) throw new Error(`The tiles for ${place.name} are not available yet (${catalogResponse.status} from ${bundleUrl}).`);
       const style = await styleResponse.json();
-      const catalog = await catalogResponse.json();
+
+      // Default: the bundle directory (index.json + face*.pmtiles). With equat=1, the same
+      // bundle as one .equat file beside the directory (<bundle>.equat, dwg7/mix#94), read
+      // through the equat reader; the catalog and the geodetic check are the same either way.
+      let catalog;
+      let equatOptions;
+      if (useEquat) {
+        const {open, equatArchiveOptions} = await import('./vendor/equat/index.js');
+        const archive = await open(`${bundleUrl}.equat`);
+        catalog = archive.getIndex();
+        equatOptions = equatArchiveOptions(archive);
+      } else {
+        const catalogResponse = await fetch(`${bundleUrl}/index.json`);
+        if (!catalogResponse.ok) throw new Error(`The tiles for ${place.name} are not available yet (${catalogResponse.status} from ${bundleUrl}).`);
+        catalog = await catalogResponse.json();
+      }
       assertGeodetic(catalog, `bundle of ${place.name}`);
       const planes = new Set(catalog.layers);
 
       const stitchFeatures = place.stitchFeatures === true || (embedded && query.get('stitch') === '1');
-      maplibregl.addProtocol('equaltiles', new Protocol({
-        overview: false, prefetch: false, stitchFeatures
-      }).tile);
+      const protocol = new Protocol({overview: false, prefetch: false, stitchFeatures});
+      if (useEquat) protocol.add(new EqualTilesArchive(bundleUrl, {overview: false, prefetch: false, stitchFeatures, ...equatOptions}));
+      maplibregl.addProtocol('equaltiles', protocol.tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
       // Base map for small scales. If it cannot be used, the map still draws the mix bundle, and says so.

@@ -1,0 +1,24 @@
+`index.js` is the equat reader (`@equat/reader`) and MapLibre bridge
+(`@equat/maplibre`) from [hfu/equat](https://github.com/hfu/equat)
+(CC0-1.0), bundled with pmtiles (BSD-3-Clause) into one ES module.
+It is loaded only when the map URL has `equat=1` (dwg7/mix#94).
+
+To rebuild:
+
+```sh
+git clone https://github.com/hfu/equat
+mkdir build && cd build && npm init -y && npm i --ignore-scripts esbuild pmtiles@4.5.0
+cat > entry.ts <<'ENTRY'
+export { open, EquatArchive } from "../equat/packages/reader/src/index.ts";
+export { equatArchiveOptions, addEquatBundle } from "../equat/packages/maplibre/src/index.ts";
+ENTRY
+./node_modules/.bin/esbuild entry.ts --bundle --format=esm --platform=browser \
+  --target=es2022 --minify \
+  --alias:@equat/core=../equat/packages/core/src/index.ts \
+  --alias:@equat/reader=../equat/packages/reader/src/index.ts \
+  --alias:pmtiles=./node_modules/pmtiles/dist/esm/index.js \
+  --external:node:* --outfile=index.js
+```
+
+sha256 of `index.js`:
+`9f862d9fd82e0b6d70bc06d28531bce5dc05fc732b94c93532f222bc9df4c341`
