@@ -5,6 +5,7 @@ Options (both are display or bake steps; the yozora file is not changed):
   --clip W,S,E,N   cut geometry to this box plus a small margin. Needs
                    shapely. A source that returns whole features (Overture)
                    can hold polygons of megabytes; baking them is very slow.
+  --authalic     convert WGS84 geodetic coordinates to the authalic cut
   --thin PLANE/CLASS=ORDER:MINRANK,...   put a feature in the listed bake
                    orders only if its rank is at least MINRANK (writes the
                    `_orders` property). Example: label/symbol-text=15:0.5,16:0
@@ -12,6 +13,11 @@ Options (both are display or bake steps; the yozora file is not changed):
 
 import argparse
 import json
+
+if __package__:
+    from .authalic_bake_input import convert
+else:
+    from authalic_bake_input import convert
 
 GEOMETRIES = {"Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"}
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -77,6 +83,7 @@ def main():
     parser.add_argument("input", type=argparse.FileType("r", encoding="utf-8"))
     parser.add_argument("--clip", help="W,S,E,N")
     parser.add_argument("--margin", type=float, default=0.002, help="degrees added to the clip box")
+    parser.add_argument("--authalic", action="store_true")
     parser.add_argument("--thin", action="append", default=[], metavar="PLANE/CLASS=ORDER:MINRANK,...")
     args = parser.parse_args()
     rules = parse_thin(args.thin)
@@ -95,6 +102,8 @@ def main():
                     if box is not None:
                         feature = clip(feature, box)
                     if feature is not None:
+                        if args.authalic:
+                            feature["geometry"]["coordinates"] = convert(feature["geometry"]["coordinates"])
                         features.append(feature)
                 except (KeyError, TypeError, ValueError) as error:
                     parser.error(f"line {line_number}: {error}")
