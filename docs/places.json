@@ -6,6 +6,14 @@
     "credit": "EqualTiles base map osm-world-base-mlt by Kenji Yoshida; data OpenStreetMap contributors, ODbL",
     "attribution": "OpenStreetMap contributors, ODbL"
   },
+  "authalicBase": {
+    "name": "equaltiles-osm-mlt",
+    "bundle": "https://huggingface.co/datasets/KenjiYoshida/equaltiles-osm-mlt/resolve/main",
+    "places": "https://huggingface.co/datasets/KenjiYoshida/equaltiles-osm-mlt/resolve/main/places",
+    "seamZoom": 15,
+    "credit": "EqualTiles base and places by Kenji Yoshida; OpenStreetMap contributors, ODbL",
+    "attribution": "EqualTiles: Kenji Yoshida · <a href=\"https://www.openstreetmap.org/copyright\">© OpenStreetMap contributors</a> (<a href=\"https://opendatacommons.org/licenses/odbl/1-0/\">ODbL</a>)"
+  },
   "places": [
     {
       "id": "tallinn-etak",

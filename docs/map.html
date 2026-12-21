@@ -120,7 +120,7 @@
     // for the top two classes), rail with a dashed overlay, and labels last. Road and water names
     // exist in the data from order 9 up, so labels start at zoom 12 and stop at the seam, where the
     // yozora labels take over. Places are labelled generically if a tile carries them.
-    function baseLayers(style) {
+    function baseLayers(style, placeSource) {
       const paint = (id, prop, fallback) => style.layers.find(l => l.id === id)?.paint?.[prop] ?? fallback;
       const layout = (id, prop, fallback) => style.layers.find(l => l.id === id)?.layout?.[prop] ?? fallback;
       const polygon = ['==', ['geometry-type'], 'Polygon'];
@@ -186,11 +186,11 @@
           layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 9,
             'symbol-placement': 'line', 'symbol-spacing': 300, 'text-max-angle': 30},
           paint: {...labelPaint, 'text-opacity': 0.85}},
-        {id: 'base-place-name', type: 'symbol', source: 'base', 'source-layer': 'places', maxzoom: 15,
+        ...(placeSource ? [{id: 'base-place-name', type: 'symbol', source: placeSource, 'source-layer': 'places', maxzoom: 15,
           filter: ['has', 'name'],
           layout: {'text-field': ['get', 'name'], 'text-font': font,
             'text-size': ['interpolate', ['linear'], ['zoom'], 6, 10, 12, 13]},
-          paint: labelPaint}
+          paint: labelPaint}] : [])
       ];
     }
 
@@ -198,6 +198,15 @@
     function noteBase(message) {
       note.textContent = message;
       note.hidden = false;
+    }
+
+    async function readBase(bundle, expectedCut, label) {
+      const url = new URL(bundle, location.href).href.replace(/\/$/, '');
+      const response = await fetch(`${url}/index.json`);
+      if (!response.ok) throw new Error(`the ${label} catalog answered ${response.status}`);
+      const catalog = await response.json();
+      assertCut(catalog, expectedCut, label);
+      return {url, catalog};
     }
 
     function fail(error) {
@@ -246,22 +255,31 @@
       maplibregl.addProtocol('equaltiles', protocol.tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
-      // Base map for small scales. If it cannot be used, the map still draws the mix bundle, and says so.
+      // A uses separate base and label bundles. G keeps its original base.
       let baseUsed = false;
-      const baseConfig = placesJson.base;
+      let placeSource;
+      const baseConfig = expectedCut === 'authalic' ? placesJson.authalicBase : placesJson.base;
       if (baseConfig && query.get('base') !== '0') {
         try {
-          const baseUrl = new URL(query.get('basebundle') || baseConfig.bundle, location.href).href.replace(/\/$/, '');
-          const baseResponse = await fetch(`${baseUrl}/index.json`);
-          if (!baseResponse.ok) throw new Error(`the base map catalog answered ${baseResponse.status}`);
-          const baseCatalog = await baseResponse.json();
-          assertCut(baseCatalog, expectedCut, 'base map');
-          maplibregl.addProtocol('eqbase', new Protocol({
-            scheme: 'eqbase', overview: false, prefetch: false,
-            bundles: {[baseUrl]: {index: baseCatalog}}
-          }).tile);
-          style.sources.base = {type: 'vector', url: `eqbase://${baseUrl}`, attribution: baseCatalog.attribution || baseConfig.attribution};
+          const base = await readBase(query.get('basebundle') || baseConfig.bundle, expectedCut, 'base map');
+          const bundles = {[base.url]: {index: base.catalog}};
+          const attribution = baseConfig.attribution || base.catalog.attribution;
+          style.sources.base = {type: 'vector', url: `eqbase://${base.url}`, attribution};
           baseUsed = true;
+          if (base.catalog.layers?.includes('places')) placeSource = 'base';
+          if (baseConfig.places) {
+            try {
+              const labels = await readBase(baseConfig.places, expectedCut, 'places bundle');
+              bundles[labels.url] = {index: labels.catalog};
+              style.sources['base-places'] = {type: 'vector', url: `eqbase://${labels.url}`, attribution};
+              placeSource = 'base-places';
+            } catch (error) {
+              noteBase(`Base labels not used: ${error.message}`);
+            }
+          }
+          maplibregl.addProtocol('eqbase', new Protocol({
+            scheme: 'eqbase', overview: false, prefetch: false, bundles
+          }).tile);
         } catch (error) {
           noteBase(`Base map not used: ${error.message}`);
         }
@@ -282,7 +300,7 @@
         const seam = baseConfig.seamZoom ?? 15;
         // Some layers already start later (rail track 16, road edge and component 17): keep the later one.
         for (const layer of style.layers) if (layer.source === 'yozora') layer.minzoom = Math.max(layer.minzoom ?? 0, seam);
-        style.layers.splice(1, 0, ...baseLayers(style)); // right after the background
+        style.layers.splice(1, 0, ...baseLayers(style, placeSource)); // right after the background
       }
 
       const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0, hash: false});
@@ -310,7 +328,7 @@
       map.addControl(new maplibregl.NavigationControl({showCompass: false}));
       map.addControl(new maplibregl.ScaleControl());
       map.on('error', event => {
-        if (event.sourceId === 'base') noteBase(`Base map: ${event.error?.message ?? 'a tile could not be read'}`);
+        if (event.sourceId === 'base' || event.sourceId === 'base-places') noteBase(`Base map: ${event.error?.message ?? 'a tile could not be read'}`);
         else fail(event.error);
       });
       map.on('idle', () => {
