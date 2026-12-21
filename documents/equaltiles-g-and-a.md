@@ -10,25 +10,32 @@ and E (ellipsoid), which are not used.
 - In both, the payload (the coordinates inside tiles and in the data) is
   geodetic latitude and longitude. Only the cut differs.
 
-## Update 2026-12-20: the SPEC defines A
+## Transition decision (2026-12-21)
 
-[EqualTiles SPEC](https://github.com/kenjiyoshidahome2026-bit/equaltiles/blob/main/SPEC.md)
-now takes z = sin(authalic latitude), on WGS84 by default or GRS80, and names
-the cut in `index.json`: `"lat": "authalic" | "geodetic"` (missing: geodetic)
-and `"ellipsoid": "WGS84" | "GRS80"` (missing: WGS84). `DATA.md` says the new
-public data sets are all A and that geodetic bundles are withdrawn and must not
-be mixed with them. `maplibre-gl-equaltiles` reads the field per bundle since
-commit f78f77f.
+[Issue #97](https://github.com/dwg7/mix/issues/97) records hfu's decision:
+move mix to EqualTiles A and use one `.equat` file per bundle by default.
+Use Yoshida's A base map and place names. This replaces the previous
+decision to stay on G while the background map was G. Yoshida's
+[data catalog](https://github.com/kenjiyoshidahome2026-bit/equaltiles/blob/main/DATA.md)
+says the current releases use A on WGS84 and the older G releases
+were withdrawn.
 
-- The sections below "Where things stand" were written before this and describe
-  2026-12-19.
-- Our pages and tool use `lat`. The site refuses any non-geodetic value in
-  `lat` or in the earlier `latitude`; its reader still reads G only.
-- The base map the site reads, `osm-world-base-mlt`, was still G on 2026-12-20.
-- Still to do: update the vendored reader, rebake the bundles as A, switch the
-  base map in the same step, and amend the G rule in `AGENTS.md` (hfu).
+Freeze the four existing G bundles, in both directory and `.equat`
+form, as the comparison baseline: `bvmap-sapporo-5`, `etak-tallinn-2`,
+`overture-tallinn-3`, and `mtk-helsinki-1`. Never overwrite or delete
+these files. Give A bundles new versioned names. Each map uses only
+one cut for all its sources.
 
-## Where things stand (checked 2026-12-19)
+The [EqualTiles SPEC](https://github.com/kenjiyoshidahome2026-bit/equaltiles/blob/main/SPEC.md)
+names the cut with `lat` in the catalog. Missing `lat` means G.
+New A bundles declare `lat: "authalic"` and their ellipsoid
+(WGS84 by default, or GRS80).
+
+Verify the reader against real A data before publishing A rebakes.
+After rebaking the four bundles and verifying the A base map, switch
+the default to A `.equat`. Keep the G directory route for comparison.
+
+## Historical state (2026-12-19)
 
 | Layer | Cut | Basis |
 |---|---|---|
@@ -88,26 +95,6 @@ law ellipsoid, for A. The effect is below the data: the polar radius differs by
 6.3×10⁻¹⁰ degrees (0.07 mm); both recomputed by mix. It is a choice to be made
 once, in the spec, and written into the metadata. G does not depend on it.
 
-## Rules for mix
-
-1. Use G everywhere until the EqualTiles spec defines A.
-2. Do not mix G and A in one map.
-3. An A experiment is allowed. It is kept under `documents/runs/`, states its
-   formula, and is called `A-draft`. It is not published as A until the
-   maintainer's spec exists, because small differences (constants, how the
-   inverse is computed) would make a second, different "A".
-4. Catch up when A is specified. Do not get ahead of it. When mix makes an `A-draft`, use the dorayaki formula above so that the two do not differ.
-5. Say which cut you mean. Data cut by A says so in its metadata. Until the
-   EqualTiles spec adopts A, documents call it "EqualTiles A (draft)". Plain
-   "EqualTiles" means G.
-6. A reader reads the cut from the metadata before it computes tile numbers. A
-   bundle without the field is G.
-7. Nothing goes to the EqualTiles maintainer before hfu has seen the text and said go.
-
-Policy, confirmed by hfu on 2026-12-19: mix keeps G, in the spirit of staying in
-step with `osm-world-base-mlt`. dorayaki uses A, in the spirit of contributing to
-the future of EqualTiles. The two do not mix their data.
-
 ## The field that says the cut
 
 Decided by the SPEC on 2026-12-20: `lat` and `ellipsoid` (above). Our copies
@@ -116,12 +103,3 @@ made earlier that day say `latitude: "geodetic"`
 SPEC ignores that name and reads them as geodetic, which is right. A bundle
 with `latitude: "authalic"` only would be read as G, about 12 km off, so never
 write that; `tools/add_latitude_field.py` writes `lat`.
-
-## What catching up on A would take
-
-- Baker: `toFaceXY` in `cellassign.mjs`, `lonLatToXYF` and `xyfToLonLat` in
-  `healpix.js`.
-- Reader: `lonLatToPlane` and `planeToLonLat`.
-- Bake the three bundles again from the same inputs (they are reproducible),
-  and publish them under new directory names (`-2`); the old ones are deleted
-  only with hfu's go (`documents/publishing.md`).
