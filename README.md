@@ -33,6 +33,22 @@ Names and files may change.
 
 Design notes use the name **yozora**.
 
+## Tests
+
+Use Python 3.12 and Node.js 22, as in CI. From the repository root,
+install the shared dependencies and run the suite.
+
+```sh
+python -m pip install -r tools/requirements.txt
+python -m unittest discover -s tests -v
+```
+
+This uv command runs both Python steps in an isolated environment.
+
+```sh
+uv run --python 3.12 --with-requirements tools/requirements.txt python -m unittest discover -s tests -v
+```
+
 ## Markdown links
 
 Run `uv run scripts/check_links.py` from the repository root.
