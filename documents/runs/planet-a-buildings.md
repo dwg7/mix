@@ -42,8 +42,8 @@ now per part. Tests: `tests/test_join_fragments.py`.
 Order 12, 80 237 buildings: 1 909 (2.4 %) have vertices in more than one
 cell. The baker clipped them into 3 839 pieces.
 
-The baker is `hfu/bvmapet`. Branch `claude/whole-buildings` (commit e84cdbc,
-from its `origin/main` 7d6fc54, not pushed) adds
+The baker is `hfu/bvmapet`. Pull request hfu/bvmapet#2 (branch `claude/whole-buildings`, commit e84cdbc,
+from its `origin/main` 7d6fc54) adds
 `bake-geojson.mjs --whole-layers building [--whole-point vertex-mean|centroid]`:
 each building goes whole into the cell of its representative point (mean of
 vertices, the SPEC rule for OpenStreetMap data) and may reach past the cell
