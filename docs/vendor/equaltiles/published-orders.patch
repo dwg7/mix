@@ -1,0 +1,52 @@
+diff --git a/src/archive.ts b/src/archive.ts
+index be8b821..3d18f83 100644
+--- a/src/archive.ts
++++ b/src/archive.ts
+@@ -28,6 +28,8 @@ export interface EqualTilesIndex {
+   kind?: string;
+   minOrder: number;
+   maxOrder: number;
++  /** Spacing of the published vector tile orders, starting at minOrder. */
++  levels?: { step?: number };
+   extent?: number;
+   faces: { face: number; file: string; tiles?: number; bytes?: number }[];
+   /** Elevation bundles: tiles from this order down hold differences from the parent. */
+@@ -40,6 +42,16 @@ export interface EqualTilesIndex {
+   ellipsoid?: "WGS84" | "GRS80";
+ }
+ 
++/** Pick a published vector order at or below the order matching the view. */
++export function chooseBundleOrder(z: number, lat: number, index: EqualTilesIndex, offset = -0.5): number {
++  const { minOrder, maxOrder } = index;
++  const order = chooseOrder(z, lat, minOrder, maxOrder, offset);
++  const step = index.levels?.step ?? 1;
++  return Number.isInteger(step) && step > 1
++    ? minOrder + Math.floor((order - minOrder) / step) * step
++    : order;
++}
++
+ /** Returns the raw (decompressed) bytes of a tile, or undefined if the archive has none. */
+ export type RawTileReader = (face: number, order: number, ix: number, iy: number) => Promise<Uint8Array | undefined>;
+ 
+@@ -375,7 +387,7 @@ export class EqualTilesArchive {
+   }
+ 
+   private orderFor(z: number, b: LonLatBounds, idx: EqualTilesIndex, orderOffset = this.opts.orderOffset): number {
+-    return chooseOrder(z, (b.north + b.south) / 2, idx.minOrder, idx.maxOrder, orderOffset);
++    return chooseBundleOrder(z, (b.north + b.south) / 2, idx, orderOffset);
+   }
+ 
+   /** Wait for the shared index without keeping an aborted caller waiting for the network. */
+diff --git a/src/index.ts b/src/index.ts
+index 497b2e5..d45ac11 100644
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -8,7 +8,7 @@ export class Protocol extends BaseProtocol {
+   }
+ }
+ export type { ProtocolOptions, RequestParameters } from "./protocol.js";
+-export { EqualTilesArchive, bundleLatitude, decodeMlt, decodeMvt, decodeVectorTile, isMlt } from "./archive.js";
++export { EqualTilesArchive, bundleLatitude, chooseBundleOrder, decodeMlt, decodeMvt, decodeVectorTile, isMlt } from "./archive.js";
+ export type { ArchiveOptions, EqualTilesIndex, RawTileReader } from "./archive.js";
+ export { LocalBackend, WorkerBackend, createWorkerHandler } from "./backend.js";
+ export type { Backend, WorkerLike, WorkerRequest, WorkerResponse } from "./backend.js";

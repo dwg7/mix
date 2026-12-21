@@ -42,8 +42,8 @@
     // Small scales come from the public EqualTiles base map (places.json "base"), drawn under the mix layers;
     // the mix layers start at the seam zoom (15 = order 13). See documents/small-scale-handoff.md.
     // Optional URL parameters: place, style, c=lon,lat, z, bundle (overrides places.json), base=0 (no base map),
-    // basebundle (overrides the base map URL), equat=1 (read <bundle>.equat, one file, instead of the bundle directory).
-    import {Protocol, EqualTilesArchive, chooseOrder, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
+    // basebundle (overrides the base map URL), lat=authalic (read only A on this page), equat=1 (read <bundle>.equat, one file, instead of the bundle directory).
+    import {Protocol, EqualTilesArchive, chooseBundleOrder, latitudeOf, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
     const embedded = query.get('embed') === '1' && window.parent !== window;
@@ -66,13 +66,13 @@
 
     // Outlines of the EqualTiles cells (order chosen as the reader chooses it) in the view.
     // Cells are squares of the HEALPix face plane; their edges are curved on the map.
-    function gridLines(map, minOrder, maxOrder) {
+    function gridLines(map, catalog, latitude) {
       const b = map.getBounds(), z = map.getZoom();
-      const order = chooseOrder(z, map.getCenter().lat, minOrder, maxOrder);
+      const order = chooseBundleOrder(z, map.getCenter().lat, catalog);
       const n = 2 ** order;
       let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
       for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
-        const [u, v] = lonLatToPlane(b.getWest() + (b.getEast() - b.getWest()) * i / 24, b.getSouth() + (b.getNorth() - b.getSouth()) * j / 24);
+        const [u, v] = lonLatToPlane(b.getWest() + (b.getEast() - b.getWest()) * i / 24, b.getSouth() + (b.getNorth() - b.getSouth()) * j / 24, latitude);
         u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
       }
       const features = [];
@@ -84,7 +84,7 @@
         const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]];
         for (let c = 0; c < 4; c++) for (let t = 0; t < steps; t++) {
           const a = corners[c], d = corners[c + 1];
-          ring.push(planeToLonLat((a[0] + (d[0] - a[0]) * t / steps) / n, (a[1] + (d[1] - a[1]) * t / steps) / n));
+          ring.push(planeToLonLat((a[0] + (d[0] - a[0]) * t / steps) / n, (a[1] + (d[1] - a[1]) * t / steps) / n, latitude));
         }
         if (ring.some(p => p === null)) continue;
         ring.push(ring[0]);
@@ -102,13 +102,15 @@
     select.addEventListener('change', () => go({place: select.value}));
     for (const b of document.querySelectorAll('[data-style]')) b.addEventListener('click', () => go({style: b.dataset.style}));
 
-    // Which latitude a bundle's tiles are cut by (documents/equaltiles-g-and-a.md). The SPEC field is `lat`
-    // (missing: geodetic); `latitude` is our earlier name. This page's reader reads G only, so any other
-    // value in any of the fields is refused instead of being drawn about 12 km off.
-    function assertGeodetic(catalog, label) {
-      const cut = [catalog.lat, catalog.latitude, catalog.cut, catalog.healpix?.lat, catalog.healpix?.latitude, catalog.healpix?.cut]
-        .find(value => value !== undefined && value !== 'geodetic');
-      if (cut !== undefined) throw new Error(`The ${label} is cut by ${cut} latitude; this page reads geodetic (EqualTiles G) only.`);
+    // Only the standard lat field sets the reader's cut. Legacy fields may agree
+    // with it. Missing lat means G.
+    function assertCut(catalog, expectedCut, label) {
+      const cut = catalog.lat === undefined ? 'geodetic' : catalog.lat;
+      const legacy = [catalog.latitude, catalog.cut, catalog.healpix?.lat, catalog.healpix?.latitude, catalog.healpix?.cut];
+      if (cut !== expectedCut || legacy.some(value => value !== undefined && value !== cut)) {
+        throw new Error(`The ${label} does not declare the ${expectedCut} cut required by this page.`);
+      }
+      return latitudeOf(catalog);
     }
 
     // The base map is a guideline, not yozora: five layers of its own (earth, landuse, water, roads,
@@ -205,6 +207,8 @@
     }
 
     try {
+      const expectedCut = query.get('lat') ?? 'geodetic';
+      if (!['geodetic', 'authalic'].includes(expectedCut)) throw new Error('Use lat=geodetic or lat=authalic.');
       const center = query.get('c') ? query.get('c').split(',').map(Number) : place.center;
       const zoom = query.get('z') ? Number(query.get('z')) : place.zoom;
       const bundleUrl = new URL(query.get('bundle') || place.bundle, location.href).href.replace(/\/$/, '');
@@ -216,7 +220,7 @@
 
       // Default: the bundle directory (index.json + face*.pmtiles). With equat=1, the same
       // bundle as one .equat file beside the directory (<bundle>.equat, dwg7/mix#94), read
-      // through the equat reader; the catalog and the geodetic check are the same either way.
+      // through the equat reader; the catalog and the cut check are the same either way.
       let catalog;
       let equatOptions;
       if (useEquat) {
@@ -229,12 +233,16 @@
         if (!catalogResponse.ok) throw new Error(`The tiles for ${place.name} are not available yet (${catalogResponse.status} from ${bundleUrl}).`);
         catalog = await catalogResponse.json();
       }
-      assertGeodetic(catalog, `bundle of ${place.name}`);
+      const latitude = assertCut(catalog, expectedCut, `bundle of ${place.name}`);
       const planes = new Set(catalog.layers);
 
       const stitchFeatures = place.stitchFeatures === true || (embedded && query.get('stitch') === '1');
-      const protocol = new Protocol({overview: false, prefetch: false, stitchFeatures});
-      if (useEquat) protocol.add(new EqualTilesArchive(bundleUrl, {overview: false, prefetch: false, stitchFeatures, ...equatOptions}));
+      const protocol = new Protocol({
+        overview: false, prefetch: false, stitchFeatures,
+        workers: useEquat ? 0 : undefined,
+        bundles: {[bundleUrl]: {index: catalog}}
+      });
+      if (useEquat) protocol.add(new EqualTilesArchive(bundleUrl, {overview: false, prefetch: false, stitchFeatures, ...equatOptions, index: catalog}));
       maplibregl.addProtocol('equaltiles', protocol.tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
@@ -247,8 +255,11 @@
           const baseResponse = await fetch(`${baseUrl}/index.json`);
           if (!baseResponse.ok) throw new Error(`the base map catalog answered ${baseResponse.status}`);
           const baseCatalog = await baseResponse.json();
-          assertGeodetic(baseCatalog, 'base map');
-          maplibregl.addProtocol('eqbase', new Protocol({scheme: 'eqbase', overview: false, prefetch: false}).tile);
+          assertCut(baseCatalog, expectedCut, 'base map');
+          maplibregl.addProtocol('eqbase', new Protocol({
+            scheme: 'eqbase', overview: false, prefetch: false,
+            bundles: {[baseUrl]: {index: baseCatalog}}
+          }).tile);
           style.sources.base = {type: 'vector', url: `eqbase://${baseUrl}`, attribution: baseCatalog.attribution || baseConfig.attribution};
           baseUsed = true;
         } catch (error) {
@@ -282,7 +293,7 @@
       if (gridOn) {
         const button = document.getElementById('grid');
         const update = () => {
-          const g = gridLines(map, catalog.minOrder, catalog.maxOrder);
+          const g = gridLines(map, catalog, latitude);
           map.getSource('equaltiles-grid').setData(g);
           button.textContent = `grid · order ${g.order}`;
         };
