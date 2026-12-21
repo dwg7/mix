@@ -5,7 +5,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
-from authalic_bake_input import authalic, convert, touches  # noqa: E402
+from authalic_bake_input import authalic, convert, encode_properties, touches  # noqa: E402
 from transcode import level_of, rank_of  # noqa: E402
 
 
@@ -18,6 +18,12 @@ class Authalic(unittest.TestCase):
         out = convert([[[24.0, 59.0], [25.0, 60.0]]])
         self.assertEqual([p[0] for p in out[0]], [24.0, 25.0])
         self.assertLess(out[0][0][1], 59.0)
+
+
+class BakeInput(unittest.TestCase):
+    def test_properties_are_fit_for_the_baker(self):
+        out = encode_properties({"a": None, "b": [1, 2], "c": 2**60, "d": "x", "_orders": [14]})
+        self.assertEqual(out, {"b": "[1,2]", "c": str(2**60), "d": "x", "_orders": [14]})
 
 
 class OpenMapTilesRules(unittest.TestCase):

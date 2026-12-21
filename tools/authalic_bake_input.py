@@ -27,6 +27,23 @@ def authalic(lat):
     return math.degrees(math.asin(max(-1.0, min(1.0, q(math.sin(math.radians(lat))) / QP))))
 
 
+MAX_SAFE_INTEGER = 2**53 - 1
+
+
+def encode_properties(properties):
+    """As bake_prep.py: no nulls, lists and objects as JSON text, huge integers as text."""
+    out = {}
+    for key, value in properties.items():
+        if value is None:
+            continue
+        if isinstance(value, (dict, list)) and key != "_orders":
+            value = json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        elif type(value) is int and abs(value) > MAX_SAFE_INTEGER:
+            value = str(value)
+        out[key] = value
+    return out
+
+
 def convert(coords):
     if isinstance(coords[0], (int, float)):
         return [coords[0], authalic(coords[1])]
@@ -74,7 +91,7 @@ def main():
             with open(path, encoding="utf-8") as source:
                 for line in source:
                     f = json.loads(line)
-                    p = dict(f["properties"])
+                    p = encode_properties(f["properties"])
                     if int(order) not in only.get(p.get("src_layer"), {int(order)}):
                         continue
                     p["layer"] = p["plane"]
