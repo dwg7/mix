@@ -16,5 +16,5 @@ npm ci --ignore-scripts && npm run build
 sha256 of `index.js`:
 `dcc453920edc08ab72b1a8f1131da529392097e37e520ca50e28934f5cfe53ff`
 
-The map checks each bundle against the expected cut. Add
-`lat=authalic` to test A. The current default is G.
+The map checks each bundle against the page cut. The default is A.
+Use `lat=geodetic` to read the frozen G comparison bundles.

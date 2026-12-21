@@ -31,18 +31,16 @@
       <button type="button" data-style="nightsky">nightsky</button>
       <button type="button" data-style="starlight">starlight</button>
     </span>
+    <button type="button" id="cut">EqualTiles A</button>
     <button type="button" id="grid" aria-pressed="false" title="Show the equal-area HEALPix cells that the reader loads at this zoom">grid</button>
   </div>
   <p id="status" role="status">Loading…</p>
   <p id="note" role="status" hidden></p>
   <script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
   <script type="module">
-    // The map reads one EqualTiles bundle (a directory with index.json and face*.pmtiles).
-    // Where bundles live is set in places.json ("bundle"); a full URL works as well as a path.
-    // Small scales come from the public EqualTiles base map (places.json "base"), drawn under the mix layers;
-    // the mix layers start at the seam zoom (15 = order 13). See documents/small-scale-handoff.md.
-    // Optional URL parameters: place, style, c=lon,lat, z, bundle (overrides places.json), base=0 (no base map),
-    // basebundle (overrides the base map URL), lat=authalic (read only A on this page), equat=1 (read <bundle>.equat, one file, instead of the bundle directory).
+    // A .equat is the default. lat=geodetic selects the frozen G directory and G base.
+    // bundle and basebundle override the URLs. equat=1 adds the .equat suffix to a bundle override.
+    // base=0 hides the base. The large-scale layers start at the seam zoom.
     import {Protocol, EqualTilesArchive, chooseBundleOrder, latitudeOf, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
@@ -95,7 +93,10 @@
 
     function go(next) {
       const q = new URLSearchParams(location.search);
-      for (const [k, v] of Object.entries(next)) q.set(k, v);
+      for (const [k, v] of Object.entries(next)) {
+        if (v === null) q.delete(k);
+        else q.set(k, v);
+      }
       if (next.place) { q.delete('c'); q.delete('z'); q.delete('bundle'); }
       location.search = q.toString();
     }
@@ -220,25 +221,42 @@
     }
 
     try {
-      const expectedCut = query.get('lat') ?? 'geodetic';
+      const expectedCut = query.get('lat') ?? 'authalic';
       if (!['geodetic', 'authalic'].includes(expectedCut)) throw new Error('Use lat=geodetic or lat=authalic.');
       const center = query.get('c') ? query.get('c').split(',').map(Number) : place.center;
       const zoom = query.get('z') ? Number(query.get('z')) : place.zoom;
-      const bundleUrl = new URL(query.get('bundle') || place.bundle, location.href).href.replace(/\/$/, '');
+      const configuredBundle = expectedCut === 'geodetic' ? place.geodeticBundle : place.bundle;
+      const bundle = new URL(query.get('bundle') || configuredBundle, location.href);
+      bundle.pathname = bundle.pathname.replace(/\/$/, '');
+      const hasEquatSuffix = bundle.pathname.endsWith('.equat');
+      if (query.get('equat') === '1' && !hasEquatSuffix) bundle.pathname += '.equat';
+      const useEquat = bundle.pathname.endsWith('.equat');
+      const bundleUrl = bundle.href;
 
-      const useEquat = query.get('equat') === '1';
+      const cutButton = document.getElementById('cut');
+      const isAuthalic = expectedCut === 'authalic';
+      cutButton.textContent = isAuthalic ? 'EqualTiles A' : 'EqualTiles G';
+      cutButton.title = isAuthalic ? 'Show the geodetic comparison map' : 'Return to the authalic map';
+      cutButton.setAttribute('aria-label', cutButton.title);
+      cutButton.addEventListener('click', () => {
+        const map = window.mixMap;
+        go({
+          lat: isAuthalic ? 'geodetic' : 'authalic',
+          bundle: null, basebundle: null, equat: null,
+          c: map?.getCenter().toArray().join(',') ?? query.get('c'),
+          z: map?.getZoom() ?? query.get('z')
+        });
+      });
       const styleResponse = await fetch(`styles/yozora-${styleName}.json`);
       if (!styleResponse.ok) throw new Error(`Style request failed (${styleResponse.status})`);
       const style = await styleResponse.json();
 
-      // Default: the bundle directory (index.json + face*.pmtiles). With equat=1, the same
-      // bundle as one .equat file beside the directory (<bundle>.equat, dwg7/mix#94), read
-      // through the equat reader; the catalog and the cut check are the same either way.
+      // Both containers expose the catalog before the protocol can read tiles.
       let catalog;
       let equatOptions;
       if (useEquat) {
         const {open, equatArchiveOptions} = await import('./vendor/equat/index.js');
-        const archive = await open(`${bundleUrl}.equat`);
+        const archive = await open(bundleUrl);
         catalog = archive.getIndex();
         equatOptions = equatArchiveOptions(archive);
       } else {
