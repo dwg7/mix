@@ -120,7 +120,7 @@
     // for the top two classes), rail with a dashed overlay, and labels last. Road and water names
     // exist in the data from order 9 up, so labels start at zoom 12 and stop at the seam, where the
     // yozora labels take over. Places are labelled generically if a tile carries them.
-    function baseLayers(style, placeSource) {
+    function baseLayers(style, placeSource, oceanMinZoom) {
       const paint = (id, prop, fallback) => style.layers.find(l => l.id === id)?.paint?.[prop] ?? fallback;
       const layout = (id, prop, fallback) => style.layers.find(l => l.id === id)?.layout?.[prop] ?? fallback;
       const polygon = ['==', ['geometry-type'], 'Polygon'];
@@ -147,6 +147,10 @@
       });
       const notTunnel = ['!=', ['get', 'is_tunnel'], true];
       return [
+        ...(oceanMinZoom === undefined ? [] : [{
+          id: 'base-ocean', type: 'background', minzoom: oceanMinZoom,
+          paint: {'background-color': water}
+        }]),
         {id: 'base-earth', type: 'fill', source: 'base', 'source-layer': 'earth', filter: polygon,
           paint: {'fill-color': paint('1-zone-land', 'fill-color', '#2f3a30')}},
         {id: 'base-landuse-forest', type: 'fill', source: 'base', 'source-layer': 'landuse',
@@ -258,11 +262,18 @@
       // A uses separate base and label bundles. G keeps its original base.
       let baseUsed = false;
       let placeSource;
+      let oceanMinZoom;
       const baseConfig = expectedCut === 'authalic' ? placesJson.authalicBase : placesJson.base;
       if (baseConfig && query.get('base') !== '0') {
         try {
           const base = await readBase(query.get('basebundle') || baseConfig.bundle, expectedCut, 'base map');
-          const bundles = {[base.url]: {index: base.catalog}};
+          const baseOptions = {index: base.catalog};
+          if (baseConfig.earthMaxOrder !== undefined && !query.has('basebundle')) {
+            // The published land mask stops at order 8. Keep it under the finer roads and inland water.
+            baseOptions.layerMaxOrder = {earth: baseConfig.earthMaxOrder};
+            oceanMinZoom = base.catalog.minOrder + 1;
+          }
+          const bundles = {[base.url]: baseOptions};
           const attribution = baseConfig.attribution || base.catalog.attribution;
           style.sources.base = {type: 'vector', url: `eqbase://${base.url}`, attribution};
           baseUsed = true;
@@ -300,7 +311,7 @@
         const seam = baseConfig.seamZoom ?? 15;
         // Some layers already start later (rail track 16, road edge and component 17): keep the later one.
         for (const layer of style.layers) if (layer.source === 'yozora') layer.minzoom = Math.max(layer.minzoom ?? 0, seam);
-        style.layers.splice(1, 0, ...baseLayers(style, placeSource)); // right after the background
+        style.layers.splice(1, 0, ...baseLayers(style, placeSource, oceanMinZoom)); // right after the background
       }
 
       const map = new maplibregl.Map({container: 'map', style, center, zoom, fadeDuration: 0, hash: false});

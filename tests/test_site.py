@@ -47,6 +47,7 @@ class SiteTest(unittest.TestCase):
         base = config["authalicBase"]
         self.assertEqual(base["places"], base["bundle"] + "/places")
         self.assertEqual(base["seamZoom"], config["base"]["seamZoom"])
+        self.assertEqual(base["earthMaxOrder"], 8)
         self.assertIn("OpenStreetMap contributors", base["attribution"])
         self.assertIn("opendatacommons.org/licenses/odbl", base["attribution"])
 
