@@ -111,23 +111,84 @@
       if (cut !== undefined) throw new Error(`The ${label} is cut by ${cut} latitude; this page reads geodetic (EqualTiles G) only.`);
     }
 
-    // The base map is a guideline, not yozora: five layers of its own, drawn in colours taken from the yozora style,
-    // so that its roads sit under the mix roads (same colour as their casing, same position).
+    // The base map is a guideline, not yozora: five layers of its own (earth, landuse, water, roads,
+    // places), drawn in colours taken from the yozora style so the seam at zoom 15 stays quiet.
+    // The layering follows Positron's reading order within what those five layers carry:
+    // land and water first, then tunnel, path, minor, major and highway roads (casing under inner
+    // for the top two classes), rail with a dashed overlay, and labels last. Road and water names
+    // exist in the data from order 9 up, so labels start at zoom 12 and stop at the seam, where the
+    // yozora labels take over. Places are labelled generically if a tile carries them.
     function baseLayers(style) {
       const paint = (id, prop, fallback) => style.layers.find(l => l.id === id)?.paint?.[prop] ?? fallback;
+      const layout = (id, prop, fallback) => style.layers.find(l => l.id === id)?.layout?.[prop] ?? fallback;
       const polygon = ['==', ['geometry-type'], 'Polygon'];
+      const line = ['==', ['geometry-type'], 'LineString'];
       const kind = (...kinds) => ['in', ['get', 'kind'], ['literal', kinds]];
-      const road = paint('5-road-casing-L0', 'line-color', '#a1a7a1');
+      const detail = (...kinds) => ['in', ['get', 'kind_detail'], ['literal', kinds]];
+      const all = (...filters) => ['all', ...filters];
+      const width = (...stops) => ['interpolate', ['exponential', 1.4], ['zoom'], ...stops];
+      const casing = paint('5-road-casing-L0', 'line-color', '#a1a7a1');
+      const inner = paint('5-road-fill-L0', 'line-color', '#2f3a30');
+      const tunnel = paint('5-road-tunnel-L0', 'line-color', 'rgba(161,167,161,0.5)');
+      const rail = paint('5-rail-L0', 'line-color', casing);
+      const water = paint('1-zone-water', 'fill-color', '#1e282b');
+      const font = layout('9-label-text', 'text-font', ['Noto Sans JP Regular']);
+      const labelPaint = {
+        'text-color': paint('9-label-text', 'text-color', '#eaedea'),
+        'text-halo-color': paint('9-label-text', 'text-halo-color', '#263027'),
+        'text-halo-width': 1
+      };
+      const roadLine = (id, filter, color, w, extra = {}) => ({
+        id, type: 'line', source: 'base', 'source-layer': 'roads', filter,
+        layout: {'line-cap': 'round', 'line-join': 'round'},
+        paint: {'line-color': color, 'line-width': w, ...extra}
+      });
+      const notTunnel = ['!=', ['get', 'is_tunnel'], true];
       return [
-        {id: 'base-earth', type: 'fill', source: 'base', 'source-layer': 'earth', filter: polygon, paint: {'fill-color': paint('1-zone-land', 'fill-color', '#2f3a30')}},
-        {id: 'base-landuse', type: 'fill', source: 'base', 'source-layer': 'landuse', filter: polygon, paint: {'fill-color': paint('1-zone-landcover', 'fill-color', '#364337')}},
-        {id: 'base-water', type: 'fill', source: 'base', 'source-layer': 'water', filter: polygon, paint: {'fill-color': paint('1-zone-water', 'fill-color', '#1e282b')}},
-        {id: 'base-rail', type: 'line', source: 'base', 'source-layer': 'roads', filter: kind('rail'),
-          paint: {'line-color': paint('5-rail-L0', 'line-color', road), 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 14, 1]}},
-        {id: 'base-road-minor', type: 'line', source: 'base', 'source-layer': 'roads', filter: kind('minor_road', 'path'),
-          paint: {'line-color': road, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.3, 14, 0.8, 17, 1.2]}},
-        {id: 'base-road-major', type: 'line', source: 'base', 'source-layer': 'roads', filter: kind('major_road', 'highway'),
-          paint: {'line-color': road, 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.4, 10, 0.8, 14, 1.6, 17, 2.4]}}
+        {id: 'base-earth', type: 'fill', source: 'base', 'source-layer': 'earth', filter: polygon,
+          paint: {'fill-color': paint('1-zone-land', 'fill-color', '#2f3a30')}},
+        {id: 'base-landuse-forest', type: 'fill', source: 'base', 'source-layer': 'landuse',
+          filter: all(polygon, kind('forest', 'wood')),
+          paint: {'fill-color': paint('1-zone-landcover', 'fill-color', '#364337')}},
+        {id: 'base-landuse', type: 'fill', source: 'base', 'source-layer': 'landuse',
+          filter: all(polygon, ['!', kind('forest', 'wood')]),
+          paint: {'fill-color': paint('1-zone-settlement', 'fill-color', '#383f3a')}},
+        {id: 'base-water', type: 'fill', source: 'base', 'source-layer': 'water', filter: polygon,
+          paint: {'fill-color': water}},
+        {id: 'base-waterway', type: 'line', source: 'base', 'source-layer': 'water',
+          filter: all(line, kind('river', 'canal', 'stream')),
+          layout: {'line-cap': 'round', 'line-join': 'round'},
+          paint: {'line-color': water, 'line-width': width(8, 0.6, 12, 1.4, 15, 3)}},
+        roadLine('base-road-tunnel', all(line, kind('highway', 'major_road', 'minor_road'), ['==', ['get', 'is_tunnel'], true]),
+          tunnel, width(8, 0.8, 12, 2, 15, 5), {'line-dasharray': [2, 2]}),
+        roadLine('base-road-path', all(line, kind('path'), notTunnel), casing, width(12, 0.4, 15, 1)),
+        roadLine('base-road-minor', all(line, kind('minor_road'), notTunnel), casing, width(10, 0.4, 13, 1, 15, 2.2)),
+        roadLine('base-road-major-casing', all(line, kind('major_road'), notTunnel), casing, width(6, 0.7, 10, 1.6, 13, 3.2, 15, 6)),
+        roadLine('base-road-major-inner', all(line, kind('major_road'), notTunnel), inner, width(6, 0.3, 10, 0.9, 13, 2.2, 15, 4.6)),
+        roadLine('base-road-highway-casing', all(line, kind('highway'), notTunnel), casing, width(5, 0.8, 8, 1.8, 12, 3.6, 15, 8)),
+        roadLine('base-road-highway-inner', all(line, kind('highway'), notTunnel), inner, width(5, 0.4, 8, 1.1, 12, 2.6, 15, 6.4)),
+        roadLine('base-rail', all(line, kind('rail')), rail, width(8, 0.6, 12, 1.2, 15, 2.4)),
+        roadLine('base-rail-dash', all(line, kind('rail')), inner, width(8, 0.3, 12, 0.6, 15, 1.2), {'line-dasharray': [3, 3]}),
+        {id: 'base-water-name', type: 'symbol', source: 'base', 'source-layer': 'water', minzoom: 12, maxzoom: 15,
+          filter: all(['has', 'name'], kind('river', 'canal', 'stream', 'water')),
+          layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 10,
+            'symbol-placement': 'line', 'symbol-spacing': 400, 'text-max-angle': 30},
+          paint: {...labelPaint, 'text-opacity': 0.75}},
+        {id: 'base-road-name-major', type: 'symbol', source: 'base', 'source-layer': 'roads', minzoom: 12, maxzoom: 15,
+          filter: all(line, ['has', 'name'], kind('highway', 'major_road')),
+          layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 10,
+            'symbol-placement': 'line', 'symbol-spacing': 350, 'text-max-angle': 30},
+          paint: labelPaint},
+        {id: 'base-road-name-minor', type: 'symbol', source: 'base', 'source-layer': 'roads', minzoom: 14, maxzoom: 15,
+          filter: all(line, ['has', 'name'], kind('minor_road')),
+          layout: {'text-field': ['get', 'name'], 'text-font': font, 'text-size': 9,
+            'symbol-placement': 'line', 'symbol-spacing': 300, 'text-max-angle': 30},
+          paint: {...labelPaint, 'text-opacity': 0.85}},
+        {id: 'base-place-name', type: 'symbol', source: 'base', 'source-layer': 'places', maxzoom: 15,
+          filter: ['has', 'name'],
+          layout: {'text-field': ['get', 'name'], 'text-font': font,
+            'text-size': ['interpolate', ['linear'], ['zoom'], 6, 10, 12, 13]},
+          paint: labelPaint}
       ];
     }
 
