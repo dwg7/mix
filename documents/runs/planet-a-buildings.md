@@ -37,10 +37,31 @@ now per part. Tests: `tests/test_join_fragments.py`.
 - Bake and `verify.mjs` pass. Order 12 largest raw tile 503 455 B (limit
   512 KiB = 524 288 B), before 494 KB: little margin.
 
-## Still cut by the baker
+## Cut at cell edges: the baker, now with a whole mode
 
-Order 12, 80 237 buildings: **1 909 (2.4 %)** have vertices in more than one
-cell and are clipped into 3 839 pieces. Fix is in the baker: assign a
-building to the cell of its representative point (mean of vertices for OSM
-data) and write the whole ring in that cell's coordinates, past the tile
-edge. Waiting on hfu's go, because it changes bvmapet, not this repository.
+Order 12, 80 237 buildings: 1 909 (2.4 %) have vertices in more than one
+cell. The baker clipped them into 3 839 pieces.
+
+The baker is `hfu/bvmapet`. Branch `claude/whole-buildings` (commit e84cdbc,
+from its `origin/main` 7d6fc54, not pushed) adds
+`bake-geojson.mjs --whole-layers building [--whole-point vertex-mean|centroid]`:
+each building goes whole into the cell of its representative point (mean of
+vertices, the SPEC rule for OpenStreetMap data) and may reach past the cell
+edge. Other layers are cut as before.
+
+Same input (`work2/bake.geojson`), orders 8-12, counted in the baked
+order-12 tiles with `tools/count_buildings.mjs`:
+
+| Bake | Building features | Touch a cell edge (cut) | Past the edge (whole) |
+|---|---|---|---|
+| cut (before) | 81 642 | 3 840 | 0 |
+| `--whole-layers building` | 79 742 | 69 | 1 871 |
+
+- The 3 840 cut pieces match the 3 839 predicted. The whole bake has 1 900
+  features fewer: each straddling building is one feature again.
+- 69 still touch an edge exactly; they only lie on it.
+- `verify.mjs` passes; largest order-12 tile 500 151 B (503 455 B before).
+- bvmapet tests: `node --test tools/test/cellassign.test.mjs`, 5 pass (2 new).
+- Not done: no picture was made. Not checked: how the reader draws a building
+  whose tile is not loaded while its neighbour is (the part past the edge
+  is missing until that tile loads).
