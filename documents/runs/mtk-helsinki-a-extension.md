@@ -87,5 +87,13 @@ Packed with equat at `c2d9147` (`pack`, then `verify --against`: OK, 11 434
 tiles). `mtk-helsinki-3.equat`, 13 930 130 bytes, on Source Cooperative at
 `smartmaps/foil4gr1/mix/mtk-helsinki-3.equat` (next free number after listing
 the prefix; hfu gave the go). The catalog says `lat: "authalic"`,
-`ellipsoid: "WGS84"`. HTTP HEAD returns 200 with the same size. No site entry
-yet.
+`ellipsoid: "WGS84"`. HTTP HEAD returns 200 with the same size.
+
+## Site check
+
+`docs/places.json` has the entry `helsinki-mtk-wide` (bundle `-3`, A, no
+geodetic comparison). Drawn locally with the site map page, nightsky and
+starlight, from the published file: South Harbour (roads, buildings, water,
+names), Otaniemi (road net) and Vantaa airport (terminal, runways, names
+Lentoasema and Lentokenttä) all draw. The position check script still fails
+at those points, so the visual check is the only one there.

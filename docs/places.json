@@ -52,6 +52,14 @@
       "center": [24.953, 60.1635],
       "zoom": 16,
       "attribution": "National Land Survey of Finland, Topographic Database, March 2025 (CC BY 4.0)"
+    },
+    {
+      "id": "helsinki-mtk-wide",
+      "name": "Helsinki, Otaniemi to Vantaa, MTK",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/mtk-helsinki-3.equat",
+      "center": [24.957, 60.1613],
+      "zoom": 16,
+      "attribution": "National Land Survey of Finland, Topographic Database, March 2025 (CC BY 4.0)"
     }
   ]
 }
