@@ -1,24 +1,27 @@
 // Check that an A-draft bundle is cut by authalic latitude: decode one tile two ways
 // (as A: authalic -> geodetic, and as G) and measure how far its road vertices are from
 // the source roads. A correct A bundle is close when read as A and about 0.11 degrees off as G.
-// Usage: node tools/check_a_draft.mjs BUNDLE_URL SOURCE.geojsonl ORDER
+// Usage: node tools/check_a_draft.mjs BUNDLE_URL SOURCE.geojsonl ORDER [LON LAT]  (default: Tallinn 24.7453 59.437)
 import {readFileSync} from 'node:fs';
 import {EqualTilesArchive, decodeVectorTile, isMlt, planeToLonLat, lonLatToPlane, FACE_OFFSET} from '../docs/vendor/equaltiles/index.js';
-const [url, srcPath, orderArg] = process.argv.slice(2);
+const [url, srcPath, orderArg, lonArg = '24.7453', latArg = '59.437'] = process.argv.slice(2);
+const LON = +lonArg, LAT = +latArg;
 const k = +orderArg, n = 2 ** k;
 const e2 = 0.00669437999014, e = Math.sqrt(e2);
 const q = s => (1 - e2) * (s / (1 - e2 * s * s) - Math.log((1 - e * s) / (1 + e * s)) / (2 * e));
 const beta = lat => Math.asin(q(Math.sin(lat * Math.PI / 180)) / q(1)) * 180 / Math.PI;
 const phi = b => { let lo = -90, hi = 90; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; beta(m) < b ? lo = m : hi = m; } return (lo + hi) / 2; };
-const [u, v] = lonLatToPlane(24.7453, beta(59.437));
+const [u, v] = lonLatToPlane(LON, beta(LAT));
 const ix = Math.floor((u - 1) * n), iy = Math.floor(v * n);
 const raw = await new EqualTilesArchive(url).readRaw(0, k, ix, iy);
-const roads = decodeVectorTile(raw, isMlt(raw)).find(l => l.name === 'transport');
+const layers = decodeVectorTile(raw, isMlt(raw));
+const roads = layers.find(l => l.name === 'transport');
+if (!roads) { console.log('no transport layer in tile', ix, iy, 'layers:', layers.map(l => l.name + ':' + l.features.length).join(' ')); process.exit(1); }
 const [ou, ov] = FACE_OFFSET[0];
 const verts = [];
 for (const f of roads.features) for (const part of f.parts) for (const p of part)
   if (p.x > 0 && p.x < 4096 && p.y > 0 && p.y < 4096) verts.push(planeToLonLat(ou + (ix + p.x / 4096) / n, ov + (iy + p.y / 4096) / n));
-const mx = 111320 * Math.cos(59.437 * Math.PI / 180), my = 110574;
+const mx = 111320 * Math.cos(LAT * Math.PI / 180), my = 110574;
 const segs = [];
 for (const line of readFileSync(srcPath, 'utf8').split('\n')) {
   if (!line) continue;

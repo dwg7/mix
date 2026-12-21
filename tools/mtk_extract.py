@@ -10,9 +10,13 @@ import subprocess
 from pathlib import Path
 
 from pyproj import Transformer
+from shapely import set_precision
 from shapely.geometry import box, mapping, shape
 from shapely.ops import transform, unary_union
 
+from join_fragments import PRECISION, join_fragments
+
+BUILDING_LAYER = "r_p"  # never cut: pieces from different sheets are joined, and none is clipped to the box
 SEA = 36211
 COAST_EDGE_CODES = {30100, 30211, 30212}
 
@@ -62,8 +66,15 @@ def extract(directory, bounds):
         geometry for layer, geometry, properties in records
         if layer == "m_p" and properties["LUOKKA"] == SEA
     ])
+    pieces = []
     for layer, geometry, properties in records:
         kind = geometry.geom_type.removeprefix("Multi")
+        if layer == BUILDING_LAYER and kind == "Polygon":
+            key = json.dumps({k: v for k, v in properties.items() if k not in ("mtk_sheet", "mtk_layer")},
+                             sort_keys=True, default=str)
+            for part in parts_of_type(geometry, "Polygon"):
+                pieces.append((properties["mtk_sheet"], key, set_precision(part, PRECISION), properties))
+            continue
         candidates = [(layer, geometry)]
         if layer == "m_v" and properties["LUOKKA"] in COAST_EDGE_CODES and not sea.is_empty:
             shore, remainder = split_sea_edge(geometry, sea.boundary)
@@ -82,6 +93,17 @@ def extract(directory, bounds):
                     "geometry": mapping(unary_union(clipped)),
                     "properties": {**properties, "_layer": target},
                 }
+    yield from joined_buildings(pieces, to_geographic, cut)
+
+
+def joined_buildings(pieces, to_geographic, cut):
+    """Join building pieces cut at sheet edges; keep each whole if it touches the box."""
+    samples = {key: props for _, key, _, props in pieces}
+    for key, geometry, _ in join_fragments([(sheet, key, geometry) for sheet, key, geometry, _ in pieces]):
+        projected = transform(to_geographic.transform, geometry)
+        if projected.intersects(cut):
+            yield {"type": "Feature", "geometry": mapping(projected),
+                   "properties": {**samples[key], "_layer": BUILDING_LAYER}}
 
 
 def main():
