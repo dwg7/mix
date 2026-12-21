@@ -39,9 +39,12 @@ See `documents/plan.md` and `documents/roadmap.md`.
 - What does not fit is kept as an attribute, not dropped.
 - Tiles are EqualTiles. Do not conflate the bake order with the
   reading or display order.
-- Tiles are EqualTiles G (cut by geodetic latitude) until the
-  EqualTiles spec defines A (authalic latitude). Do not mix G and A in
-  one map. An A experiment is named `A-draft` and is not published as A.
+- Tiles follow the EqualTiles SPEC. The default cut is A (authalic
+  latitude). The catalog field `lat` names the cut: `"authalic"` (A) or
+  `"geodetic"` (G; missing means geodetic). `ellipsoid` is `"WGS84"`
+  (default) or `"GRS80"`. Do not mix A and G in one map. Published
+  bundles are never overwritten: a rebake gets a new number. A bundle
+  that is not yet agreed is named `A-draft`.
   See `documents/equaltiles-g-and-a.md`.
 - Merges are made by hfu. Agents do not merge.
 - Commit author email: 18297+hfu@users.noreply.github.com
