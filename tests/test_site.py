@@ -46,24 +46,52 @@ class SiteTest(unittest.TestCase):
         html = (DOCS / "map.html").read_text()
         # Layers that start later than the seam (rail track, road edge) keep their own minzoom.
         self.assertIn("Math.max(layer.minzoom ?? 0, seam)", html)
-        # A bundle cut by authalic latitude (A) is refused, not drawn about 12 km off.
-        self.assertIn("assertGeodetic(catalog,", html)
-        self.assertIn("assertGeodetic(baseCatalog,", html)
+        self.assertIn("assertCut(catalog, expectedCut,", html)
+        self.assertIn("assertCut(baseCatalog, expectedCut,", html)
 
     @unittest.skipUnless(shutil.which("node"), "node is needed to run the guard")
-    def test_guard_refuses_every_name_of_an_authalic_cut(self):
+    def test_guard_requires_one_latitude_cut(self):
         html = (DOCS / "map.html").read_text()
-        guard = re.search(r"    function assertGeodetic\(.*?\n    }\n", html, re.S).group(0)
-        accepted = [{}, {"lat": "geodetic"}, {"latitude": "geodetic"}, {"healpix": {"face": 0}}]
-        refused = [{"lat": "authalic"}, {"latitude": "authalic"}, {"lat": "geodetic", "latitude": "authalic"},
-                   {"healpix": {"lat": "authalic"}}, {"lat": "something-new"}]
-        script = guard + """
-const [accepted, refused] = JSON.parse(process.argv[1]);
-const ok = c => { try { assertGeodetic(c, 'x'); return true; } catch { return false; } };
-console.log(JSON.stringify([accepted.map(ok), refused.map(ok)]));"""
-        out = subprocess.run(["node", "-e", script, json.dumps([accepted, refused])],
+        guard = re.search(r"    function assertCut\(.*?\n    }\n", html, re.S).group(0)
+        cases = [
+            ({}, True, False),
+            ({"lat": "geodetic"}, True, False),
+            ({"latitude": "geodetic"}, True, False),
+            ({"lat": "authalic"}, False, True),
+            ({"lat": "authalic", "healpix": {"cut": "authalic"}}, False, True),
+            ({"latitude": "authalic"}, False, False),
+            ({"lat": "geodetic", "latitude": "authalic"}, False, False),
+            ({"lat": "authalic", "healpix": {"lat": "geodetic"}}, False, False),
+            ({"lat": None}, False, False),
+            ({"lat": "something-new"}, False, False),
+            ({"lat": "authalic", "ellipsoid": "something-new"}, False, False),
+        ]
+        vendor = (DOCS / "vendor/equaltiles/index.js").as_uri()
+        script = f"import {{latitudeOf}} from {json.dumps(vendor)};\n" + guard + """
+const catalogs = JSON.parse(process.argv[1]);
+const ok = (c, cut) => { try { assertCut(c, cut, 'x'); return true; } catch { return false; } };
+console.log(JSON.stringify(catalogs.map(c => ['geodetic', 'authalic'].map(cut => ok(c, cut)))));"""
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps([c for c, *_ in cases])],
                              capture_output=True, text=True, check=True).stdout
-        self.assertEqual(json.loads(out), [[True] * len(accepted), [False] * len(refused)])
+        self.assertEqual(json.loads(out), [list(expected) for _, *expected in cases])
+
+    @unittest.skipUnless(shutil.which("node"), "node is needed to run the tile planner")
+    def test_reader_selects_only_published_orders(self):
+        vendor = (DOCS / "vendor/equaltiles/index.js").as_uri()
+        script = f"import {{EqualTilesArchive}} from {json.dumps(vendor)};\n" + """
+const orders = async (minOrder, maxOrder, step) => {
+  const a = new EqualTilesArchive('https://example.invalid', {
+    index: {minOrder, maxOrder, levels: {step}, faces: [], lat: 'authalic'}
+  });
+  return Promise.all([12, 13, 14, 15, 16].map(async z => {
+    const {order} = await a.plan(z, 2 ** (z - 1), 2 ** (z - 1));
+    return order;
+  }));
+};
+console.log(JSON.stringify([await orders(4, 12, 2), await orders(2, 10, 4), await orders(4, 12)]));"""
+        out = subprocess.run(["node", "--input-type=module", "-e", script],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [[8, 10, 10, 12, 12], [6, 10, 10, 10, 10], [9, 10, 11, 12, 12]])
 
     def test_style_layers_used_for_base_colours_exist(self):
         ids = {l["id"] for l in json.loads((DOCS / "styles/yozora-nightsky.json").read_text())["layers"]}
