@@ -1214,6 +1214,140 @@
    "minzoom": 16
   },
   {
+   "id": "5-ferry",
+   "type": "line",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "transport"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "ferry"
+    ]
+   ],
+   "paint": {
+    "line-color": "rgb(88,88,88)",
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.6
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     [
+      "+",
+      [
+       "*",
+       [
+        "interpolate",
+        [
+         "linear"
+        ],
+        [
+         "coalesce",
+         [
+          "get",
+          "rank"
+         ],
+         0.3
+        ],
+        0.1,
+        1.0,
+        0.5,
+        3.0,
+        0.9,
+        6.0,
+        1.0,
+        7.0
+       ],
+       0.175
+      ],
+      0
+     ],
+     16,
+     [
+      "+",
+      [
+       "*",
+       [
+        "interpolate",
+        [
+         "linear"
+        ],
+        [
+         "coalesce",
+         [
+          "get",
+          "rank"
+         ],
+         0.3
+        ],
+        0.1,
+        1.0,
+        0.5,
+        3.0,
+        0.9,
+        6.0,
+        1.0,
+        7.0
+       ],
+       0.5
+      ],
+      0
+     ],
+     20,
+     [
+      "+",
+      [
+       "*",
+       [
+        "interpolate",
+        [
+         "linear"
+        ],
+        [
+         "coalesce",
+         [
+          "get",
+          "rank"
+         ],
+         0.3
+        ],
+        0.1,
+        1.0,
+        0.5,
+        3.0,
+        0.9,
+        6.0,
+        1.0,
+        7.0
+       ],
+       4.0
+      ],
+      0
+     ]
+    ],
+    "line-dasharray": [
+     4,
+     3
+    ]
+   }
+  },
+  {
    "id": "5-road-edge",
    "type": "line",
    "source": "yozora",
@@ -3210,6 +3344,21 @@
       "class"
      ],
      "text"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     ">=",
+     [
+      "get",
+      "rank"
+     ],
+     0.1
     ]
    ],
    "paint": {
@@ -3227,6 +3376,111 @@
     ],
     "text-size": 12
    }
+  },
+  {
+   "id": "9-label-text-line",
+   "type": "symbol",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "label"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "text"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
+    ]
+   ],
+   "paint": {
+    "text-color": "rgb(0,0,0)",
+    "text-halo-color": "rgb(255,255,255)",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "name"
+    ],
+    "text-font": [
+     "Noto Sans JP Regular"
+    ],
+    "text-size": 11,
+    "symbol-placement": "line",
+    "text-max-angle": 30
+   },
+   "minzoom": 14
+  },
+  {
+   "id": "9-label-address",
+   "type": "symbol",
+   "source": "yozora",
+   "filter": [
+    "all",
+    [
+     "==",
+     [
+      "get",
+      "plane"
+     ],
+     "label"
+    ],
+    [
+     "==",
+     [
+      "get",
+      "class"
+     ],
+     "text"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "Point"
+    ],
+    [
+     "<",
+     [
+      "get",
+      "rank"
+     ],
+     0.1
+    ]
+   ],
+   "paint": {
+    "text-color": "rgb(0,0,0)",
+    "text-halo-color": "rgb(255,255,255)",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "name"
+    ],
+    "text-font": [
+     "Noto Sans JP Regular"
+    ],
+    "text-size": 9,
+    "text-allow-overlap": false
+   },
+   "minzoom": 17
   },
   {
    "id": "9-label-road-number",
