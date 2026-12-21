@@ -55,7 +55,17 @@ Orders 13 and 14 carry all layers (the reader draws one order at a time), cut
 finer from the zoom-14 source, so a bundle of orders 8-14 is 3.5 times larger
 than one of orders 8-12 (22.9 MB against 6.5 MB for the Tallinn box).
 
-## Result (Tallinn, orders 8-14)
+## Decision on orders (hfu, 2026-12-21): option 2
+
+Orders 13 and 14 each carry every layer, cut finer from the zoom-14 source
+(the reader draws one order at a time). In the Tallinn box the bundle is
+6.6 MB for orders 8-12, 15.7 MB with order 14 added, 22.5 MB with 13 and 14.
+hfu chose to stop at order 12. So `housenumber` and `transportation_name`
+(rows kept in the table, limited to orders 13 and 14) are **not baked**: run
+the bake with pairs up to order 12 only. They come back if orders above 12 are
+published later.
+
+## Result (Tallinn, orders 8-14; measured before that decision)
 
 | Order | Tiles | Largest raw tile |
 |---|---|---|
