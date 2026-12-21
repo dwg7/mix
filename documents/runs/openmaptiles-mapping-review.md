@@ -37,19 +37,43 @@ Rows follow what the other mapping tables already do (ETAK, Overture).
 
 Order 12 largest raw tile 504 789 B (limit 524 288 B). `verify.mjs` passes.
 
-## Not mapped, and why: for hfu to decide
+## Decisions by hfu, 2026-12-21, and what was done
 
-| Layer | Features (z14) | Problem |
+| Layer | Decision | Done |
 |---|---|---|
-| `housenumber` | 48 906 | Mapped as `label/text` they push the largest order-12 tile to 559 871 B, over the limit (524 288 B). Needs a size budget or a separate bundle. |
-| `transportation_name` | 7 173 | Line labels that repeat the road geometry. yozora labels are points; a line label needs a plane rule and style support. |
-| `transportation` `ferry` | 105 | No ferry class in `transport`. |
-| `aeroway` gate, helipad, aerodrome | 32 | No decision on class. |
-| `mountain_peak` cliff, ridge | 186 | Landform points; no class. |
-| `transportation` `aerialway` | 2 | `works/utility` is for power lines. |
+| `housenumber` (48 906) | Start at order 13 or 14 | `label/text` rank 0.05, only at orders 13 and 14 (`authalic_bake_input.py --layer-orders housenumber=13,14`) |
+| `transportation_name` (7 173) | Line labels go into `label`; do the style | `label/text` on lines, only at orders 13 and 14 (at order 12 they overfill: 531 651 B). Style layer `9-label-text-line`, `symbol-placement: line`, from zoom 14 |
+| `ferry` (105) | A ferry class in `transport` | `transport/ferry` added to `schema/yozora.md`; dashed line in both styles |
+| `aeroway` gate, helipad, aerodrome | Decide the classes | aerodrome area `zone/settlement`; gate and helipad point `label/symbol`; helipad area `transport/road-component` |
+| `mountain_peak` cliff, ridge | Decide the class | They are lines, not points: `contour/landform-line` |
 
-## Not checked
+Also mapped: `water_name` lines (`label/text`), `transportation_name` points.
+Both styles: points of `label/text` below rank 0.1 (addresses) are drawn small
+from zoom 17; the other text points as before.
 
-The ranks are judgments, not tested in a style. No picture was made. Low
-source zooms (orders below 8) were not looked at. The names `name:xx` are
-still only kept as `src_*`.
+Orders 13 and 14 carry all layers (the reader draws one order at a time), cut
+finer from the zoom-14 source, so a bundle of orders 8-14 is 3.5 times larger
+than one of orders 8-12 (22.9 MB against 6.5 MB for the Tallinn box).
+
+## Result (Tallinn, orders 8-14)
+
+| Order | Tiles | Largest raw tile |
+|---|---|---|
+| 12 | 191 | 505 346 B (limit 524 288) |
+| 13 | 665 | 244 645 B |
+| 14 | 2 507 | 87 541 B |
+
+`verify.mjs` passes. Not mapped at zoom 14: 8 of 303 289 (park names,
+`aerialway`). Pictures in the browser (starlight style, Tallinn): road names
+run along the roads, address numbers show at zoom 18, ferry routes are
+dashed, piers are drawn as works.
+
+## Still open
+
+- Order 12 has little room (505 KB of 524 KB). Dense cities will exceed it;
+  the planet run needs a size budget per order (what moves to 13).
+- Ranks and the new classes are judgments, not checked by a second source.
+- The names `name:xx` are only kept as `src_*`.
+- Orders below 8 were not looked at.
+- Not checked: how the maplibre reader draws `symbol-placement: line` labels
+  from EqualTiles tiles (the picture used the GeoJSON viewer).

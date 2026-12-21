@@ -34,7 +34,15 @@ def convert(coords):
 
 
 def main():
-    out_path, pairs = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    # --layer-orders LAYER=13,14 : features of that source layer go only to those orders
+    only = {}
+    while "--layer-orders" in args:
+        i = args.index("--layer-orders")
+        layer, orders = args[i + 1].split("=")
+        only[layer] = {int(o) for o in orders.split(",")}
+        del args[i:i + 2]
+    out_path, pairs = args[0], args[1:]
     n = 0
     with open(out_path, "w", encoding="utf-8") as out:
         out.write('{"type":"FeatureCollection","features":[')
@@ -44,6 +52,8 @@ def main():
                 for line in source:
                     f = json.loads(line)
                     p = dict(f["properties"])
+                    if int(order) not in only.get(p.get("src_layer"), {int(order)}):
+                        continue
                     p["layer"] = p["plane"]
                     p["_orders"] = [int(order)]
                     g = f["geometry"]

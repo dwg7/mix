@@ -32,4 +32,17 @@ aeroway,taxiway,LineString,transport,road,const:0.3,0,surface,provisional,Taxiwa
 aeroway,runway apron,Polygon,transport,road-component,const:0.1,0,surface,provisional,Runway and apron areas: road areas.
 aerodrome_label,*,Point,label,symbol-text,const:0.5,0,surface,provisional,Aerodrome names with their symbol.
 water_name,*,Point,label,text,const:0.4,0,surface,provisional,"Names of lakes, bays and seas."
-mountain_peak,peak volcano saddle,Point,contour,elevation-value,none,0,surface,provisional,Peaks with a name and elevation (src_ele). Cliffs and ridges are not mapped.
+transportation,ferry,LineString,transport,ferry,const:0.3,0,surface,provisional,Ferry routes.
+aeroway,aerodrome,Polygon,zone,settlement,none,0,surface,provisional,Aerodrome areas count as built-up land.
+aeroway,gate,Point,label,symbol,const:0.2,0,surface,provisional,Airport gates are symbols.
+aeroway,helipad,Polygon,transport,road-component,const:0.1,0,surface,provisional,"Helipad areas: road areas, as the apron."
+aeroway,helipad,Point,label,symbol,const:0.3,0,surface,provisional,"Helipad points are symbols, as Overture."
+mountain_peak,peak volcano saddle,Point,contour,elevation-value,none,0,surface,provisional,Peaks with a name and elevation (src_ele).
+mountain_peak,cliff ridge arete,LineString,contour,landform-line,none,0,surface,provisional,Cliff and ridge lines are landform lines.
+transportation_name,motorway trunk primary,LineString,label,text,const:0.8,0,surface,provisional,"Road names, set along the line. Rank from class. Only at orders 13 and above (authalic_bake_input.py --layer-orders), because they overfill order 12."
+transportation_name,secondary tertiary,LineString,label,text,const:0.6,0,surface,provisional,Road names.
+transportation_name,minor service track path ferry raceway,LineString,label,text,const:0.3,0,surface,provisional,Road names.
+transportation_name,minor_construction path_construction secondary_construction service_construction,LineString,label,text,const:0.3,0,surface,provisional,Names of roads under construction.
+housenumber,*,Point,label,text,const:0.05,0,surface,provisional,Address numbers. name = housenumber. Only at orders 13 and above (authalic_bake_input.py --layer-orders).
+transportation_name,*,Point,label,text,const:0.5,0,surface,provisional,Road names given as points.
+water_name,*,LineString,label,text,const:0.4,0,surface,provisional,Names of rivers and other water lines; set along the line.

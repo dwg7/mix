@@ -93,11 +93,17 @@ plane, for example `building/building-part`.
 | `contour` | `contour`, `depth-contour`, `landform-line`, `elevation-value` | |
 | `stream` | `coastline`, `river-centerline`, `waterline`, `water-line-annotation` | |
 | `boundary` | `admin-boundary` | |
-| `transport` | `road`, `road-edge`, `road-component`, `rail`, `rail-track` | |
+| `transport` | `road`, `road-edge`, `road-component`, `rail`, `rail-track`, `ferry` | |
 | `building` | `building`, `building-part` | |
 | `works` | `structure`, `power-line` | |
 | `zone-outline` | `special-district-line` | |
 | `label` | `symbol`, `text`, `symbol-text`, `road-number` | |
+
+A `label` feature may be a point or a line. A line label (a road name) is
+text set along the line; its `name` is the text.
+
+`transport/ferry` is a ferry route (a line over water). It is drawn
+dashed and does not count as a road.
 
 Reserve `zone/regulated` for a light fill on regulated areas, below
 their `zone-outline` line. Add the fill when a source maps regulated
