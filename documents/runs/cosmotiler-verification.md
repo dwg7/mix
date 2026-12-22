@@ -75,19 +75,51 @@ Whether the large polygon ends in finite time was not measured.
 `equat show` reads `latitude: authalic` and the ellipsoid into the metadata, so the
 cosmotiler `index.json` is accepted as it is.
 
-## 4. Seams: not tested
+## 4. Seams
 
-Hokkaido does not cross a face edge (0 polygons cut at face edges), so face-edge
-seams could not be seen here. The tile edges inside a face are cut without a buffer
-as in SPEC section 5, but no visual check was made: the site styles draw the yozora
-layer names, not the five cosmotiler layers, and `maplibre-gl-equaltiles` reads every
-bundle as geodetic. This step needs an area that crosses a face edge and a style for
-the five layers.
+**Face edges.** Hokkaido and the Kanto region both lie inside face 1, and so does all of
+Japan (checked with `lonLatToPlane`: u 2.34 to 2.63 and v -0.41 to -0.70 for 34 to 43 N,
+128 to 146 E, inside u 2 to 3, v -1 to 0). No Japanese area crosses a face edge, so face
+seams cannot be seen here. Kanto was not downloaded.
+
+**Tile edges inside a face** (cut without a buffer, SPEC section 5), measured on the
+Hokkaido G bundle with `tools/check_tile_edges.mjs`: 13 by 13 tiles around Sapporo
+station (141.3544 E, 43.0687 N). For each tile, the line ends and ring vertices on a
+right or bottom tile edge were looked up on the neighbour's facing edge.
+
+| Order | Layer | Features | Touch a tile edge | Edge points | Same point on the neighbour | Within 1 unit | No partner |
+|---|---|---|---|---|---|---|---|
+| 12 | roads | 3 626 | 2 201 (61 %) | 10 205 | 10 181 | 15 | 9 |
+| 12 | water | 745 | 591 (79 %) | 708 | 703 | 1 | 4 |
+| 10 | roads | 3 710 | 1 552 (42 %) | 3 680 | 3 652 | 18 | 10 |
+| 10 | water | 879 | 577 (66 %) | 824 | 813 | 5 | 6 |
+
+Findings:
+- The cut itself is clean. 99.5 to 99.8 % of the edge points have the same point on
+  the neighbour; the rest are one unit (of 4096) apart or lie at a corner or at the
+  window edge. No visible gap is expected from the geometry.
+- In dense city tiles most features are pieces: 61 % of road features at order 12
+  touch a tile edge. A name drawn from a piece repeats in each tile unless the style
+  de-duplicates it. Water polygons are cut into closed pieces; their cut edges meet
+  the neighbour's at the same points.
+
+**Picture.** `tools/viewer_cosmotiler.html` draws the G bundle with the five layers and
+the order 12 cell edges (orange), with the outline of water polygons on (white). Cell
+containing Sapporo station area, 141.37 E, 43.06 N:
+
+![Roads across a cell edge](img/cosmotiler-seam-roads.jpg)
+
+![A river polygon across a cell edge](img/cosmotiler-seam-river.jpg)
+
+Roads run on across the edge with no gap or step, and the road names are drawn once,
+not once per cell. The river polygon continues across the edge, with no visible
+fill seam. The orange edge hides any outline segment along the cut itself. The
+page reads G bundles only (the reader of the page cuts by geodetic latitude).
 
 ## Verdict
 
 **Conditionally delegable for OSM, not delegable for yozora as it stands.**
-cosmotiler bakes A and G fast and equat packs both. But its `equaltiles` schema has five
+cosmotiler bakes A and G fast, equat packs both, and tile-edge cuts match. But its `equaltiles` schema has five
 layers; a yozora feature keeps only class, plane (in `kind_detail`) and name. `rank`,
 `level`, `state` and `src_*` are dropped. Baking yozora with cosmotiler needs a yozora
 schema upstream (a Schema implementation that keeps the nine planes and these
