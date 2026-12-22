@@ -102,7 +102,19 @@ Findings:
   touch a tile edge. A name drawn from a piece repeats in each tile unless the style
   de-duplicates it. Water polygons are cut into closed pieces; their cut edges meet
   the neighbour's at the same points.
-- Not done: a drawn picture of the seams (no style for the five layers).
+
+**Picture.** `tools/viewer_cosmotiler.html` draws the G bundle with the five layers and
+the order 12 cell edges (orange), with the outline of water polygons on (white). Cell
+containing Sapporo station area, 141.37 E, 43.06 N:
+
+![Roads across a cell edge](img/cosmotiler-seam-roads.jpg)
+
+![A river polygon across a cell edge](img/cosmotiler-seam-river.jpg)
+
+Roads run on across the edge with no gap or step, and the road names are drawn once,
+not once per cell. The river polygon continues across the edge, with no visible
+fill seam. The orange edge hides any outline segment along the cut itself. The
+page reads G bundles only (the reader of the page cuts by geodetic latitude).
 
 ## Verdict
 
