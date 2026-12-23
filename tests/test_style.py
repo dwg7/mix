@@ -40,9 +40,6 @@ class LabelSymbolStyle(unittest.TestCase):
                 self.assertEqual(generated, (ROOT / "docs" / "styles" / f"yozora-{name}.json").read_text(encoding="utf-8"), name)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class BuildingStyle(unittest.TestCase):
     def test_buildings_are_fill_only_at_all_levels(self):
         for name in NAMES:
@@ -53,3 +50,40 @@ class BuildingStyle(unittest.TestCase):
                              [(f"6-building-fill-L{level}", "fill") for level in range(3)], name)
             for layer in buildings:
                 self.assertNotIn("fill-outline-color", layer["paint"], name)
+
+
+def evaluate(expr, props, geometry):
+    """The small subset of MapLibre expressions that the label filters use."""
+    if not isinstance(expr, list):
+        return expr
+    op, args = expr[0], expr[1:]
+    if op == "get":
+        return props.get(args[0])
+    if op == "geometry-type":
+        return geometry
+    if op == "coalesce":
+        return next((v for v in (evaluate(a, props, geometry) for a in args) if v is not None), None)
+    if op == "all":
+        return all(evaluate(a, props, geometry) for a in args)
+    left, right = (evaluate(a, props, geometry) for a in args)
+    if op == "==":
+        return left == right
+    if left is None or right is None:  # MapLibre reports an error and the filter is false
+        return False
+    return {">=": left >= right, "<": left < right}[op]
+
+
+class LabelTextStyle(unittest.TestCase):
+    def test_point_names_are_drawn_with_or_without_rank(self):
+        cases = [({}, ["9-label-text"]), ({"rank": 0.5}, ["9-label-text"]), ({"rank": 0.05}, ["9-label-address"])]
+        for name in NAMES:
+            style = json.loads((ROOT / "styles" / f"yozora-{name}.json").read_text(encoding="utf-8"))
+            text = [l for l in style["layers"] if l["id"] in ("9-label-text", "9-label-address")]
+            for extra, expected in cases:
+                props = {"plane": "label", "class": "text", "name": "x", **extra}
+                matched = [l["id"] for l in text if evaluate(l["filter"], props, "Point")]
+                self.assertEqual(matched, expected, (name, extra))
+
+
+if __name__ == "__main__":
+    unittest.main()

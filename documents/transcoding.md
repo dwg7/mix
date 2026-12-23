@@ -61,6 +61,9 @@ One table per source, in `mappings/`. One row maps one source
 Rule: coarse in yozora, fine in the attributes.
 
 1. A source attribute with no yozora property is kept as `src_<name>`.
+   If that name is taken by `src_dataset`, `src_layer` or `src_code`
+   (OpenMapTiles has an attribute `layer`), it is kept as
+   `src_attr_<name>`.
 2. A source code with no row in the table: the feature is written to
    a separate unmapped output with all attributes. It is counted.
 3. A source layer that has no plane: the table says so, with a reason.

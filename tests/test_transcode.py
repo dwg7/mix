@@ -135,6 +135,18 @@ class Transcode(unittest.TestCase):
         self.assertEqual(out[1]["state"], "surface")  # a flag on part of a line is not read as the whole line
         self.assertEqual((out[2]["plane"], out[2]["rank"], out[2]["name"]), ("label", 0.8, "X"))
         self.assertEqual((rep["features_in"], rep["features_out"], rep["features_unmapped"]), (4, 3, 1))
+    def test_source_attribute_layer_does_not_replace_the_source_layer(self):
+        src = {"type": "Feature", "geometry": {"type": "LineString", "coordinates": [[0, 0], [1, 1]]},
+               "properties": {"_layer": "transportation_name", "_tile": "14/0/0", "class": "primary",
+                              "name": "X", "layer": 1}}
+        with tempfile.TemporaryDirectory() as d:
+            sp = os.path.join(d, "s.geojsonl")
+            open(sp, "w").write(json.dumps(src) + "\n")
+            subprocess.run([sys.executable, os.path.join(ROOT, "tools/transcode.py"), sp,
+                            os.path.join(ROOT, "mappings/openmaptiles.csv"), d, "openmaptiles"],
+                           check=True, capture_output=True)
+            out = [json.loads(l)["properties"] for l in open(os.path.join(d, "yozora.geojsonl"))]
+        self.assertEqual((out[0]["src_layer"], out[0]["src_attr_layer"]), ("transportation_name", 1))
 
 if __name__ == "__main__":
     unittest.main()
