@@ -118,12 +118,14 @@ def build(name, pal, rail_over_road=True):
     # text: places and water names (points), road names (lines, set along the line),
     # address numbers (points of rank below 0.1, small, only close up)
     pt = ["==", ["geometry-type"], "Point"]
-    add("9-label-text", "symbol", f("label", cls("text"), pt, [">=", ["get", "rank"], 0.1]), tp,
+    # names from bvmap and MTK have no rank: without a fallback they match neither layer
+    rank = ["coalesce", ["get", "rank"], 0.3]
+    add("9-label-text", "symbol", f("label", cls("text"), pt, [">=", rank, 0.1]), tp,
         {"text-field": ["get", "name"], "text-font": FONT, "text-size": 12})
     add("9-label-text-line", "symbol", f("label", cls("text"), ["==", ["geometry-type"], "LineString"]), tp,
         {"text-field": ["get", "name"], "text-font": FONT, "text-size": 11, "symbol-placement": "line",
          "text-max-angle": 30}, minzoom=14)
-    add("9-label-address", "symbol", f("label", cls("text"), pt, ["<", ["get", "rank"], 0.1]), tp,
+    add("9-label-address", "symbol", f("label", cls("text"), pt, ["<", rank, 0.1]), tp,
         {"text-field": ["get", "name"], "text-font": FONT, "text-size": 9, "text-allow-overlap": False}, minzoom=17)
     add("9-label-road-number", "symbol", f("label", cls("road-number")), tp, {"text-field": ["get", "name"], "text-font": FONT, "text-size": 10})
     return {"version": 8, "name": f"yozora-{name}", "glyphs": GLYPHS,

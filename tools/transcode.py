@@ -191,7 +191,9 @@ def main(src, table, out, dataset="bvmap"):
             q["src_dataset"] = dataset; q["src_layer"] = layer; q["src_code"] = code
             for k, v in p.items():
                 if k in ("_layer", "vt_code", "geometry") or (dataset == "etak" and k == "tyyp"): continue
-                q["src_" + ("tile" if k == "_tile" else k)] = v
+                name = "src_" + ("tile" if k == "_tile" else k)
+                # never overwrite src_dataset, src_layer or src_code (OpenMapTiles has an attribute `layer`)
+                q["src_attr_" + k if name in q else name] = v
             fo.write(json.dumps({"type": "Feature", "properties": q, "geometry": ft["geometry"]}, ensure_ascii=False) + "\n")
             if is_pattern(row["codes"]):
                 absorbed[(layer, code)] += 1; absorbed_row[(layer, code)] = (row["codes"], row["status"])
