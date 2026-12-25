@@ -90,7 +90,10 @@ def build(name, pal, rail_over_road=True):
         add("5-ferry", "line", f("transport", cls("ferry")),
             {"line-color": pal["waterline"], "line-width": zoom_w(0.5), "line-dasharray": [4, 3]})
         add("5-road-edge", "line", f("transport", cls("road-edge")), {"line-color": pal["edge"], "line-width": 1}, minzoom=17)
-        add("5-road-component", "line", f("transport", cls("road-component")), {"line-color": pal["edge"], "line-width": 0.8}, minzoom=17)
+        # ETAK road areas are clipped polygons, so their outlines include tile edges.
+        non_etak = ["!=", ["coalesce", ["get", "src_dataset"], ""], "etak"]
+        add("5-road-component", "line", f("transport", cls("road-component"), non_etak),
+            {"line-color": pal["edge"], "line-width": 0.8}, minzoom=17)
     # 6 building: above transport (decided). Per-feature level is the
     # exception (schema/yozora.md): level 0 follows plane order, then each
     # level >= 1 draws transport, then building, above all of level 0.

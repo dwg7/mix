@@ -1397,6 +1397,18 @@
       "class"
      ],
      "road-component"
+    ],
+    [
+     "!=",
+     [
+      "coalesce",
+      [
+       "get",
+       "src_dataset"
+      ],
+      ""
+     ],
+     "etak"
     ]
    ],
    "paint": {
