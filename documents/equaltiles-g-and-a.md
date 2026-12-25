@@ -20,11 +20,13 @@ decision to stay on G while the background map was G. Yoshida's
 says the current releases use A on WGS84 and the older G releases
 were withdrawn.
 
-Freeze the four existing G bundles, in both directory and `.equat`
-form, as the comparison baseline: `bvmap-sapporo-5`, `etak-tallinn-2`,
-`overture-tallinn-3`, and `mtk-helsinki-1`. Never overwrite or delete
-these files. Give A bundles new versioned names. Each map uses only
-one cut for all its sources.
+Until 2026-12-25 four G bundles (`bvmap-sapporo-5`, `etak-tallinn-2`,
+`overture-tallinn-3`, and `mtk-helsinki-1`, in both directory and `.equat`
+form) were frozen as the comparison baseline. That rule is lifted: hfu
+decided that G bundles are deleted once nothing public reads them, with a
+private copy kept. See [the G bundle inventory](runs/g-bundle-inventory.md).
+Give A bundles new versioned names. Each map uses only one cut for all its
+sources.
 
 The [EqualTiles SPEC](https://github.com/kenjiyoshidahome2026-bit/equaltiles/blob/main/SPEC.md)
 names the cut with `lat` in the catalog. Missing `lat` means G.
@@ -103,3 +105,15 @@ made earlier that day say `latitude: "geodetic"`
 SPEC ignores that name and reads them as geodetic, which is right. A bundle
 with `latitude: "authalic"` only would be read as G, about 12 km off, so never
 write that; `tools/add_latitude_field.py` writes `lat`.
+
+## 2026-12-25: the site shows A only
+
+EqualTiles SPEC [e67760c](https://github.com/kenjiyoshidahome2026-bit/equaltiles/commit/e67760cc306ae1c80fb1521f84cfbff95370380e)
+says `lat` is always `"authalic"`, and tiles without it are not EqualTiles.
+The mix site no longer links to G bundles or calls them EqualTiles:
+
+- `docs/map.html` has no cut button. An old `lat=geodetic` link opens the authalic map at the same place and view.
+- `docs/compare.html` shows the two authalic Tallinn bundles (ETAK orders 12–14, Overture orders 14–16).
+- `docs/places.json` has no `geodeticBundle` and no geodetic base map.
+
+Deleting published G bundles is a separate step, after the site change is public.

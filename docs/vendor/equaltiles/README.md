@@ -17,4 +17,4 @@ sha256 of `index.js`:
 `dcc453920edc08ab72b1a8f1131da529392097e37e520ca50e28934f5cfe53ff`
 
 The map checks each bundle against the page cut. The default is A.
-Use `lat=geodetic` to read the frozen G comparison bundles.
+The mix map no longer opens geodetic (G) bundles; an old `lat=geodetic` link opens the authalic map.

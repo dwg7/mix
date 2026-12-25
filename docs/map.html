@@ -31,14 +31,13 @@
       <button type="button" data-style="nightsky">nightsky</button>
       <button type="button" data-style="starlight">starlight</button>
     </span>
-    <button type="button" id="cut">EqualTiles A</button>
     <button type="button" id="grid" aria-pressed="false" title="Show the equal-area HEALPix cells that the reader loads at this zoom">grid</button>
   </div>
   <p id="status" role="status">Loading…</p>
   <p id="note" role="status" hidden></p>
   <script src="https://unpkg.com/maplibre-gl@5.19.0/dist/maplibre-gl.js"></script>
   <script type="module">
-    // A .equat is the default. lat=geodetic selects the frozen G directory and G base.
+    // A .equat is the default. Only the authalic cut is EqualTiles; an old lat=geodetic link opens the authalic map.
     // bundle and basebundle override the URLs. equat=1 adds the .equat suffix to a bundle override.
     // base=0 hides the base. The large-scale layers start at the seam zoom.
     import {Protocol, EqualTilesArchive, chooseBundleOrder, latitudeOf, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
@@ -221,32 +220,24 @@
     }
 
     try {
-      const expectedCut = query.get('lat') ?? 'authalic';
-      if (!['geodetic', 'authalic'].includes(expectedCut)) throw new Error('Use lat=geodetic or lat=authalic.');
+      // Old links: go to the authalic map at the same place and view. Their bundle overrides are geodetic too.
+      if (query.get('lat') === 'geodetic') {
+        for (const key of ['lat', 'bundle', 'basebundle', 'equat']) query.delete(key);
+        const search = query.toString();
+        location.replace(`${location.pathname}${search ? '?' + search : ''}${location.hash}`);
+        await new Promise(() => {});
+      }
+      const expectedCut = 'authalic';
+      if (![null, expectedCut].includes(query.get('lat'))) throw new Error('Use lat=authalic, or leave lat out.');
       const center = query.get('c') ? query.get('c').split(',').map(Number) : place.center;
       const zoom = query.get('z') ? Number(query.get('z')) : place.zoom;
-      const configuredBundle = expectedCut === 'geodetic' ? place.geodeticBundle : place.bundle;
-      const bundle = new URL(query.get('bundle') || configuredBundle, location.href);
+      const bundle = new URL(query.get('bundle') || place.bundle, location.href);
       bundle.pathname = bundle.pathname.replace(/\/$/, '');
       const hasEquatSuffix = bundle.pathname.endsWith('.equat');
       if (query.get('equat') === '1' && !hasEquatSuffix) bundle.pathname += '.equat';
       const useEquat = bundle.pathname.endsWith('.equat');
       const bundleUrl = bundle.href;
 
-      const cutButton = document.getElementById('cut');
-      const isAuthalic = expectedCut === 'authalic';
-      cutButton.textContent = isAuthalic ? 'EqualTiles A' : 'EqualTiles G';
-      cutButton.title = isAuthalic ? 'Show the geodetic comparison map' : 'Return to the authalic map';
-      cutButton.setAttribute('aria-label', cutButton.title);
-      cutButton.addEventListener('click', () => {
-        const map = window.mixMap;
-        go({
-          lat: isAuthalic ? 'geodetic' : 'authalic',
-          bundle: null, basebundle: null, equat: null,
-          c: map?.getCenter().toArray().join(',') ?? query.get('c'),
-          z: map?.getZoom() ?? query.get('z')
-        });
-      });
       const styleResponse = await fetch(`styles/yozora-${styleName}.json`);
       if (!styleResponse.ok) throw new Error(`Style request failed (${styleResponse.status})`);
       const style = await styleResponse.json();
@@ -277,11 +268,11 @@
       maplibregl.addProtocol('equaltiles', protocol.tile);
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
-      // A uses separate base and label bundles. G keeps its original base.
+      // The base map has separate base and label bundles.
       let baseUsed = false;
       let placeSource;
       let oceanMinZoom;
-      const baseConfig = expectedCut === 'authalic' ? placesJson.authalicBase : placesJson.base;
+      const baseConfig = placesJson.authalicBase;
       if (baseConfig && query.get('base') !== '0') {
         try {
           const base = await readBase(query.get('basebundle') || baseConfig.bundle, expectedCut, 'base map');

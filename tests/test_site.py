@@ -20,11 +20,11 @@ class SiteTest(unittest.TestCase):
         ids = [p["id"] for p in places]
         self.assertEqual(len(ids), len(set(ids)))
         for p in places:
-            for key in ("id", "name", "bundle", "geodeticBundle", "center", "zoom", "attribution"):
+            for key in ("id", "name", "bundle", "center", "zoom", "attribution"):
                 self.assertTrue(p.get(key), (p.get("id"), key))
             self.assertEqual(len(p["center"]), 2)
             self.assertTrue(p["bundle"].endswith(".equat"))
-            self.assertFalse(p["geodeticBundle"].endswith(".equat"))
+            self.assertNotIn("geodeticBundle", p)
 
     def test_top_page_links_to_known_places_and_images(self):
         html = (DOCS / "index.html").read_text()
@@ -37,23 +37,28 @@ class SiteTest(unittest.TestCase):
             self.assertTrue((DOCS / src).is_file(), src)
 
     def test_base_map_is_configured_with_its_credit(self):
-        base = json.loads((DOCS / "places.json").read_text())["base"]
+        config = json.loads((DOCS / "places.json").read_text())
+        self.assertNotIn("base", config)  # the geodetic base map is gone
+        base = config["authalicBase"]
         for key in ("name", "bundle", "seamZoom", "credit", "attribution"):
             self.assertTrue(base.get(key), key)
         self.assertTrue(base["bundle"].startswith("https://"))
-        authalic_base = json.loads((DOCS / "places.json").read_text())["authalicBase"]
-        self.assertIn(authalic_base["name"], (DOCS / "index.html").read_text())
+        self.assertIn(base["name"], (DOCS / "index.html").read_text())
 
-    def test_tallinn_comparison_keeps_geodetic_order_15(self):
-        html = (DOCS / "compare.html").read_text()
-        self.assertIn("lat: 'geodetic'", html)
-        self.assertIn("'-tallinn-compare-1/order15'", html)
+    def test_site_offers_no_geodetic_map(self):
+        compare = (DOCS / "compare.html").read_text()
+        self.assertNotIn("geodetic", compare)
+        self.assertNotIn("bundle:", compare)  # it shows the bundles of the two places
+        html = (DOCS / "map.html").read_text()
+        self.assertNotIn('id="cut"', html)
+        self.assertNotIn("geodeticBundle", html)
+        self.assertIn("if (query.get('lat') === 'geodetic')", html)
 
     def test_authalic_base_has_a_separate_places_source(self):
         config = json.loads((DOCS / "places.json").read_text())
         base = config["authalicBase"]
         self.assertEqual(base["places"], base["bundle"] + "/places")
-        self.assertEqual(base["seamZoom"], config["base"]["seamZoom"])
+        self.assertEqual(base["seamZoom"], 15)
         self.assertEqual(base["earthMaxOrder"], 8)
         self.assertIn("OpenStreetMap contributors", base["attribution"])
         self.assertIn("opendatacommons.org/licenses/odbl", base["attribution"])
