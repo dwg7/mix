@@ -34,7 +34,7 @@
     <div>
       <a class="home" href="./">mix</a>
       <h1>Tallinn Old Town</h1>
-      <p>Same view and style · EqualTiles G, order 15</p>
+      <p>Same view and style · EqualTiles A</p>
     </div>
     <div class="controls" role="group" aria-label="Comparison controls">
       <button type="button" data-style="nightsky" aria-pressed="true">nightsky</button>
@@ -60,7 +60,6 @@
 <script type="module">
   const frames = [...document.querySelectorAll('iframe[data-source]')];
   const buttons = [...document.querySelectorAll('button[data-style]')];
-  const archiveBase = 'https://data.source.coop/smartmaps/foil4gr1/mix';
   const openingView = { center: [24.746, 59.4395], zoom: 17, pitch: 0, bearing: 0 };
   const centers = { 'old-town': openingView.center, pond: [24.7375, 59.4378], harbour: [24.749, 59.4456] };
   const maps = new Map();
@@ -107,8 +106,6 @@
       const source = frame.dataset.source;
       const query = new URLSearchParams({
         place: 'tallinn-' + source,
-        lat: 'geodetic',
-        bundle: archiveBase + '/' + source + '-tallinn-compare-1/order15',
         style, embed: '1', stitch: '1', c: camera.center.join(','), z: String(camera.zoom),
       });
       frame.src = 'map.html?' + query;
