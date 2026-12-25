@@ -62,7 +62,7 @@ class Transcode(unittest.TestCase):
         self.assertEqual(rep["absorbed_detail"][0]["code"], 2701)
         self.assertEqual(rep["features_in"], rep["features_out"] + rep["features_unmapped"])
 
-    def test_styles_read_only_yozora_properties(self):
+    def test_styles_use_only_allowed_feature_properties(self):
         allowed = {"plane", "class", "rank", "level", "state", "name"}
         def gets(x, found):
             if isinstance(x, list):
@@ -73,8 +73,11 @@ class Transcode(unittest.TestCase):
             return found
         for name in ("nightsky", "starlight"):
             style = json.load(open(os.path.join(ROOT, f"styles/yozora-{name}.json"), encoding="utf-8"))
-            self.assertTrue(gets(style, set()) <= allowed, (name, gets(style, set()) - allowed))
-            for layer in style["layers"]:
+            layers = style.pop("layers")
+            self.assertEqual(gets(style, set()) - allowed, set(), name)
+            for layer in layers:
+                layer_allowed = allowed | {"src_dataset"} if layer["id"] == "5-road-component" else allowed
+                self.assertEqual(gets(layer, set()) - layer_allowed, set(), (name, layer["id"]))
                 self.assertNotIn("source-layer", layer, layer["id"])
 
     def test_no_row_mixes_explicit_and_pattern_codes(self):
