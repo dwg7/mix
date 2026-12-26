@@ -45,6 +45,8 @@ transcoder reads (`transcode.py ... etak`). What each layer contains:
   Both the same and below 0: `tunnel`. Different at the two ends: `surface`
   (the geometry is not split).
 - Names: `nimetus`, else `ads_nimetus`, else `karto_nimi`, goes to `name`.
+- Streets: `tools/street_names.py` adds one `label/text` point for each
+  `ads_nimetus`, at bake time (`documents/runs/names-rank-and-streets.md`).
 
 ## Open
 
