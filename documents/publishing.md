@@ -57,6 +57,20 @@ upload in parts of 64 MiB worked
    `docs/places.json`, the map page draws it too.
 4. Write the address, size and SHA-256 in `documents/runs/`.
 
+## Who reads what
+
+One line for each file: the readers that we have seen open it. More readers, and
+readers that are not our own, show that yozora works as a contract. Add a reader only
+after a check, with the date.
+
+| File | Readers | Seen |
+| --- | --- | --- |
+| `osm-world-1` | ecu | 2026-12-27, [record](runs/osm-world-1.md) |
+| `bvmap-sapporo-7`, `etak-tallinn-4`, `mtk-helsinki-5`, `overture-tallinn-5` | ecu; the map page of the site (maplibre-gl-equaltiles with a [patch](../docs/vendor/equaltiles/README.md)) | ecu: 2026-12-27, [record](tile-production.md#now-public). Site: 2026-12-27, the four maps of the public map page drew |
+| `bvmap-japan-1` | none known. ecu refuses it: its layers are not yozora | 2026-12-27 |
+
+No reader from outside our own projects is known yet.
+
 ## Terms and credit
 
 hfu's decision, 2026-12-19: publish the first three, with the source named.

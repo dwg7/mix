@@ -41,7 +41,14 @@ The tiles are a product: other viewers read them. How the goal grew:
    Helsinki. Larger areas only if they are needed.
    See [tile-production.md](tile-production.md).
 
-7. **Merge Overture into the world map** — later
+7. **Try one more country with each world bake** — not started
+   Each time the world map is baked again, map one small area of a
+   new country to yozora. Production alone would fit the schema to the
+   sources we already know. New Zealand is first, France next.
+   This is a small, separate piece of work with its own issue. The
+   world map does not wait for it. hfu says when it starts.
+
+8. **Merge Overture into the world map** — later
    The wish for the next generation of the world map.
 
 ## Decided (hfu, 2026-12-18)
