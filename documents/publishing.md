@@ -1,7 +1,7 @@
 # Publishing tiles on Source Cooperative
 
 2026-12-19. Issue #32. How the EqualTiles bundles of the mix site get to
-Source Cooperative, and the plan to do it the first time. Modelled on
+Source Cooperative. Rewritten 2026-12-27 from the uploads of that day. Modelled on
 dorayaki, which publishes the same way (`documents/world.md` and
 `documents/japan.md` there).
 
@@ -10,55 +10,58 @@ dorayaki, which publishes the same way (`documents/world.md` and
 - Account `smartmaps`, product `foil4gr1` (shared with dorayaki). hfu
   chose this and the directory `mix/` on 2026-12-19.
 - Bucket `smartmaps`, key prefix `foil4gr1/mix/`. Public address:
-  `https://data.source.coop/smartmaps/foil4gr1/mix/<bundle>/index.json`.
+  `https://data.source.coop/smartmaps/foil4gr1/mix/<name>.equat`.
 - Before the first upload the prefix `foil4gr1/mix/` was empty (listing
   checked 2026-12-19).
-- One directory per bundle and version, named `<source>-<place>-<n>`:
-  `etak-tallinn-1`, `overture-tallinn-1`, `bvmap-sapporo-1`. Each holds
-  `index.json` and `face*.pmtiles`, the files the baker wrote. A new bake
+- One `.equat` file per bake, named `<source>-<place>-<n>.equat`. A new bake
   goes to a new name (`-2`), and `docs/places.json` is changed to point to
   it. Nothing is replaced under a reader; going back is the old address.
-  Old directories are deleted only with hfu's go.
+  Old files are deleted only with hfu's go. (Until 2026-12 a bundle was a
+  directory of 12 `.pmtiles` files.)
 
 ## Who does what
 
 - hfu logs in. Credentials stay with hfu: `source-coop login` (browser,
   OIDC). An agent never holds or types a password or a key.
 - An agent uploads with the temporary credentials that the CLI caches, and
-  only the files named in the plan below. Every new upload list needs hfu's
-  go; the go for the first three bundles is the plan in this note.
+  only the files that hfu agreed to. Every new upload list needs hfu's go.
 
-## How (not yet run; written from the CLI help and dorayaki's records)
+## How (as run on 2026-12-26 and 27)
+
+Use the [official CLI](https://github.com/source-cooperative/source-coop-cli).
+The package `source-coop` on PyPI is another program and asks for a password:
+do not use it.
 
 ```sh
 source-coop login                       # hfu, once; temporary S3 credentials
 eval "$(source-coop creds --format env)"
-for b in etak-tallinn overture-tallinn bvmap-sapporo; do
-  aws s3 cp --recursive --endpoint-url https://data.source.coop \
-    out/$b/equaltiles s3://smartmaps/foil4gr1/mix/$b-1/
-done
+N=NAME-1.equat; K=foil4gr1/mix/$N; E=https://data.source.coop
+curl -sI $E/smartmaps/$K | head -1      # must be 404: the name is free
+# small files: the server refuses the upload if the name is taken
+aws s3api put-object --endpoint-url $E --bucket smartmaps --key $K --body $N --if-none-match '*'
+# large files (1 GB went well)
+aws s3 cp --endpoint-url $E $N s3://smartmaps/$K
 ```
 
-The endpoint and the use of `aws s3` with these credentials are assumed
-from the CLI's defaults (S3 proxy `https://data.source.coop`) and the
-public bucket listing; the first run confirms or corrects this note.
+For 29 GB, `aws s3 cp` in one stream failed twice with HTTP 520. A multipart
+upload in parts of 64 MiB worked
+([#115](https://github.com/dwg7/mix/issues/115)).
 
 ## Check after each upload
 
-1. Listing: `curl "https://data.source.coop/smartmaps?list-type=2&prefix=foil4gr1/mix/<name>/"`
-   shows every file, with the sizes of the local files.
-2. ETag: for files under the multipart size (8 MiB) it equals the MD5 of the
-   local file. All three bundles are under that.
-3. Range: `curl -H "Range: bytes=0-15" -H "Origin: https://dwg7.unopengis.org" <face file>`
+1. The size, and the SHA-256 of the whole public file, are those of the local
+   file. For a very large file, compare the ETag of each part and sample tiles.
+2. `curl -sD - -o /dev/null -H "Range: bytes=0-15" -H "Origin: https://dwg7.unopengis.org" <URL>`
    answers 206 with `access-control-allow-origin`.
-4. `index.json` opens and its `faces[].file` names exist.
-5. Then the site: open the map page and check that it draws.
+3. [ecu](https://github.com/dwg7/ecu) opens it from the public address. If it is in
+   `docs/places.json`, the map page draws it too.
+4. Write the address, size and SHA-256 in `documents/runs/`.
 
 ## Terms and credit
 
-hfu's decision, 2026-12-19: publish all three, with the source named.
-The credit goes in places that must agree: the baker's `--attribution`
-(written into the metadata of each `.pmtiles`, not into `index.json`) and
+hfu's decision, 2026-12-19: publish the first three, with the source named.
+The credit goes in places that must agree: the `attribution` in the
+metadata of the `.equat` and
 `attribution` in `docs/places.json` (and the card on the top page).
 
 | Bundle | Credit |
@@ -69,19 +72,4 @@ The credit goes in places that must agree: the baker's `--attribution`
 
 The licence texts were not re-read for this note. Overture is mostly
 OpenStreetMap data (ODbL: credit, and share derived databases under the
-same terms); a note on that belongs on the site when the tiles go up.
-
-## Plan
-
-1. hfu: `source-coop login`. (Waiting on hfu.)
-2. Check the three local bundles (`verify.mjs` result, sizes: 1.0 MB, 5.3 MB,
-   0.7 MB) and that `foil4gr1/mix/` is still empty.
-3. Upload the three bundles as above; run the five checks; record sizes,
-   ETags and the Range answers in `documents/runs/`.
-4. Change `bundle` in `docs/places.json` to the three full URLs; add the
-   ODbL note to the site. Pull request.
-5. After the merge and the Pages build, open each map on
-   `https://dwg7.unopengis.org/mix/` and check it draws (nightsky and
-   starlight); record it.
-6. Later: a rebake goes to `-2`; the pinned reader (#26) replaces the
-   vendored copy; more places follow the same steps.
+same terms).
