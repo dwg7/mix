@@ -62,3 +62,22 @@ edge. The road centerline coordinates matched across the edge.
 The review covered nine source crossings, and gives no countrywide
 visual coverage. Keep publication on hold for hfu's decision about the
 zoom-17 road-area outlines. The archive and screenshots remain local.
+
+## ETAK outline filter
+
+[Issue #129](https://github.com/dwg7/mix/issues/129) applies the filter
+to the shared nightsky and starlight styles. The road-component layer
+excludes only features whose `src_dataset` is `etak`. All other layers
+keep their existing filters.
+
+Repeat the local nightsky views above with the old and new styles,
+the same archive, and the base off. All nine zoom-16 pairs match
+pixel for pixel. At zoom 17, the three road strokes disappear.
+Rendered road centerline geometry and properties match in all 18
+ETAK pairs. Rendered features in all other layers also match.
+
+As controls, render the existing Sapporo bvmap, Tallinn Overture,
+and Helsinki MTK archives at their catalog centers at both zooms.
+All six before and after pairs match pixel for pixel. The Sapporo
+zoom-17 view still shows all 11 rendered road-component fragments.
+The national archive and the review images remain local.
