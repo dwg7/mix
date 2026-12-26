@@ -79,10 +79,13 @@ What this says for yozora:
 | `WStrL` | * | any | `works` | `structure` | none | 0 | surface | provisional |
 | `PwrTrnsmL` | * | any | `works` | `power-line` | none | 0 | surface | style |
 | `SpcfArea` | * | any | `zone-outline` | `special-district-line` | none | 0 | surface | provisional |
-| `Anno` | 7101 7102 7103 7104 | any | `contour` | `elevation-value` | none | 0 | none | provisional |
-| `Anno` | 2901 2903 2904 7701 | any | `label` | `road-number` | none | 0 | none | style |
-| `Anno` | 621 631 632 633 653 … (77 codes) | any | `label` | `symbol-text` | none | 0 | none | style |
-| `Anno` | 110 120 130 140 210 … (86 codes) | any | `label` | `text` | none | 0 | none | style |
+| `Anno` | 7101 7102 7103 7104 7201 7221 7701 7711 | any | `contour` | `elevation-value` | none | 0 | none | source-spec |
+| `Anno` | 2901 2903 2904 | any | `label` | `road-number` | const:0.3 | 0 | none | source-spec |
+| `Anno` | 621 631 632 633 653 … (74 codes) | any | `label` | `symbol-text` | const:0.3 | 0 | none | style |
+| `Anno` | 110 120 130 140 | any | `label` | `text` | const:1.0 | 0 | none | source-spec |
+| `Anno` | 422 | any | `label` | `text` | const:0.8 | 0 | none | source-spec |
+| `Anno` | 210 220 800 | any | `label` | `text` | const:0.5 | 0 | none | source-spec |
+| `Anno` | 311 312 313 314 315 … (78 codes) | any | `label` | `text` | const:0.3 | 0 | none | style |
 
 Evidence text per row is in `mappings/bvmap.csv`.
 
@@ -97,6 +100,14 @@ Evidence text per row is in `mappings/bvmap.csv`.
   `特殊鉄道` 0.5, `側線` 0.5. Unknown: no `rank`. For `RailTrCL` the
   kind digits give no `vt_rtcode`, so no `rank`.
 - `rank` (boundary): constants in the table. Provisional.
+- `rank` (`Anno`): the kind of name. Municipality 1.0, railway station
+  0.8, settlement or town block 0.5, the rest 0.3. A viewer keeps the
+  higher one where two names meet. The tiers are a judgment.
+- The meanings of the `Anno` codes are from the
+  [GSI annotation code table](https://maps.gsi.go.jp/help/pdf/vector/optbv_featurecodes.pdf),
+  read on 2026-12-26. 7201 (spot height), 7221 (volcano height), 7701
+  (water surface height) and 7711 (water depth) are heights, so they are
+  `contour`/`elevation-value`, like the survey points.
 - `level`: `vt_lvorder` where the layer has it. Otherwise 0.
 - `state` (`road-code`): last digit of `vt_code`. 1 `surface`,
   2 `tunnel` (snow shelter), 3 `bridge`, 4 `tunnel`.
@@ -120,9 +131,8 @@ Evidence text per row is in `mappings/bvmap.csv`.
 - **Tile clipping.** bvmap features are cut at tile edges. A long road
   appears once per tile. Transcoding keeps this.
 - **Label order inside `label`** (symbol, facility, place, admin).
-  bvmap `Anno` codes are only grouped into symbol, text and road
-  number here. The four-step order needs the GSI annotation code
-  table. **Open.**
+  bvmap `Anno` codes are grouped into symbol, text and road number, and
+  ranked in four tiers. The tiers are not yet the four-step order. **Open.**
 - **Kept as unmapped.** A code with no row is written to the
   unmapped output and counted. See the run record in
   `documents/runs/`.
