@@ -19,6 +19,7 @@ from tools.bvmap_extract import conv, lonlat, mvt
 
 BOUNDS = (141.3445, 43.0527, 141.3667, 43.0690)
 STUDY = to_grid(box(*BOUNDS), None)
+NO_AREA = 1e-13  # square degrees; the smallest triangle on the z16 grid has about 1e-12
 METERS_PER_UNIT = 40075016.686 * cos(radians((BOUNDS[1] + BOUNDS[3]) / 2)) / WORLD
 
 
@@ -59,7 +60,9 @@ def polygon_parts(geometry):
 
 def polygon_geometry(parts):
     # The baker orients outer rings CCW and holes CW in lon/lat.
-    rings = [Polygon(ring) for ring in parts]
+    rings = [ring for ring in map(Polygon, parts) if ring.area > NO_AREA]
+    if not rings:
+        return None
     shells = [ring for ring in rings if ring.exterior.is_ccw]
     holes = [ring for ring in rings if not ring.exterior.is_ccw]
     assigned = defaultdict(list)
@@ -79,6 +82,8 @@ def source_feature(layer, feature):
     kind, parts = geometry["type"], geometry["coords"]
     if kind == "polygon":
         output_geometry = polygon_geometry(parts)
+        if output_geometry is None:  # a ring that runs back over itself along a tile edge
+            return None
     elif kind == "line":
         output_geometry = {"type": "LineString", "coordinates": parts[0]}
     elif kind == "point":
@@ -163,6 +168,7 @@ def main():
     native_groups = json.loads((run / "bvmapet-features.json").read_text())
     native = [source_feature(layer, feature) for layer, features in native_groups.items()
               for feature in features]
+    native = [feature for feature in native if feature is not None]
     with (run / "bvmapet-source.geojsonl").open("w") as stream:
         for feature in native:
             stream.write(json.dumps(feature, ensure_ascii=False) + "\n")

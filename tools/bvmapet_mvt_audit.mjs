@@ -5,9 +5,10 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 
-const [checkout, output] = process.argv.slice(2);
+// Usage: node tools/bvmapet_mvt_audit.mjs CHECKOUT RUN_DIR [W,S,E,N]
+const [checkout, output, bbox = "141.3445,43.0527,141.3667,43.0690"] = process.argv.slice(2);
 if (!checkout || !output) {
-  throw new Error("Usage: node tools/bvmapet_mvt_audit.mjs CHECKOUT RUN_DIR");
+  throw new Error("Usage: node tools/bvmapet_mvt_audit.mjs CHECKOUT RUN_DIR [W,S,E,N]");
 }
 const run = resolve(output);
 mkdirSync(run, { recursive: true });
@@ -18,7 +19,6 @@ const baker = resolve(checkout, "tools/bake.mjs");
 const bakerUrl = pathToFileURL(baker).href;
 const decoderUrl = "data:text/javascript,export default globalThis.mixDecodeMvt";
 const cache = join(run, "source-cache");
-const bbox = "141.3445,43.0527,141.3667,43.0690";
 
 // The baker expects the MLT decoder's point objects, integer north-origin
 // coordinates and geometry types. MVT 1/2/3 maps to MLT 0/1/2 in this API.
