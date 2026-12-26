@@ -88,8 +88,8 @@ size, time and memory of the world.
 2. Look at the poles, the 180-degree line and the seams of the 12 faces.
 3. Look at the prefecture boundaries on land. See that Kunashiri, Shibotsu and
    Shimokita are land.
-4. Put the table for OpenStreetMap tags in `mappings/`, with a test that the baker
-   agrees with it. Count the tags that have no row.
+4. Count the tags of the planet that have no row in [osm.csv](../mappings/osm.csv).
+   The table and its test against the baker are done ([osm.md](../mappings/osm.md)).
 5. Do the [checks](#checks-before-a-file-is-public) below. Show hfu the pictures and
    numbers. Publish only on hfu's go.
 

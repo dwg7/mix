@@ -93,8 +93,8 @@ the bake, not of transcoding, and each choice is written down.
   sea, and for now the green ([list](tile-production.md#what-the-file-holds)).
   In the version now in progress, the baker reads OpenStreetMap tags and writes
   yozora in one step. There is no file of transcoded features, so the counts of the
-  next section do not exist for it yet. The table and the count of tags without a row
-  are still to be added.
+  next section do not exist for it yet. The table is
+  [osm.csv](../mappings/osm.csv); the count of tags without a row is made from the source.
 
 The bake order of EqualTiles is not the reading order and not the
 display order. Transcoding fixes neither.
