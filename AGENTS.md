@@ -26,6 +26,8 @@ schema.
 The three sources are baked as EqualTiles, published on Source
 Cooperative, and drawn on the site over a small-scale base map.
 See `documents/plan.md` and `documents/roadmap.md`.
+mix bakes the tiles that the viewer dwg7/ecu reads. The next bakes and
+their order are in `documents/tile-production.md`.
 
 ## Rules
 
