@@ -1,6 +1,6 @@
 # The world at orders 0-8 as one yozora file
 
-2026-12-26 · [Issue #134](https://github.com/dwg7/mix/issues/134) · Not published yet
+2026-12-26 · [Issue #134](https://github.com/dwg7/mix/issues/134) · Published 2026-12-27 (JST)
 
 `osm-world-1.equat` is a small-scale world map for [ecu](https://github.com/dwg7/ecu),
 to lie below the town bundles. Yozora, MLT, authalic (WGS84), orders 0, 2, 4, 6 and 8.
@@ -77,6 +77,14 @@ A cut face file that is too short stops the bake with an error.
 - Under the town file `etak-tallinn-4` at 1:5,000 in Tallinn, ecu read 0 cells of the world, only its
   first 16 KB.
 - A view took 45 to 685 KB; the most was Tokyo at 1:250,000.
+
+## Publication
+
+<https://data.source.coop/smartmaps/foil4gr1/mix/osm-world-1.equat>. The name was new.
+The whole public file was read back: size and SHA-256 are those above. A Range request
+answers 206 with `access-control-allow-origin: *`. ecu opens it from that address, alone and
+under the public `etak-tallinn-4.equat`, with the same cells, requests and bytes as
+from the local file.
 
 ## What went wrong on the way
 
