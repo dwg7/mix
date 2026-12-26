@@ -45,68 +45,58 @@ All of them open in ecu: <https://dwg7.github.io/ecu/stack.html>.
 
 ## 1. The world at order 10
 
-### Two world maps
+### Decided (hfu, 2026-12-27)
 
-[#70](https://github.com/dwg7/mix/issues/70) bakes `world.equat` from
-`planet.pmtiles`. Its first run (zooms 2–7, orders 0–5) covers what `osm-world-1`
-already has.
+There is **one world map**. Its next version is made from the **official
+OpenStreetMap planet**, baked with
+[cosmotiler](https://github.com/yuiseki/cosmotiler), **in yozora**.
+`osm-world-1` stays public and in use until then.
 
-| | `osm-world-1` | `world.equat` (#70, not published) |
-|---|---|---|
-| Source | [equaltiles-osm-mlt](https://huggingface.co/datasets/KenjiYoshida/equaltiles-osm-mlt) | `planet.pmtiles`, OSM 2026-12-21 |
-| Cells | EqualTiles already: no cutting | cut from Mercator tiles |
-| Poles | whole globe | to 85.05 degrees |
-| Boundaries | none in the source | in the source |
-| To read for order 10 | 5.95 GB | zoom 12; not measured |
-| Land at order 10 | none: taken from order 8 | the source has water at each zoom |
-| Largest tile, raw | 846 KB (order 6) | about 1.18 MB (order 3) |
+Two other ways are dropped: order 10 from `equaltiles-osm-mlt` (the proposal that
+stood here), and a bake from `planet.pmtiles`
+([#70](https://github.com/dwg7/mix/issues/70)). Both start from tiles that
+somebody else has already cut and thinned. From the planet, mix chooses what is
+shown at each order. The steps for `equaltiles-osm-mlt` are in the
+[history of this file](https://github.com/dwg7/mix/blob/a59262d/documents/tile-production.md).
 
-**Proposal, not a decision:** keep `osm-world-1` for orders 0–8 and make order 10 by
-the same way, as `osm-world-2`. Keep `world.equat` as an unpublished trial. It is the
-better way later if boundaries, newer data or a finer coast matter most. One
-world file should be public, not two. The owner of #70 and hfu choose.
+### What the file holds
 
-### If it is `equaltiles-osm-mlt`
+Agreed with ecu on 2026-12-27.
 
-Read at revision `6dd79ecd106544de7f2e83ba10875e76981760e2`. Order 10 has 2,510,015 tiles,
-4.90 GB. The tiles of a face lie in the order of their level, so read the first
-part of each face:
+| | |
+|---|---|
+| Orders | 0, 2, 4, 6, 8, 10. ecu enlarges the coarser order between them |
+| Boundaries | On land only, national and prefecture level. None at sea: they are left out in the bake, not hidden in ecu. Lines on lakes stay |
+| Green | `zone/landcover` is left out for now. In the Hokkaido trial it was about half of the bytes and made little difference in ecu. Town files keep it |
+| Ground | `zone/land` and `zone/water` fill each cell |
+| Names | Points in `label`, with a `rank` |
+| Credit | © OpenStreetMap contributors (ODbL) |
 
-| Face | Bytes from the start | Face | Bytes from the start |
-|---|---:|---|---:|
-| 0 | 2,063,981,197 | 6 | 18,616,633 |
-| 1 | 553,476,364 | 7 | 364,316,827 |
-| 2 | 837,546,498 | 8 | 84,811,204 |
-| 3 | 914,678,060 | 9 | 146,595,231 |
-| 4 | 321,364,865 | 10 | 1,217,859 |
-| 5 | 314,455,111 | 11 | 329,747,543 |
+### State
 
-These are the exact ends of the last order-10 tile. The files of `places/` are read
-whole. Few large requests: many small ones get HTTP 429.
+In progress, not published. The planet of 2026-12-21 (96.6 GB) is being
+downloaded; the bake of the world has not run yet. The yozora schema for
+cosmotiler is a local prototype, not in the upstream project.
 
-[tools/world_bake.mjs](../tools/world_bake.mjs) does orders 0–8. For order 10 it must change:
+A trial with Hokkaido made 9,933 tiles, 8.7 MB, with a largest raw tile of 42 KB.
+`equat verify` and `equat check` passed. This says nothing yet about the
+size, time and memory of the world.
 
-1. **Land.** Order 10 has no `earth` (none in 124 sample tiles). Today the tool would
-   then make every such cell sea. Take the land of the order-8 cell, cut it into its
-   16 children, and make the sea from that. The coast stays as coarse as order 8,
-   so roads may run over water near it. Look at that before the full bake.
-2. **Do not write empty cells.** The tool now gives every cell a tile. At order 10
-   that is 12.6 million cells, though the source has 2.5 million. Leave out the others: ecu draws
-   order 8 there. Then the list of tiles in memory stays small too.
-3. **Kinds.** Three kinds have no row in
-   [equaltiles-osm.csv](../mappings/equaltiles-osm.csv), and a kind without a row stops the
-   bake: `water/stream` (line), `landuse/cemetery`, `roads/tertiary_link`. They come from
-   the 124 samples, so there can be more.
-4. **Names.** `NAMES_ORDER` is 6. For the cells of order 10 read order 10 of `places/`: it has every
-   city, town, village and suburb of order 6 (1,810,966, the same counts), and new kinds without
-   a row: 1,710,850 hamlets, 460,856 neighbourhoods, 154,430 quarters and 96,016 stations.
-   Orders 0–8 can stay as they are.
-5. **59 cells** of order 10 have no parent at order 8. Count them as sea with their
-   own features on top, or leave them out. Write down which.
+### To do before it is public
 
-Try one area first: `--parent face/order/ix/iy` bakes only the cells of that cell.
-Choose one with a coast and a city. Then bake the world. The memory
-and time of the tool at order 10 are not measured.
+1. Bake the world. Record time, memory, and size for each order.
+2. Look at the poles, the 180-degree line and the seams of the 12 faces.
+3. Look at the prefecture boundaries on land. See that Kunashiri, Shibotsu and
+   Shimokita are land.
+4. Put the table for OpenStreetMap tags in `mappings/`, with a test that the baker
+   agrees with it. Count the tags that have no row.
+5. Do the [checks](#checks-before-a-file-is-public) below. Show hfu the pictures and
+   numbers. Publish only on hfu's go.
+
+### After that
+
+hfu's wish for the next generation is to merge Overture. cosmotiler reads
+OpenStreetMap or Overture in one run, not both, so this needs new work.
 
 ## 2. The towns
 

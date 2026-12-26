@@ -1,9 +1,15 @@
 # Small scales: hand-over from osm-world-base-mlt to mix
 
-Status: **decided and built** (2026-12-20, hfu: the maintainer has been told; the page change and the look are done, see below). Issue dwg7/mix#52. Measurements:
+Status: **the scope below was replaced on 2026-12-27.** Small scales are part of mix
+now: the world map is a product of mix ([tile-production.md](tile-production.md)).
+This note is the record of the decision of 2026-12-20 (issue dwg7/mix#52). It still
+explains the map page of the site, which draws a base map by Kenji Yoshida and
+starts the mix layers at zoom 15. Two parts are out of date: the site now uses only
+authalic (A) bundles, so the rule "refuse a base map that is not G" is reversed,
+and its base map is `equaltiles-osm-mlt` ([site.md](site.md)). Measurements:
 `documents/runs/base-map-latitude-and-seam.md`.
 
-## Scope
+## Scope (2026-12-20, replaced)
 
 mix covers large scales only. For small scales it uses the public
 `osm-world-base-mlt` bundle of EqualTiles (equaltiles.org) as a guideline. Making

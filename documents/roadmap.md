@@ -4,6 +4,12 @@ Proposal for hfu, 2026-12-19. Review base e762215. The existing
 [plan](plan.md) sets the direction. This proposal adds release checks and
 open-data candidates.
 
+**Read this first (2026-12-27).** The review below describes main on 2026-12-19, and
+several of its gaps are closed. The table of candidate countries is still in use.
+Finland is done as a first town (Helsinki). The next work is now the world map and the
+towns, in [tile-production.md](tile-production.md); a new country comes after that,
+or when hfu asks for it.
+
 ## Review of main
 
 | Step | Evidence on main | Gap to close |
@@ -64,7 +70,7 @@ Asahikawa has a [1:2500 PDF series](https://www.city.asahikawa.hokkaido.jp/700/7
 for reference. Keep Switzerland, Austria, and Germany outside this
 candidate round.
 
-## Proposed sequence
+## Proposed sequence (2026-12-20)
 
 Updated 2026-12-20, after the whole-repository review and hfu's
 decisions of the same day. The baseline work is done: the
