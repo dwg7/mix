@@ -90,5 +90,6 @@ A cut face file that is too short stops the bake with an error.
 - Between order 8 and the first order of a town (12 or 13) the map is only enlarged. Order 10 is hfu's
   decision, after looking at this file.
 - At 1:250,000 large cities are dense with roads. The source has them at order 8.
+- A name in a cell that the source base map lacks is lost: at most 19 of 1,810,966 at order 8.
 - Names are in the local language. No names of countries or seas, and no boundaries.
 - The site and `docs/places.json` do not use the file.
