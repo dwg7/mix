@@ -68,6 +68,8 @@ metadata of the `.equat` and
 | --- | --- |
 | ETAK Tallinn | Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18) |
 | Overture Tallinn | Overture Maps Foundation, OpenStreetMap contributors (ODbL), others |
+| MTK Helsinki | National Land Survey of Finland, Topographic Database, March 2025 (CC BY 4.0) |
+| World (OpenStreetMap) | © OpenStreetMap contributors (ODbL). `osm-world-1` also comes from the tiles of Kenji Yoshida |
 | bvmap Sapporo | Geospatial Information Authority of Japan, optimal vector tiles (bvmap) |
 
 The licence texts were not re-read for this note. Overture is mostly

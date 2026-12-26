@@ -3,7 +3,9 @@
 ## Goal
 
 Bring official topographic data from many countries into one map,
-with one core schema and one display style.
+with one core schema and one display style, from the world to a town.
+The tiles are a product: other viewers read them. How the goal grew:
+[what-mix-became.md](what-mix-became.md).
 
 ## Steps
 
@@ -28,11 +30,19 @@ with one core schema and one display style.
    Source Cooperative, and drawn on the site
    (<https://dwg7.unopengis.org/mix/>) over a small-scale base map.
 
-5. **Review and iterate** — current step
+5. **Review and iterate** — goes on
    Review at scale. Fix the schema where the sources
    do not fit. Repeat. Next sources are chosen from
-   [roadmap.md](roadmap.md); Finland is first and may start
-   with a claim issue.
+   [roadmap.md](roadmap.md). Finland was the first: MTK is
+   transcoded, published and on the site.
+
+6. **Make the tiles for the world and the towns** — current step
+   First a world map up to order 10. Then Sapporo, Tallinn and
+   Helsinki. Larger areas only if they are needed.
+   See [tile-production.md](tile-production.md).
+
+7. **Merge Overture into the world map** — later
+   The wish for the next generation of the world map.
 
 ## Decided (hfu, 2026-12-18)
 
@@ -41,6 +51,15 @@ with one core schema and one display style.
 - Plane name `zone`; plane name `works` (structure, then utility).
 - `building` is above `transport`. Exceptions are per-feature
   `level`.
+
+## Decided (hfu, 2026-12-27)
+
+- Tile production belongs to mix. ecu reads what mix publishes.
+- There is one world map. Its next version is made from the official
+  OpenStreetMap planet, baked with cosmotiler, in yozora. It is a
+  first-class product of mix, not an aid. This ends the rule of
+  2026-12-20 that small scales are not part of mix.
+- `osm-world-1` stays in use until the new version is public.
 
 ## Provisionally settled (hfu, 2026-12-20)
 
