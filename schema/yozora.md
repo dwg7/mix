@@ -37,7 +37,7 @@ Each plane may have an internal order, bottom to top.
 
 | Plane | Internal order |
 |---|---|
-| `zone` | `water` → `land` → `landcover` → `settlement` → `regulated` |
+| `zone` | `land` → `water` → `landcover` → `settlement` → `regulated` |
 | `contour` | lines → elevation labels and survey points. Labels may mask lines. |
 | `transport` | by `level`, then `rail` and `road`. The rail/road order is a **display parameter** (**Open**: default). |
 | `building` | by `level`. 2D footprint, then height, then 3D forms. |
@@ -118,8 +118,9 @@ area polygons. No current mapping or style uses this class.
 
 ## Decided (hfu, 2026-12-18)
 
-1. Plane name `zone`. Internal order: water, land, landcover,
-   settlement, regulated.
+1. Plane name `zone`. Internal order: land, water, landcover,
+   settlement, regulated. (Water above land: hfu, 2026-12-26, as
+   nightsky draws it.)
 2. Plane name `works`. Internal order: structure, then utility.
 3. `building` is above `transport`. Exceptions are per-feature `level`.
 
