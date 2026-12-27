@@ -4,7 +4,10 @@
 [Bake owner: issue #147](https://github.com/dwg7/mix/issues/147)
 
 The new archive is pending. The validation is separate from the bake
-record. It uses a local copy after the bake reports success.
+record. Start only when the latest chain status is
+`CHAIN DONE exit=0`. Any other exit leaves the validation waiting.
+After copying the trial, record its file size and SHA-256 before
+testing any tiles. Include both values with the results.
 
 ## Ground and land share
 
