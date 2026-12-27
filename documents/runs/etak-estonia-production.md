@@ -50,7 +50,7 @@ orders are the same. Below them the world map remains the fallback.
 | 15 | 1,839,684 | 9,657 B | 8,383 B | 1,016 / 1,024 |
 
 Baking took 88.22 s (peak RSS 344.56 MiB), packing 63.97 s
-(199.94 MiB), and verification 62.54 s (182.81 MiB) locally on
+(199.92 MiB), and verification 62.54 s (182.81 MiB) locally on
 macOS arm64. The verifier matched all 2,301,113 addresses and
 payloads against the parts. No raw tile exceeds 512 KiB.
 
