@@ -85,8 +85,8 @@ Tallinn (Overture place), zoom 13.4, where the base map shows, before and after:
 ![Before: order 14](img/grid-overture-z134-before.jpg)
 ![After: base map, order 10](img/grid-overture-z134-after.jpg)
 
-## Left as it is
+## The link on the top page
 
-The link "Show the EqualTiles grid" on the top page opens zoom 14.6. It now
-shows the base map's cells, order 12. The picture on that page says
-order 13. Zoom 15 would show the town's cells at order 13.
+"Show the EqualTiles grid" opened zoom 14.6, where the base map's cells
+show (order 12), while the picture on that page says order 13. On hfu's
+word of 2026-12-27 the link now opens zoom 15: the town's cells, order 13.
