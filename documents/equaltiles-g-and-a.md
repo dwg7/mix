@@ -70,7 +70,7 @@ specified in public yet.
 ## Evidence that the base map is G
 
 `documents/runs/base-map-latitude-and-seam.md`, script
-`tools/check_base_map_latitude.mjs`. Road vertices of one order-12 base tile over
+`tools/check_base_map_latitude.mjs` (removed on 2026-12-27). Road vertices of one order-12 base tile over
 Tallinn, decoded as G, lie within 15 m of our Overture roads for 95% of the
 vertices (median 0.1 m). Decoded as A, the median is 11.7 km.
 
