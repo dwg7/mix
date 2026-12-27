@@ -1,0 +1,9 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+batiment,*,Polygon,building,building,none,0,none,source-spec,mappings/ign-bdtopo.md
+troncon_de_route,below,LineString,transport,road,const:0.4,0,tunnel,provisional,mappings/ign-bdtopo.md
+troncon_de_route,surface,LineString,transport,road,const:0.4,0,surface,provisional,mappings/ign-bdtopo.md
+troncon_de_route,above,LineString,transport,road,const:0.4,pilot_level,bridge,provisional,mappings/ign-bdtopo.md
+limite_terre_mer,*,LineString,stream,coastline,none,0,none,source-spec,mappings/ign-bdtopo.md
+derived_land,*,Polygon,zone,land,none,0,none,provisional,mappings/ign-bdtopo.md
+derived_sea,*,Polygon,zone,water,none,0,none,provisional,mappings/ign-bdtopo.md
+surface_hydrographique,*,Polygon,zone,water,none,0,none,source-spec,mappings/ign-bdtopo.md
