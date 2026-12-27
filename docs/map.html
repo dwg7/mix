@@ -52,7 +52,9 @@
     const placesJson = await (await fetch('places.json')).json();
     const places = placesJson.places;
     for (const p of places) select.append(new Option(p.name, p.id));
-    const place = places.find(p => p.id === query.get('place')) || places[0];
+    const regularPlace = places.find(p => p.id === query.get('place')) || places[0];
+    const comparisonPlace = embedded ? placesJson.comparisonPlaces?.[regularPlace.id] : null;
+    const place = {...regularPlace, ...comparisonPlace};
     select.value = place.id;
     const styleName = ['nightsky', 'starlight'].includes(query.get('style')) ? query.get('style') : 'nightsky';
     for (const b of document.querySelectorAll('[data-style]')) b.setAttribute('aria-pressed', String(b.dataset.style === styleName));
