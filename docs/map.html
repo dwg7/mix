@@ -31,7 +31,7 @@
       <button type="button" data-style="nightsky">nightsky</button>
       <button type="button" data-style="starlight">starlight</button>
     </span>
-    <button type="button" id="grid" aria-pressed="false" title="Show the equal-area HEALPix cells that the reader loads at this zoom">grid</button>
+    <button type="button" id="grid" aria-pressed="false" title="Show the equal-area HEALPix cells that are read for the tiles on screen">grid</button>
   </div>
   <p id="status" role="status">Loading…</p>
   <p id="note" role="status" hidden></p>
@@ -40,7 +40,7 @@
     // A .equat is the default. Only the authalic cut is EqualTiles; an old lat=geodetic link opens the authalic map.
     // bundle and basebundle override the URLs. equat=1 adds the .equat suffix to a bundle override.
     // base=0 hides the base. The large-scale layers start at the seam zoom.
-    import {Protocol, EqualTilesArchive, chooseBundleOrder, latitudeOf, lonLatToPlane, planeToLonLat} from './vendor/equaltiles/index.js';
+    import {Protocol, EqualTilesArchive, FACE_OFFSET, chooseBundleOrder, coverBounds, latitudeOf, planeToLonLat, tileBounds} from './vendor/equaltiles/index.js';
 
     const query = new URLSearchParams(location.search);
     const embedded = query.get('embed') === '1' && window.parent !== window;
@@ -61,33 +61,55 @@
     document.getElementById('grid').setAttribute('aria-pressed', String(gridOn));
     document.getElementById('grid').addEventListener('click', () => go({grid: gridOn ? '0' : '1'}));
 
-    // Outlines of the EqualTiles cells (order chosen as the reader chooses it) in the view.
-    // Cells are squares of the HEALPix face plane; their edges are curved on the map.
-    function gridLines(map, catalog, latitude) {
-      const b = map.getBounds(), z = map.getZoom();
-      const order = chooseBundleOrder(z, map.getCenter().lat, catalog);
-      const n = 2 ** order;
-      let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-      for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
-        const [u, v] = lonLatToPlane(b.getWest() + (b.getEast() - b.getWest()) * i / 24, b.getSouth() + (b.getNorth() - b.getSouth()) * j / 24, latitude);
-        u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
-      }
-      const features = [];
-      const x0 = Math.floor(u0 * n), x1 = Math.floor(u1 * n), y0 = Math.floor(v0 * n), y1 = Math.floor(v1 * n);
-      if ((x1 - x0 + 1) * (y1 - y0 + 1) > 2500) return {order, type: 'FeatureCollection', features};
-      const steps = 8;
-      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
-        const ring = [];
-        const corners = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]];
-        for (let c = 0; c < 4; c++) for (let t = 0; t < steps; t++) {
-          const a = corners[c], d = corners[c + 1];
-          ring.push(planeToLonLat((a[0] + (d[0] - a[0]) * t / steps) / n, (a[1] + (d[1] - a[1]) * t / steps) / n, latitude));
+    // The grid follows the reader. A bundle to draw is {source, catalog, latitude, answered, missing}:
+    // answered has the "z/x/y" tiles that came back from the protocol, and missing has the
+    // "order/face/ix/iy" cells that the reader asked for and the bundle does not have.
+    function watchTiles(handler, prefix, answered) {
+      return async (request, abort) => {
+        const response = await handler(request, abort);
+        const tile = request.url.startsWith(prefix) && request.url.slice(prefix.length);
+        if (tile && /^\d+\/\d+\/\d+$/.test(tile)) answered.add(tile);
+        return response;
+      };
+    }
+
+    // The cells read for the tiles on screen. Each tile has its own order, chosen as the reader
+    // chooses it: from the tile's zoom and middle latitude.
+    function cellsOnScreen(map, {source, catalog, latitude, answered, missing}) {
+      const cells = new Map();
+      const {tileSize, minzoom, maxzoom} = map.getSource(source);
+      for (const {canonical: {z, x, y}} of map.coveringTiles({tileSize, minzoom, maxzoom})) {
+        if (!answered.has(`${z}/${x}/${y}`)) continue;
+        const bounds = tileBounds(z, x, y);
+        const order = chooseBundleOrder(z, (bounds.north + bounds.south) / 2, catalog);
+        for (const id of coverBounds(order, bounds, latitude)) {
+          // A nested HEALPix number: the face, then the bits of ix and iy in turn.
+          const cell = {order, face: Math.floor(id / 4 ** order), ix: 0, iy: 0};
+          for (let bit = 0, rest = id % 4 ** order; bit < order; bit++, rest = Math.floor(rest / 4)) {
+            cell.ix += (rest % 2) * 2 ** bit;
+            cell.iy += (Math.floor(rest / 2) % 2) * 2 ** bit;
+          }
+          const key = `${order}/${cell.face}/${cell.ix}/${cell.iy}`;
+          if (!missing.has(key)) cells.set(key, cell);
         }
-        if (ring.some(p => p === null)) continue;
-        ring.push(ring[0]);
-        features.push({type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: ring}});
       }
-      return {order, type: 'FeatureCollection', features};
+      return cells;
+    }
+
+    // Cells are squares of the HEALPix face plane; their edges are curved on the map.
+    function cellOutline({order, face, ix, iy}, latitude) {
+      const n = 2 ** order, steps = 8, ring = [];
+      const inFace = value => Math.min(value / n, 1 - 1e-9); // the far edge belongs to the next face
+      const corners = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+      for (let c = 0; c < 4; c++) for (let t = 0; t < steps; t++) {
+        const [a, d] = [corners[c], corners[c + 1]];
+        const [lon, lat] = planeToLonLat(
+          FACE_OFFSET[face][0] + inFace(ix + a[0] + (d[0] - a[0]) * t / steps),
+          FACE_OFFSET[face][1] + inFace(iy + a[1] + (d[1] - a[1]) * t / steps), latitude);
+        ring.push([ring.length ? lon + 360 * Math.round((ring.at(-1)[0] - lon) / 360) : lon, lat]);
+      }
+      ring.push(ring[0]);
+      return {type: 'Feature', properties: {order}, geometry: {type: 'LineString', coordinates: ring}};
     }
 
     function go(next) {
@@ -245,11 +267,18 @@
       // Both containers expose the catalog before the protocol can read tiles.
       let catalog;
       let equatOptions;
+      const missing = new Set();
       if (useEquat) {
         const {open, equatArchiveOptions} = await import('./vendor/equat/index.js');
         const archive = await open(bundleUrl);
         catalog = archive.getIndex();
         equatOptions = equatArchiveOptions(archive);
+        const readTile = equatOptions.readTile;
+        equatOptions.readTile = async (face, order, ix, iy) => {
+          const bytes = await readTile(face, order, ix, iy);
+          if (!bytes) missing.add(`${order}/${face}/${ix}/${iy}`);
+          return bytes;
+        };
       } else {
         const catalogResponse = await fetch(`${bundleUrl}/index.json`);
         if (!catalogResponse.ok) throw new Error(`The tiles for ${place.name} are not available yet (${catalogResponse.status} from ${bundleUrl}).`);
@@ -265,11 +294,13 @@
         bundles: {[bundleUrl]: {index: catalog}}
       });
       if (useEquat) protocol.add(new EqualTilesArchive(bundleUrl, {overview: false, prefetch: false, stitchFeatures, ...equatOptions, index: catalog}));
-      maplibregl.addProtocol('equaltiles', protocol.tile);
+      const townGrid = {source: 'yozora', catalog, latitude, answered: new Set(), missing};
+      maplibregl.addProtocol('equaltiles', watchTiles(protocol.tile, `equaltiles://${bundleUrl}/`, townGrid.answered));
       style.sources.yozora = {type: 'vector', url: `equaltiles://${bundleUrl}`, attribution: place.attribution};
 
       // The base map has separate base and label bundles.
       let baseUsed = false;
+      let baseGrid;
       let placeSource;
       let oceanMinZoom;
       const baseConfig = placesJson.authalicBase;
@@ -297,9 +328,11 @@
               noteBase(`Base labels not used: ${error.message}`);
             }
           }
-          maplibregl.addProtocol('eqbase', new Protocol({
+          // The base is read in a worker, so the page does not learn which cells are missing.
+          baseGrid = {source: 'base', catalog: base.catalog, latitude: latitudeOf(base.catalog), answered: new Set(), missing: new Set()};
+          maplibregl.addProtocol('eqbase', watchTiles(new Protocol({
             scheme: 'eqbase', overview: false, prefetch: false, bundles
-          }).tile);
+          }).tile, `eqbase://${base.url}/`, baseGrid.answered));
         } catch (error) {
           noteBase(`Base map not used: ${error.message}`);
         }
@@ -330,10 +363,29 @@
       }
       if (gridOn) {
         const button = document.getElementById('grid');
+        let drawn;
         const update = () => {
-          const g = gridLines(map, catalog, latitude);
-          map.getSource('equaltiles-grid').setData(g);
-          button.textContent = `grid · order ${g.order}`;
+          // The town layers start at the seam. Below it, and where the town has no cells, the base map is what shows.
+          const seam = baseGrid ? baseConfig.seamZoom ?? 15 : 0;
+          let grid = townGrid;
+          let cells = map.getZoom() < seam ? new Map() : cellsOnScreen(map, townGrid);
+          if (!cells.size && baseGrid) cells = cellsOnScreen(map, grid = baseGrid);
+          const key = [grid.source, ...cells.keys()].join();
+          if (key === drawn) return;
+          drawn = key;
+          const features = cells.size > 2500 ? [] : [...cells.values()].map(cell => cellOutline(cell, grid.latitude));
+          map.getSource('equaltiles-grid').setData({type: 'FeatureCollection', features});
+          const orders = [...new Set([...cells.values()].map(cell => cell.order))].sort((a, b) => a - b);
+          button.textContent = orders.length ? `grid · ${grid === baseGrid ? 'base map, ' : ''}order ${orders.join(', ')}` : 'grid · no cells read';
+          button.title = grid === baseGrid
+            ? 'The base map cells that the tiles on screen ask for. A cell without data is drawn too.'
+            : 'The cells that are read for the tiles on screen.';
+        };
+        let waiting = false;
+        const updateSoon = () => {
+          if (waiting) return;
+          waiting = true;
+          requestAnimationFrame(() => { waiting = false; update(); });
         };
         map.on('load', () => {
           map.addSource('equaltiles-grid', {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
@@ -343,6 +395,9 @@
           });
           update();
           map.on('moveend', update);
+          map.on('sourcedata', event => {
+            if (['yozora', 'base'].includes(event.sourceId)) updateSoon();
+          });
         });
       }
       map.addControl(new maplibregl.NavigationControl({showCompass: false}));
