@@ -109,6 +109,20 @@ box, or a decision on the points below.
 - **The step from the world to a town.** Between order 8 and order 12 to 14 the world is
   only enlarged. Order 10 makes this step smaller.
 
+### To try at the next bake of the towns
+
+Approved by hfu on 2026-12-27. This is no reason for a new bake by itself.
+
+- **Vertices as steps.** The four town files hold plain coordinates: no stream in
+  their 1,113 tiles uses steps (counted on 2026-12-27).
+  [tools/mlt_delta.mjs](../tools/mlt_delta.mjs) rewrites them. For the world a trial area went
+  from 10.8 to 6.2 MB. For the towns it is not measured: compare the size after gzip,
+  and check that the decoded features are the same.
+- **Leave out `src_dataset`**, once [PR #130](https://github.com/dwg7/mix/pull/130) draws
+  `road-component` from lines only. Then no style reads it.
+- **No FastPFOR.** ecu wants to load that decoder only when it is needed. The town files
+  and a Hokkaido trial of the next world map do not use it. Count again after each bake.
+
 ## 3. Larger areas
 
 | Area | State |
