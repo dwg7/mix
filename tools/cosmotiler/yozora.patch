@@ -1,0 +1,493 @@
+diff --git a/src/core/bundle/equat.rs b/src/core/bundle/equat.rs
+index a7f365d..59a41e7 100644
+--- a/src/core/bundle/equat.rs
++++ b/src/core/bundle/equat.rs
+@@ -139,6 +139,12 @@ impl FaceWriters {
+                 .collect::<Vec<_>>()
+         );
+         metadata["minOrder"] = json!(min_order);
++        let step = crate::vector::tiler::order_step();
++        if step > 1 {
++            metadata["orders"] = json!((min_order..=max_order).filter(|k| k.is_multiple_of(step)).collect::<Vec<u8>>());
++            // maplibre-gl-equaltiles reads this one
++            metadata["levels"] = json!({ "step": step });
++        }
+         metadata["maxOrder"] = json!(max_order);
+         metadata["vector_layers"] = json!(
+             layers
+diff --git a/src/vector/mod.rs b/src/vector/mod.rs
+index adabc69..f890850 100644
+--- a/src/vector/mod.rs
++++ b/src/vector/mod.rs
+@@ -9,3 +9,4 @@ pub mod sources;
+ pub mod spill;
+ pub mod tiler;
+ pub mod within;
++pub mod onland;
+diff --git a/src/vector/onland.rs b/src/vector/onland.rs
+new file mode 100644
+index 0000000..01e18ba
+--- /dev/null
++++ b/src/vector/onland.rs
+@@ -0,0 +1,110 @@
++//! Lines of a tile cut to the land polygons of the same tile.
++
++type P = [i32; 2];
++const BANDS: usize = 256;
++const SHORT: f64 = 8.0;
++
++/// The edges of polygons, by bands of y.
++pub struct Land {
++    bands: Vec<Vec<[P; 2]>>,
++}
++
++fn band(y: f64) -> usize {
++    ((y / 16.0).floor().max(0.0) as usize).min(BANDS - 1)
++}
++
++impl Land {
++    pub fn new<'a>(rings: impl Iterator<Item = &'a Vec<P>>) -> Land {
++        let mut bands = vec![vec![]; BANDS];
++        for r in rings {
++            let n = r.len();
++            for i in 0..n {
++                let e = [r[i], r[(i + 1) % n]];
++                if e[0] != e[1] {
++                    let (a, b) = (band(e[0][1].min(e[1][1]) as f64), band(e[0][1].max(e[1][1]) as f64));
++                    bands[a..=b].iter_mut().for_each(|v| v.push(e));
++                }
++            }
++        }
++        Land { bands }
++    }
++
++    fn holds(&self, p: [f64; 2]) -> bool {
++        let mut inside = false;
++        for [a, b] in &self.bands[band(p[1])] {
++            let (a, b) = ([a[0] as f64, a[1] as f64], [b[0] as f64, b[1] as f64]);
++            if (a[1] > p[1]) != (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0] {
++                inside = !inside;
++            }
++        }
++        inside
++    }
++
++    /// The parts of a line on land. A scrap between two cuts shorter than 8 units is left out: a border along a river mouth.
++    pub fn cut(&self, line: &[P]) -> Vec<Vec<P>> {
++        let (mut out, mut run): (Vec<Vec<P>>, Vec<P>) = (vec![], vec![]);
++        let mut from_cut = false;
++        let mut close = |run: &mut Vec<P>, both: bool| {
++            let r = std::mem::take(run);
++            let len: f64 = r.windows(2).map(|w| ((w[1][0] - w[0][0]) as f64).hypot((w[1][1] - w[0][1]) as f64)).sum();
++            if r.len() >= 2 && !(both && len < SHORT) {
++                out.push(r);
++            }
++        };
++        for (i, w) in line.windows(2).enumerate() {
++            let (a, d) = ([w[0][0] as f64, w[0][1] as f64], [(w[1][0] - w[0][0]) as f64, (w[1][1] - w[0][1]) as f64]);
++            let mut ts = vec![0.0, 1.0];
++            for v in &self.bands[band(w[0][1].min(w[1][1]) as f64)..=band(w[0][1].max(w[1][1]) as f64)] {
++                for [p, q] in v {
++                    let e = [(q[0] - p[0]) as f64, (q[1] - p[1]) as f64];
++                    let c = d[0] * e[1] - d[1] * e[0];
++                    if c != 0.0 {
++                        let o = [p[0] as f64 - a[0], p[1] as f64 - a[1]];
++                        let (t, u) = ((o[0] * e[1] - o[1] * e[0]) / c, (o[0] * d[1] - o[1] * d[0]) / c);
++                        if t > 0.0 && t < 1.0 && (0.0..=1.0).contains(&u) {
++                            ts.push(t);
++                        }
++                    }
++                }
++            }
++            ts.sort_by(f64::total_cmp);
++            ts.dedup();
++            for s in ts.windows(2) {
++                let at = |t: f64| [a[0] + d[0] * t, a[1] + d[1] * t];
++                if self.holds(at((s[0] + s[1]) / 2.0)) {
++                    if run.is_empty() {
++                        from_cut = i > 0 || s[0] > 0.0;
++                    }
++                    for t in s {
++                        let p = at(*t).map(|v| v.round() as i32);
++                        if run.last() != Some(&p) {
++                            run.push(p);
++                        }
++                    }
++                } else {
++                    close(&mut run, from_cut);
++                }
++            }
++        }
++        close(&mut run, false);
++        out
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn keeps_only_what_is_on_land() {
++        // land from x = 100 to 1000 with a lake-like hole of sea from 400 to 500
++        let rings = [vec![[100, 0], [1000, 0], [1000, 4096], [100, 4096], [100, 0]], vec![[400, 100], [400, 900], [500, 900], [500, 100], [400, 100]]];
++        let land = Land::new(rings.iter());
++        assert_eq!(land.cut(&[[0, 500], [2000, 500]]), vec![vec![[100, 500], [400, 500]], vec![[500, 500], [1000, 500]]]);
++        assert_eq!(land.cut(&[[0, 500], [50, 700], [50, 900]]), Vec::<Vec<P>>::new());
++        assert_eq!(land.cut(&[[200, 500], [250, 700], [300, 500]]), vec![vec![[200, 500], [250, 700], [300, 500]]]);
++        // a scrap between two cuts
++        assert_eq!(land.cut(&[[99, 10], [101, 12], [99, 14]]), Vec::<Vec<P>>::new());
++        assert_eq!(Land::new([].iter()).cut(&[[0, 0], [10, 10]]), Vec::<Vec<P>>::new());
++    }
++}
+diff --git a/src/vector/props.rs b/src/vector/props.rs
+index a0a5a6e..5ceac3d 100644
+--- a/src/vector/props.rs
++++ b/src/vector/props.rs
+@@ -302,6 +302,9 @@ pub const KEYS: &[&str] = &[
+     "postcode",
+     "postal_city",
+     "address_levels",
++    "plane",
++    "state",
++    "src_code",
+ ];
+ 
+ /// The position of a key in [`KEYS`], or `None` if it is not a known key.
+@@ -603,6 +606,9 @@ pub fn key_id_opt(key: &str) -> Option<u16> {
+         "postcode" => 292,
+         "postal_city" => 293,
+         "address_levels" => 294,
++        "plane" => 295,
++        "state" => 296,
++        "src_code" => 297,
+         _ => return None,
+     })
+ }
+diff --git a/src/vector/schema.rs b/src/vector/schema.rs
+index cbbda10..1f7d7d6 100644
+--- a/src/vector/schema.rs
++++ b/src/vector/schema.rs
+@@ -24,6 +24,7 @@ pub use crate::vector::schemas::openmaptiles::OpenMapTiles;
+ pub use crate::vector::schemas::overture::Overture;
+ pub use crate::vector::schemas::protomaps::Protomaps;
+ pub use crate::vector::schemas::shortbread::Shortbread;
++pub use crate::vector::schemas::yozora::Yozora;
+ use crate::vector::tiler::TileFeature;
+ 
+ /// What a feature is: its layer, properties and zoom range (`max` [`u8::MAX`]: to the run's
+@@ -336,11 +337,11 @@ pub trait Schema: Sync {
+ }
+ 
+ /// The schemas there are, Shortbread first.
+-pub fn all() -> [&'static dyn Schema; 5] {
++pub fn all() -> [&'static dyn Schema; 6] {
+     // OpenMapTiles keeps what it reads from Natural Earth, Protomaps QRank: one for the process.
+     static OPENMAPTILES: OpenMapTiles = OpenMapTiles::new();
+     static PROTOMAPS: Protomaps = Protomaps::new();
+-    [&Shortbread, &OPENMAPTILES, &PROTOMAPS, &EqualTiles, &Overture]
++    [&Shortbread, &OPENMAPTILES, &PROTOMAPS, &EqualTiles, &Overture, &Yozora]
+ }
+ 
+ /// The schema of that name.
+diff --git a/src/vector/schemas/mod.rs b/src/vector/schemas/mod.rs
+index 9f4cecc..24fc90f 100644
+--- a/src/vector/schemas/mod.rs
++++ b/src/vector/schemas/mod.rs
+@@ -5,3 +5,4 @@ pub mod openmaptiles;
+ pub mod overture;
+ pub mod protomaps;
+ pub mod shortbread;
++pub mod yozora;
+diff --git a/src/vector/schemas/yozora.rs b/src/vector/schemas/yozora.rs
+new file mode 100644
+index 0000000..0ca73ab
+--- /dev/null
++++ b/src/vector/schemas/yozora.rs
+@@ -0,0 +1,220 @@
++//! Prototype: the yozora schema of dwg7/mix. A layer is a plane, in drawing order from the ground up.
++
++use crate::vector::onland::Land;
++use crate::vector::props::{Props, TileProps};
++use crate::vector::schema::{Class, Draw, Made, Member, Schema, Shape, Tags};
++use crate::vector::tiler::{TileFeature, TileGeom};
++
++pub const LAYERS: [&str; 9] = ["zone", "contour", "stream", "boundary", "transport", "building", "works", "zone-outline", "label"];
++const ZONE: u8 = 0;
++const STREAM: u8 = 2;
++const BOUNDARY: u8 = 3;
++const TRANSPORT: u8 = 4;
++const LABEL: u8 = 8;
++
++pub struct Yozora;
++
++fn class(layer: u8, class: &str, min: u8, rank: Option<f64>, code: &str) -> Class {
++    let mut p = Props::new().with("plane", LAYERS[layer as usize]).with("class", class).with("src_code", code);
++    if let Some(r) = rank {
++        p.set("rank", r, 0);
++    }
++    Class { layer, props: p, min, max: u8::MAX, min_px: None }
++}
++
++fn yes(t: &[(&str, &str)], k: &str) -> bool {
++    Tags::get(t, k).is_some_and(|v| v != "no")
++}
++
++fn line(t: &[(&str, &str)]) -> Option<Class> {
++    if let Some(h) = Tags::get(t, "highway") {
++        let (rank, min) = match h {
++            "motorway" => (1.0, 4),
++            "trunk" => (0.9, 4),
++            "primary" => (0.8, 6),
++            "secondary" => (0.7, 7),
++            "tertiary" => (0.6, 8),
++            "motorway_link" | "trunk_link" | "primary_link" => (0.4, 9),
++            "residential" | "unclassified" | "living_street" => (0.3, 10),
++            _ => return None,
++        };
++        return Some(graded(t, class(TRANSPORT, "road", min, Some(rank), h)));
++    }
++    if Tags::get(t, "railway") == Some("rail") {
++        return Some(graded(t, class(TRANSPORT, "rail", 6, Some(0.67), "rail")));
++    }
++    match Tags::get(t, "waterway") {
++        Some("river") => Some(class(STREAM, "river-centerline", 7, None, "river")),
++        Some("canal") => Some(class(STREAM, "river-centerline", 9, None, "canal")),
++        _ => None,
++    }
++}
++
++fn graded(t: &[(&str, &str)], mut c: Class) -> Class {
++    let level = Tags::get(t, "layer").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(0).max(0);
++    c.props.set("level", level, 0);
++    c.props.set("state", if yes(t, "tunnel") { "tunnel" } else if yes(t, "bridge") { "bridge" } else { "surface" }, 0);
++    c
++}
++
++fn area(t: &[(&str, &str)]) -> Option<Class> {
++    if Tags::get(t, "natural") == Some("water") || Tags::get(t, "waterway") == Some("riverbank") || matches!(Tags::get(t, "landuse"), Some("reservoir" | "basin")) {
++        return Some(class(ZONE, "water", 2, None, Tags::get(t, "water").unwrap_or("water")));
++    }
++    // Left out of the world for now (hfu, 2026-12-27): half of the bytes, little to see.
++    if std::env::var_os("YOZORA_LANDCOVER").is_none() {
++        return None;
++    }
++    let code = match (Tags::get(t, "landuse"), Tags::get(t, "natural"), Tags::get(t, "leisure")) {
++        (Some(v @ ("forest" | "grass" | "meadow")), _, _) => v,
++        (_, Some(v @ ("wood" | "scrub" | "grassland" | "heath" | "glacier")), _) => v,
++        (_, _, Some(v @ ("park" | "golf_course"))) => v,
++        _ => return None,
++    };
++    Some(class(ZONE, "landcover", 6, None, code))
++}
++
++fn place(t: &[(&str, &str)]) -> Option<Class> {
++    let (kind, name) = (Tags::get(t, "place")?, Tags::get(t, "name")?);
++    let (min, people, most) = match kind {
++        "country" => (0, 3e7, f64::MAX),
++        "city" => (2, 1e5, f64::MAX),
++        "town" => (6, 1e4, 5e5),
++        "suburb" => (8, 3e3, f64::MAX),
++        "village" => (8, 500.0, 2e4),
++        _ => return None,
++    };
++    let n = Tags::get(t, "population").and_then(|v| v.parse::<f64>().ok()).filter(|v| *v > 0.0).unwrap_or(people).min(most);
++    let r = (0.2 + 0.8 * (n.log10() - 3.0) / (3e7f64.log10() - 3.0)).clamp(0.2, 1.0);
++    let mut c = class(LABEL, "text", min, Some((r * 100.0).round() / 100.0), kind);
++    c.props.set("name", name, 0);
++    Some(c)
++}
++
++fn is_admin(t: &[(&str, &str)]) -> bool {
++    Tags::get(t, "type") == Some("boundary") && Tags::get(t, "boundary") == Some("administrative") && (matches!(Tags::get(t, "admin_level"), Some("2" | "4")) || std::env::var_os("YOZORA_TRIAL_LEVELS").is_some() && matches!(Tags::get(t, "admin_level"), Some("5" | "6")))
++}
++
++impl Schema for Yozora {
++    fn name(&self) -> &'static str {
++        "yozora"
++    }
++    fn layers(&self) -> &'static [&'static str] {
++        &LAYERS
++    }
++    fn node(&self, t: &[(&str, &str)]) -> Made {
++        place(t).map(|c| (c, Draw::Point)).into_iter().collect()
++    }
++    fn way(&self, t: &[(&str, &str)], shape: Shape) -> Made {
++        let a = if shape.polygon { area(t).map(|c| (c, Draw::Polygon)) } else { None };
++        a.or_else(|| line(t).map(|c| (c, Draw::Line))).into_iter().collect()
++    }
++    fn reads_members(&self, t: &[(&str, &str)]) -> bool {
++        is_admin(t)
++    }
++    fn way_in(&self, t: &[(&str, &str)], shape: Shape, rels: &[Member<'_>]) -> Made {
++        let mut made = self.way(t, shape);
++        let level = rels.iter().filter(|r| is_admin(r.tags)).filter_map(|r| Tags::get(r.tags, "admin_level")).min();
++        // a border along the coast is the coast
++        if let Some(l) = level.filter(|_| Tags::get(t, "natural") != Some("coastline")) {
++            made.push((class(BOUNDARY, "admin-boundary", if l == "2" { 0 } else { 4 }, Some(if l == "2" { 1.0 } else { 0.6 }), l), Draw::Line));
++        }
++        made
++    }
++    fn relation(&self, t: &[(&str, &str)], _: Shape) -> Made {
++        if Tags::get(t, "type") != Some("multipolygon") {
++            return vec![];
++        }
++        area(t).map(|c| (c, Draw::Polygon)).into_iter().collect()
++    }
++    fn land(&self) -> Option<Class> {
++        Some(class(ZONE, "land", 0, None, "coastline"))
++    }
++    fn ocean(&self) -> Option<Class> {
++        Some(class(ZONE, "water", 0, None, "coastline"))
++    }
++    /// Borders at sea are left out: only what lies on the land of the tile stays.
++    fn tile(&self, _: u8, _: u8, mut fs: Vec<TileFeature>, props: &mut TileProps<'_>) -> Vec<TileFeature> {
++        if !fs.iter().any(|f| f.layer == BOUNDARY) {
++            return fs;
++        }
++        let land = Land::new(
++            fs.iter()
++                .filter(|f| f.layer == ZONE && props.get(f.props).str("class") == Some("land"))
++                .filter_map(|f| if let TileGeom::Polygons(p) = &f.geom { Some(p.iter().flatten()) } else { None })
++                .flatten(),
++        );
++        fs.retain_mut(|f| match &mut f.geom {
++            TileGeom::Lines(ls) if f.layer == BOUNDARY => {
++                *ls = ls.iter().flat_map(|l| land.cut(l)).collect();
++                !ls.is_empty()
++            }
++            _ => true,
++        });
++        fs
++    }
++    fn geojson_layer(&self) -> &'static str {
++        "zone"
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    /// The table of dwg7/mix is the authority: `YOZORA_TABLE=.../mappings/osm.csv cargo test yozora`.
++    /// Every code of a row gives the plane, class, rank and first order of that row, and
++    /// `YOZORA_TAGS` (count, key, value) lists values of real data: those without a row give nothing.
++    #[test]
++    fn agrees_with_the_table_of_mix() {
++        let Some(path) = std::env::var_os("YOZORA_TABLE") else { return };
++        let text = std::fs::read_to_string(path).unwrap();
++        let mut rows = text.lines();
++        assert_eq!(rows.next(), Some("layer,codes,geometry,plane,class,rank,level,state,first_order,status,evidence"));
++        let area = Shape { polygon: true, ..Default::default() };
++        let line = Shape { line: true, ..Default::default() };
++        let mut known = std::collections::HashSet::new();
++        for row in rows {
++            let c: Vec<&str> = row.splitn(10, ',').collect();
++            for code in c[1].split(' ') {
++                known.insert((c[0].to_string(), code.to_string()));
++                let t = [(c[0], code), ("name", "x"), ("population", "1000000"), ("layer", "2"), ("bridge", "yes")];
++                let made = match (c[0], c[2]) {
++                    ("natural", "Polygon") if code == "coastline" => if c[4] == "land" { Yozora.land() } else { Yozora.ocean() },
++                    ("admin_level", _) => {
++                        let r = [("type", "boundary"), ("boundary", "administrative"), ("admin_level", code)];
++                        assert!(Yozora.way_in(&[("natural", "coastline")], line, &[Member { id: 1, role: "outer", tags: &r }]).is_empty());
++                        Yozora.way_in(&[], line, &[Member { id: 1, role: "outer", tags: &r }]).pop().map(|m| m.0)
++                    }
++                    (_, "Point") => Yozora.node(&t).pop().map(|m| m.0),
++                    (_, g) => Yozora.way(&t, if g == "Polygon" { area } else { line }).pop().map(|m| m.0),
++                };
++                let m = made.unwrap_or_else(|| panic!("nothing for {row}"));
++                assert_eq!((LAYERS[m.layer as usize], m.props.str("class"), m.min), (c[3], Some(c[4]), c[8].parse().unwrap()), "{row}");
++                match c[5] {
++                    "none" => assert!(m.props.get("rank").is_none(), "{row}"),
++                    "osm-place" => assert!(m.props.float("rank").is_some(), "{row}"),
++                    r => assert_eq!(m.props.float("rank"), r.strip_prefix("const:").unwrap().parse().ok(), "{row}"),
++                }
++                if c[6] == "osm-layer" {
++                    assert_eq!((m.props.int("level"), m.props.str("state")), (Some(2), Some("bridge")), "{row}");
++                }
++            }
++        }
++        let Some(path) = std::env::var_os("YOZORA_TAGS") else { return };
++        let mut without = 0;
++        for l in std::fs::read_to_string(path).unwrap().lines() {
++            let c: Vec<&str> = l.trim().splitn(3, '\t').map(|v| v.trim_matches('"')).collect();
++            if c.len() < 3 || known.contains(&(c[1].to_string(), c[2].to_string())) {
++                continue;
++            }
++            without += 1;
++            let t = [(c[1], c[2]), ("name", "x")];
++            let r = [("type", "boundary"), ("boundary", "administrative"), (c[1], c[2])];
++            let n = Yozora.node(&t).len() + Yozora.way(&t, area).len() + Yozora.way(&t, line).len() + Yozora.way_in(&[], line, &[Member { id: 1, role: "", tags: &r }]).len();
++            assert_eq!(n, 0, "{l} is drawn but has no row");
++        }
++        assert!(without > 0);
++        println!("{} codes with a row, {without} values without", known.len());
++    }
++}
+diff --git a/src/vector/tiler.rs b/src/vector/tiler.rs
+index 17d9d6b..199f02c 100644
+--- a/src/vector/tiler.rs
++++ b/src/vector/tiler.rs
+@@ -322,6 +322,16 @@ pub fn points(f: &FaceFeature) -> usize {
+     polys.iter().map(|(outer, holes)| outer.len() + holes.iter().map(Vec::len).sum::<usize>()).sum()
+ }
+ 
++/// Prototype: with COSMOTILER_ORDER_STEP=2 only orders 0, 2, 4, ... are cut.
++pub fn order_step() -> u8 {
++    static STEP: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
++    *STEP.get_or_init(|| std::env::var("COSMOTILER_ORDER_STEP").ok().and_then(|v| v.parse().ok()).filter(|v| *v > 0).unwrap_or(1))
++}
++
++fn order_used(k: u8) -> bool {
++    k.is_multiple_of(order_step())
++}
++
+ /// [`pieces_of`] with the feature's own minimum size below the highest zoom.
+ pub fn pieces_of_sized<'a>(f: &'a FaceFeature, min_order: u8, max_order: u8, min_px: Option<&'static [(u8, f64)]>) -> impl Iterator<Item = Piece> + 'a {
+     pieces_of_buffered(f, min_order, max_order, min_px, 0.0)
+@@ -336,7 +346,7 @@ pub fn pieces_of_buffered<'a>(f: &'a FaceFeature, min_order: u8, max_order: u8,
+ /// [`pieces_of_buffered`], with the buffer each zoom has (Planetiler's
+ /// `setBufferPixelOverrides`).
+ pub fn pieces_of_buffered_by<'a>(f: &'a FaceFeature, min_order: u8, max_order: u8, min_px: Option<&'static [(u8, f64)]>, buffer_px: impl Fn(u8) -> f64 + 'a) -> impl Iterator<Item = Piece> + 'a {
+-    (f.min.max(min_order)..=f.max.min(max_order)).flat_map(move |k| {
++    (f.min.max(min_order)..=f.max.min(max_order)).filter(|k| order_used(*k)).flat_map(move |k| {
+         let buffer = buffer_px(k) * EXTENT / 256.0;
+         let min_area = if k < max_order { min_area_at(k, min_px) } else { MIN_AREA_PX };
+         // Lines by their length, and only when the class gives a size (Planetiler's
+@@ -367,7 +377,7 @@ pub fn pieces_of_buffered_into(
+     }
+     match &f.geom {
+         FaceGeom::Point(p) => {
+-            for k in lo..=hi {
++            for k in (lo..=hi).filter(|k| order_used(*k)) {
+                 let m = buffer_px(k) * EXTENT / 256.0;
+                 let s = (1u64 << k) as f64 * EXTENT;
+                 let last = (1u32 << k) - 1;
+@@ -385,7 +395,7 @@ pub fn pieces_of_buffered_into(
+             let raw = &lines[0];
+             let Some(fb) = bbox(raw) else { return };
+             let fb_span = (fb.x1 - fb.x0).max(fb.y1 - fb.y0);
+-            for k in lo..=hi {
++            for k in (lo..=hi).filter(|k| order_used(*k)) {
+                 let m = buffer_px(k) * EXTENT / 256.0;
+                 let min_length = match min_px.and_then(|t| t.iter().filter(|(z, _)| *z >= k).min_by_key(|(z, _)| *z)) {
+                     Some((_, px)) => Some(if k < max_order { px * EXTENT / 256.0 } else { 0.0 }),
+@@ -444,7 +454,7 @@ pub fn pieces_of_buffered_into(
+             let (outer, holes) = &polys[0];
+             let Some(fb) = bbox(outer) else { return };
+             let fb_area = (fb.x1 - fb.x0) * (fb.y1 - fb.y0);
+-            for k in lo..=hi {
++            for k in (lo..=hi).filter(|k| order_used(*k)) {
+                 let s = (1u64 << k) as f64 * EXTENT;
+                 let min_area = if k < max_order { min_area_at(k, min_px) } else { MIN_AREA_PX };
+                 if fb_area * s * s < min_area {
+@@ -564,7 +574,7 @@ pub fn pieces_of_buffered_into(
+             }
+         }
+         _ => {
+-            for k in lo..=hi {
++            for k in (lo..=hi).filter(|k| order_used(*k)) {
+                 let buffer = buffer_px(k) * EXTENT / 256.0;
+                 let min_area = if k < max_order { min_area_at(k, min_px) } else { MIN_AREA_PX };
+                 let min_length = match min_px.and_then(|t| t.iter().filter(|(z, _)| *z >= k).min_by_key(|(z, _)| *z)) {

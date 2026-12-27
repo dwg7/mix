@@ -6,8 +6,8 @@
 shown. The world map has only even orders, so 7 means 8 and 9 means 10.
 
 The table is the authority. The rules run inside
-[cosmotiler](https://github.com/yuiseki/cosmotiler), in a yozora schema that is a local
-prototype for now. A test there reads this table and compares each row: plane, class,
+[cosmotiler](https://github.com/yuiseki/cosmotiler), in a yozora schema that is a
+[local patch](../tools/cosmotiler/README.md) for now. A test there reads this table and compares each row: plane, class,
 rank, first order, level and state. It also fails if a value without a row is drawn.
 
 ## Rules that a row cannot say
