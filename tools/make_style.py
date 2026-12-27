@@ -49,7 +49,7 @@ def build(name, pal, rail_over_road=True):
         d = {"id": id, "type": type, "source": "yozora", "filter": flt, "paint": paint}
         if layout: d["layout"] = layout
         d.update(kw); L.append(d)
-    # 1 zone: water -> land -> landcover -> settlement -> regulated
+    # 1 zone: land -> water -> landcover -> settlement -> regulated
     add("1-zone-land", "fill", f("zone", cls("land")), {"fill-color": pal["bg"]})
     add("1-zone-water", "fill", f("zone", cls("water")), {"fill-color": pal["water"]})
     add("1-zone-landcover", "fill", f("zone", cls("landcover"), ["==", ["geometry-type"], "Polygon"]), {"fill-color": pal["cover"]})
