@@ -2,7 +2,7 @@
 
 [yukon.csv](yukon.csv) uses official Yukon building footprints and
 City of Whitehorse NG911 data distributed by GeoYukon. Use the
-[Open Government Licence – Yukon](https://open.yukon.ca/en/open-government-licence-yukon)
+[Open Government Licence – Yukon](https://yukon.ca/en/your-government/open-government/open-government-licence-yukon)
 and credit the Government of Yukon and the City of Whitehorse.
 
 - [Building footprints](https://open.yukon.ca/en/data/building-footprints)
