@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Prepare a light national ETAK bake with the official Estonia land mask.
+"""Prepare a light national ETAK bake with the official landward county polygons.
 
-The mapped input is geodetic, and the mask GeoJSON is in EPSG:3301.
+The mapped input is geodetic, and the county GeoJSON is in EPSG:3301.
+Use the counties without the maritime border. The national clipping
+mask also includes some land outside Estonia.
 Write GeoJSON Lines for cosmotiler, which applies the authalic cut.
 """
 import argparse
@@ -51,9 +53,8 @@ def land_pieces(mask, size=MASK_BLOCK):
 
 
 def write_feature(out, geometry, properties):
-    json.dump({"type": "Feature", "geometry": geometry, "properties": properties},
-              out, ensure_ascii=False, separators=(",", ":"))
-    out.write("\n")
+    feature = {"type": "Feature", "geometry": geometry, "properties": properties}
+    out.write(json.dumps(feature, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
 def main(source, mask_path, out):
