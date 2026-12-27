@@ -113,3 +113,4 @@ in that view. It made 26 requests to the national file for 90,261 bytes.
 
 The public multipart ETag matches the local 64 MiB part sequence:
 `a3be8110073683ad5e282b1723be74fd-15`.
+The full public download also matched the archive SHA-256 given above.
