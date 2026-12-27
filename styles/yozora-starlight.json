@@ -1397,6 +1397,13 @@
       "class"
      ],
      "road-component"
+    ],
+    [
+     "==",
+     [
+      "geometry-type"
+     ],
+     "LineString"
     ]
    ],
    "paint": {

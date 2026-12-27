@@ -102,6 +102,9 @@ plane, for example `building/building-part`.
 A `label` feature may be a point or a line. A line label (a road name) is
 text set along the line; its `name` is the text.
 
+`transport/road-component` draws line features as lines. Polygon
+outlines are omitted because they include tile cuts.
+
 `transport/ferry` is a ferry route (a line over water). It is drawn
 dashed and does not count as a road.
 

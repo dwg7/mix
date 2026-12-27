@@ -53,7 +53,7 @@ class BuildingStyle(unittest.TestCase):
 
 
 def evaluate(expr, props, geometry):
-    """The small subset of MapLibre expressions that the label filters use."""
+    """The small subset of MapLibre expressions used by the tested filters."""
     if not isinstance(expr, list):
         return expr
     op, args = expr[0], expr[1:]
@@ -71,6 +71,18 @@ def evaluate(expr, props, geometry):
     if left is None or right is None:  # MapLibre reports an error and the filter is false
         return False
     return {">=": left >= right, "<": left < right}[op]
+
+
+class RoadComponentStyle(unittest.TestCase):
+    def test_road_components_draw_lines_only(self):
+        props = {"plane": "transport", "class": "road-component"}
+        for name in NAMES:
+            style = json.loads((ROOT / "styles" / f"yozora-{name}.json").read_text(encoding="utf-8"))
+            layer = next(layer for layer in style["layers"] if layer["id"] == "5-road-component")
+            self.assertEqual(layer["minzoom"], 17, name)
+            self.assertTrue(evaluate(layer["filter"], props, "LineString"), name)
+            self.assertFalse(evaluate(layer["filter"], props, "Polygon"), name)
+            self.assertFalse(evaluate(layer["filter"], props, "Point"), name)
 
 
 class LabelTextStyle(unittest.TestCase):

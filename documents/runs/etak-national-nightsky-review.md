@@ -62,3 +62,31 @@ edge. The road centerline coordinates matched across the edge.
 The review covered nine source crossings, and gives no countrywide
 visual coverage. Keep publication on hold for hfu's decision about the
 zoom-17 road-area outlines. The archive and screenshots remain local.
+
+## Draw road-component lines
+
+[Issue #129](https://github.com/dwg7/mix/issues/129). In nightsky and
+starlight, the road-component layer draws line geometry at zoom 17
+and above. Polygon outlines are omitted. The filter uses geometry
+type and does not read source attributes.
+
+Repeat the local nightsky views above with the old and new styles,
+the same archive, and the base off. All nine zoom-16 pairs match
+pixel for pixel. The three zoom-17 road strokes disappear. Road
+centerlines and the features in every other style layer match in
+all 18 ETAK pairs.
+
+Also compare the four published town archives at their catalog
+centers, using the same cameras at zooms 16 and 17. All four zoom-16
+pairs match pixel for pixel. At zoom 17, the Tallinn ETAK and
+Helsinki MTK road-area outlines disappear. Sapporo bvmap and Tallinn
+Overture match pixel for pixel at both zooms.
+
+| Published archive | Road-component fragments in the zoom-17 view, before → after |
+| --- | ---: |
+| `etak-tallinn-4` | 11 → 0 |
+| `mtk-helsinki-5` | 5 → 0 |
+| `bvmap-sapporo-7` | 11 → 11 |
+| `overture-tallinn-5` | 0 → 0 |
+
+The screenshots and the national archive remain local.
