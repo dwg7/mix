@@ -49,8 +49,15 @@ Do not forget `COSMOTILER_ORDER_STEP=2` in the bake. Without it the file holds e
 
 ## Giving it back
 
-Not proposed upstream yet. A pull request or an issue there needs hfu's go. The parts can go
-one by one: the order step first, because it stands alone and is small. When a part is
-merged, take it out of the patch and of the table above.
+A pull request or an issue upstream needs hfu's go. The parts go one by one.
+
+| Part | State |
+|---|---|
+| Order step | Proposed on 2026-12-27 as [yuiseki/cosmotiler#15](https://github.com/yuiseki/cosmotiler/pull/15), there as the option `--order-step N` in place of the environment variable. Waits for review |
+| Borders on land only | Not proposed yet |
+| yozora schema | Not proposed. Later, when the schema is settled |
+
+When a part is merged, take it out of the patch and of the table above, and use the new option
+in the bake command.
 
 The patch changes files of cosmotiler, so its licence is that of cosmotiler, Apache-2.0.
