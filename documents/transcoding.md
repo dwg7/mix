@@ -82,6 +82,20 @@ These are separate steps, with their own tools and records.
 | Tile baking | Which tiles hold which features? EqualTiles are baked after transcoding. |
 | Display | Colors, widths, density. A style reads `plane`, `class`, `rank`, `level`. |
 
+### Light tiles and the world map
+
+A published tile file holds less than the transcoded features. This is a choice of
+the bake, not of transcoding, and each choice is written down.
+
+- **Town files** keep the properties that the styles read. All `src_*` stay in the
+  transcoded features ([record](runs/town-bundles-mlt.md)).
+- **The world map** also leaves out features: small roads at low orders, boundaries at
+  sea, and for now the green ([list](tile-production.md#what-the-file-holds)).
+  In the version now in progress, the baker reads OpenStreetMap tags and writes
+  yozora in one step. There is no file of transcoded features, so the counts of the
+  next section do not exist for it yet. The table is
+  [osm.csv](../mappings/osm.csv); the count of tags without a row is made from the source.
+
 The bake order of EqualTiles is not the reading order and not the
 display order. Transcoding fixes neither.
 

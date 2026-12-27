@@ -1,0 +1,22 @@
+layer,codes,geometry,plane,class,rank,level,state,first_order,status,evidence
+natural,coastline,Polygon,zone,land,none,0,surface,0,provisional,The baker joins the coastlines to land.
+natural,coastline,Polygon,zone,water,none,0,surface,0,provisional,The sea: the cell less the land.
+natural,water,Polygon,zone,water,none,0,surface,2,provisional,"Lakes, rivers as areas."
+waterway,riverbank,Polygon,zone,water,none,0,surface,2,provisional,Old tag for a river as an area.
+landuse,reservoir basin,Polygon,zone,water,none,0,surface,2,provisional,Old tags for water as an area.
+waterway,river,LineString,stream,river-centerline,none,0,surface,7,provisional,River lines.
+waterway,canal,LineString,stream,river-centerline,none,0,surface,9,provisional,Canal lines.
+admin_level,2,LineString,boundary,admin-boundary,const:1.0,0,surface,0,provisional,National. On land only.
+admin_level,4,LineString,boundary,admin-boundary,const:0.6,0,surface,4,provisional,Prefecture or state. On land only.
+highway,motorway,LineString,transport,road,const:1.0,osm-layer,osm-flags,4,provisional,Rank as in openmaptiles.csv.
+highway,trunk,LineString,transport,road,const:0.9,osm-layer,osm-flags,4,provisional,Rank as in openmaptiles.csv.
+highway,primary,LineString,transport,road,const:0.8,osm-layer,osm-flags,6,provisional,Rank as in openmaptiles.csv.
+highway,secondary,LineString,transport,road,const:0.7,osm-layer,osm-flags,7,provisional,Rank as in openmaptiles.csv.
+highway,tertiary,LineString,transport,road,const:0.6,osm-layer,osm-flags,8,provisional,Rank as in openmaptiles.csv.
+highway,motorway_link trunk_link primary_link,LineString,transport,road,const:0.4,osm-layer,osm-flags,9,provisional,Ramps are thinner than the roads they join. A judgment.
+highway,residential unclassified living_street,LineString,transport,road,const:0.3,osm-layer,osm-flags,10,provisional,Small streets.
+railway,rail,LineString,transport,rail,const:0.67,osm-layer,osm-flags,6,provisional,Rank as in openmaptiles.csv.
+place,country,Point,label,text,osm-place,0,surface,0,provisional,Rank from population: see osm.md.
+place,city,Point,label,text,osm-place,0,surface,2,provisional,Rank from population: see osm.md.
+place,town,Point,label,text,osm-place,0,surface,6,provisional,Rank from population: see osm.md.
+place,suburb village,Point,label,text,osm-place,0,surface,8,provisional,Rank from population: see osm.md.

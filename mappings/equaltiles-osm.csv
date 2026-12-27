@@ -1,0 +1,13 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+earth,earth,Polygon,zone,land,none,0,surface,provisional,Land areas. The sea is made from them: see equaltiles-osm.md.
+water,water,Polygon,zone,water,none,0,surface,provisional,"Lakes, rivers as areas, reservoirs."
+water,river canal,LineString,stream,river-centerline,none,0,surface,provisional,River and canal lines.
+landuse,forest grass park golf_course,Polygon,zone,landcover,none,0,surface,provisional,Green areas. No other kind was found at orders 0-8.
+roads,motorway,LineString,transport,road,const:1.0,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+roads,trunk,LineString,transport,road,const:0.9,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+roads,primary,LineString,transport,road,const:0.8,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+roads,secondary,LineString,transport,road,const:0.7,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+roads,tertiary,LineString,transport,road,const:0.6,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+roads,motorway_link trunk_link primary_link,LineString,transport,road,const:0.4,osm-layer,osm-flags,provisional,Ramps are thinner than the roads they join. A judgment.
+roads,rail,LineString,transport,rail,const:0.67,osm-layer,osm-flags,provisional,Rank as in openmaptiles.csv.
+places,city town village suburb,Point,label,text,osm-place,0,surface,provisional,"Rank from population, or from the kind when there is none: see equaltiles-osm.md."

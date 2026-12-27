@@ -6,7 +6,10 @@ This file is for coding agents working in this repository.
 
 mix is the Map Interoperability eXperiment.
 It maps official topographic data from many countries to one small
-core schema, then draws every country with one display style.
+core schema, bakes the result as map tiles, and draws every country
+with one display style. A world map from OpenStreetMap, in the same
+schema, lies below them. How mix got here:
+`documents/what-mix-became.md`.
 
 Design notes use the name yozora. The core schema is the yozora
 schema.
@@ -21,11 +24,14 @@ schema.
    nightsky and starlight styles. — done
 4. Transcode Estonia ETAK to the yozora schema. Draw the result
    in nightsky and starlight styles. — done
-5. Review at scale. Iterate. — current step
+5. Review at scale. Iterate. — goes on. Finland MTK was added.
+6. Make the tiles for the world and the towns. — current step
 
-The three sources are baked as EqualTiles, published on Source
-Cooperative, and drawn on the site over a small-scale base map.
+The sources are baked as EqualTiles, one `.equat` file each, published
+on Source Cooperative, and drawn on the site.
 See `documents/plan.md` and `documents/roadmap.md`.
+mix bakes the tiles that the viewer dwg7/ecu reads. The next bakes and
+their order are in `documents/tile-production.md`.
 
 ## Rules
 
@@ -52,7 +58,7 @@ See `documents/plan.md` and `documents/roadmap.md`.
 ## Layout
 
 - `schema/` — the yozora core schema
-- `mappings/` — per-source mapping tables (bvmap, overture, etak)
+- `mappings/` — per-source mapping tables; `mappings/README.md` lists them
 - `styles/` — the nightsky and starlight styles
 - `tools/` — extract, transcode and bake preparation
 - `tests/` — unit tests, including the site style copy check

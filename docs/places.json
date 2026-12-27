@@ -12,15 +12,15 @@
     {
       "id": "tallinn-etak",
       "name": "Tallinn Old Town, ETAK",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/etak-tallinn-3.equat",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/etak-tallinn-4.equat",
       "center": [24.746, 59.4395],
       "zoom": 16,
-      "attribution": "Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18)"
+      "attribution": "Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-26)"
     },
     {
       "id": "tallinn-overture",
       "name": "Tallinn Old Town, Overture",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/overture-tallinn-4.equat",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/overture-tallinn-5.equat",
       "center": [24.746, 59.4395],
       "zoom": 16,
       "attribution": "Overture Maps Foundation, OpenStreetMap contributors (ODbL), others"
@@ -28,7 +28,7 @@
     {
       "id": "sapporo-bvmap",
       "name": "Sapporo, bvmap",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-6.equat",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/bvmap-sapporo-7.equat",
       "stitchFeatures": true,
       "center": [141.3556, 43.0608],
       "zoom": 16,
@@ -37,7 +37,7 @@
     {
       "id": "helsinki-mtk",
       "name": "Helsinki South Harbour, MTK",
-      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/mtk-helsinki-2.equat",
+      "bundle": "https://data.source.coop/smartmaps/foil4gr1/mix/mtk-helsinki-5.equat",
       "center": [24.953, 60.1635],
       "zoom": 16,
       "attribution": "National Land Survey of Finland, Topographic Database, March 2025 (CC BY 4.0)"
