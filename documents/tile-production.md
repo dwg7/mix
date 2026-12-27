@@ -76,7 +76,8 @@ Agreed with ecu on 2026-12-27.
 
 In progress, not published. The planet of 2026-12-21 (96.6 GB) is being
 downloaded; the bake of the world has not run yet. The yozora schema for
-cosmotiler is a local prototype, not in the upstream project.
+cosmotiler is a local patch, not in the upstream project:
+[tools/cosmotiler](../tools/cosmotiler/README.md) holds it and says why.
 
 A trial with Hokkaido made 9,933 tiles, 8.7 MB, with a largest raw tile of 42 KB.
 `equat verify` and `equat check` passed. This says nothing yet about the
