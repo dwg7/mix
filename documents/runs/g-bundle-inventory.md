@@ -23,6 +23,15 @@ point to deleted bundles and no longer run.
 
 The tables below show the state before the deletion.
 
+## Status on 2026-12-27
+
+A listing of `foil4gr1/mix/` on this day shows 12 `.equat` files and no
+directory bundle, so the ten G bundles named above are gone from `mix/`. Other
+prefixes were not listed again. The two tools that pointed to deleted bundles
+(`tools/viewer_seam_test.html`, `tools/check_base_map_latitude.mjs`) are
+removed. The run records that used them keep their names; the tools are in the
+history of the repository.
+
 ## Under `foil4gr1/mix/` (17)
 
 | Bundle | Form | MB | Orders | A version of the same area | Cited by |

@@ -37,12 +37,16 @@
   <body>
   <main>
     <h1>mix</h1>
-    <p class="lead">Official maps of many countries, one small schema, one style.</p>
+    <p class="lead">Official maps of many countries, one small schema, one style, from the world to a town.</p>
     <a class="main" href="map.html?place=tallinn-etak">Open Tallinn</a>
-    <p>mix maps official topographic data to one core schema, called yozora, and draws every country with the same display style. The schema is a stack of nine planes, from the ground to labels. Drawing order is the schema.</p>
+    <p>mix maps official topographic data to one core schema, called yozora, bakes the result as map tiles, and draws every country with the same display style. The schema is a stack of nine planes, from the ground to labels. Drawing order is the schema.</p>
     <ul class="planes" aria-label="The nine planes of yozora, bottom to top">
       <li>zone</li><li>contour</li><li>stream</li><li>boundary</li><li>transport</li><li>building</li><li>works</li><li>zone-outline</li><li>label</li>
     </ul>
+
+    <h2>The world</h2>
+    <p><a href="https://dwg7.unopengis.org/ecu/stack.html">Towns over the world, in ecu</a></p>
+    <p><a href="https://github.com/dwg7/ecu">ecu</a>, a separate small viewer, draws a world map of mix below the town maps. It has the same schema and comes from OpenStreetMap (© OpenStreetMap contributors, <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>). A new world map, made straight from the OpenStreetMap planet, is in progress.</p>
 
     <h2>Estonia</h2>
     <p><a href="compare.html">Compare ETAK and Overture in Tallinn</a></p>
@@ -50,8 +54,8 @@
       <li class="card">
         <a href="map.html?place=tallinn-etak"><img src="img/tallinn-etak.jpg" alt="Tallinn Old Town from ETAK, nightsky style" loading="lazy" /></a>
         <h3><a href="map.html?place=tallinn-etak">Tallinn Old Town, ETAK</a></h3>
-        <p>The official Estonian Topographic Database: 3561 features, all mapped, none left over.</p>
-        <p class="credit">Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18), transcoded to yozora by mix</p>
+        <p>The official Estonian Topographic Database around Tallinn Old Town.</p>
+        <p class="credit">Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-26), transcoded to yozora by mix</p>
         <p class="tour"><a href="map.html?place=tallinn-etak&amp;grid=1&amp;z=14.6">Show the EqualTiles grid</a></p>
       </li>
       <li class="card">
@@ -86,9 +90,9 @@
       <summary>How it works</summary>
       <figure style="margin: 14px 0">
         <img src="img/tallinn-etak-grid.jpg" alt="Tallinn Old Town with the outlines of EqualTiles cells drawn as thin amber lines" style="width: 100%; border-radius: 8px" loading="lazy" />
-        <figcaption class="credit" style="font-size: 12px; color: #98a39a">The tiles are equal-area HEALPix cells, not Web Mercator squares. Thin amber lines: the cells read at this zoom (order 13). Use the grid button on any map. Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-18).</figcaption>
+        <figcaption class="credit" style="font-size: 12px; color: #98a39a">The tiles are equal-area HEALPix cells, not Web Mercator squares. Thin amber lines: the cells read at this zoom (order 13). Use the grid button on any map. Map data: Republic of Estonia Land and Spatial Development Board (ETAK, 2026-12-26).</figcaption>
       </figure>
-      <p>Each country keeps its own codes. A mapping table says where each code goes in yozora; what does not fit is kept as an attribute, not dropped. Features are transcoded with their geometry unchanged, baked into <a href="https://github.com/yuiseki/maplibre-gl-equaltiles">EqualTiles</a> (equal-area HEALPix tiles), and drawn with the nightsky or starlight style.</p>
+      <p>Each country keeps its own codes. A mapping table says where each code goes in yozora; what does not fit is kept as an attribute, not dropped. Transcoding does not move a feature. The features are baked into <a href="https://github.com/kenjiyoshidahome2026-bit/equaltiles">EqualTiles</a> (equal-area HEALPix tiles), and the maps here are drawn with the nightsky or starlight style.</p>
       <p><a href="https://github.com/dwg7/mix/blob/main/schema/yozora.md">The schema</a><a href="https://github.com/dwg7/mix/blob/main/documents/transcoding.md">What transcoding means</a><a href="https://github.com/dwg7/mix/tree/main/mappings">Mapping tables</a><a href="https://github.com/dwg7/mix/tree/main/documents/runs">Run records</a></p>
     </details>
     <footer>Overture tiles contain information from OpenStreetMap, made available under the <a href="https://opendatacommons.org/licenses/odbl/">ODbL</a> · Zoomed out, the maps show <a href="https://huggingface.co/datasets/KenjiYoshida/equaltiles-osm-mlt">equaltiles-osm-mlt</a> and places by Kenji Yoshida (data: OpenStreetMap contributors, ODbL) · An experiment, not a standard · <a href="https://github.com/dwg7/mix">source code and experiment records</a></footer>
