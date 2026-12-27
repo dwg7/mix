@@ -112,6 +112,44 @@ console.log(JSON.stringify([await orders(4, 12, 2), await orders(2, 10, 4), awai
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(json.loads(out), [[8, 10, 10, 12, 12], [6, 10, 10, 10, 10], [9, 10, 11, 12, 12]])
 
+    def test_grid_has_the_cells_that_the_reader_plans(self):
+        html = (DOCS / "map.html").read_text()
+        code = html[html.index("    function cellsOnScreen("):html.index("    function go(next) {")]
+        vendor = (DOCS / "vendor/equaltiles/index.js").as_uri()
+        script = f"""import {{EqualTilesArchive, FACE_OFFSET, chooseBundleOrder, coverBounds, latitudeOf,
+  lonLatToPlane, planeToLonLat, tileBounds}} from {json.dumps(vendor)};\n""" + code + """
+const catalog = {minOrder: 0, maxOrder: 12, levels: {step: 2}, faces: [], lat: 'authalic'};
+const latitude = latitudeOf(catalog);
+const archive = new EqualTilesArchive('https://example.invalid', {index: catalog});
+// Two zoom 8 tiles on either side of 49.3 N, where the order changes, and one that is not answered yet.
+const tiles = [[8, 135, 86], [8, 135, 88], [8, 135, 89]].map(([z, x, y]) => ({canonical: {z, x, y}}));
+const map = {getSource: () => ({}), coveringTiles: () => tiles};
+const answered = new Set(['8/135/86', '8/135/88']);
+const read = missing => [...cellsOnScreen(map, {source: 's', catalog, latitude, answered, missing}).values()];
+const number = ({order, face, ix, iy}) => {
+  let id = face * 4 ** order;
+  for (let b = 0; b < order; b++) id += ((ix >> b & 1) + 2 * (iy >> b & 1)) * 4 ** b;
+  return `${order}/${id}`;
+};
+const cells = read(new Set());
+const plans = await Promise.all([[8, 135, 86], [8, 135, 88]].map(t => archive.plan(...t)));
+const planned = [...new Set(plans.flatMap(p => p.tiles.map(id => `${p.order}/${id}`)))];
+const [first] = cells;
+const ring = cellOutline(first, latitude).geometry.coordinates.map(([lon, lat]) => lonLatToPlane(lon, lat, latitude));
+const n = 2 ** first.order;
+console.log(JSON.stringify({
+  drawn: cells.map(number).sort(), planned: planned.sort(), orders: [...new Set(plans.map(p => p.order))].sort(),
+  left: read(new Set([`${first.order}/${first.face}/${first.ix}/${first.iy}`])).length,
+  corner: [0, 1].map(i => (ring[0][i] - FACE_OFFSET[first.face][i]) * n - [first.ix, first.iy][i])
+}));"""
+        out = json.loads(subprocess.run(["node", "--input-type=module", "-e", script],
+                                        capture_output=True, text=True, check=True).stdout)
+        self.assertEqual(out["drawn"], out["planned"])
+        self.assertEqual(out["orders"], [4, 6])  # two orders in one view
+        self.assertEqual(out["left"], len(out["drawn"]) - 1)  # a missing cell is not drawn
+        for offset in out["corner"]:
+            self.assertAlmostEqual(offset, 0, places=6)
+
     def test_style_layers_used_for_base_colours_exist(self):
         ids = {l["id"] for l in json.loads((DOCS / "styles/yozora-nightsky.json").read_text())["layers"]}
         html = (DOCS / "map.html").read_text()

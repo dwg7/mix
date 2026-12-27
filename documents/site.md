@@ -26,6 +26,13 @@ Other map parameters are `place`, `style`, `c=lon,lat`, `z`, `grid=1`,
 overriding a bundle URL: only authalic bundles are drawn. With `equat=1`, a URL without the `.equat`
 suffix gets that suffix.
 
+The grid (`grid=1`) shows the cells read for the tiles on screen, and the
+button names their order or orders. From zoom 15 these are the town's
+cells; below it, and where the town has no cells, they are the base map's,
+and the button says so. Town cells that do not exist are left out. For the
+base map the page knows only which cells were asked for.
+[Check](runs/map-grid-loaded-cells.md)
+
 ## Small scales: the base map
 
 The map uses Kenji Yoshida's `equaltiles-osm-mlt` and its separate
