@@ -113,7 +113,7 @@ box, or a decision on the points below.
 
 | Area | State |
 |---|---|
-| Hokkaido | `bvmap-japan-1` is public ([#115](https://github.com/dwg7/mix/issues/115)), but with the layers of bvmap, not yozora. ecu refuses it. It would need transcoding. |
+| Hokkaido | `bvmap-japan-1` is public ([record](runs/bvmap-japan-1.md)), but with the layers of bvmap, not yozora. ecu refuses it. It would need transcoding. |
 | Estonia | A local national file exists ([#123](https://github.com/dwg7/mix/issues/123)). Not published. Check it against the list above. |
 | Finland | Not started. |
 
