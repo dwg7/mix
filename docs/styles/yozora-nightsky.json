@@ -1399,16 +1399,11 @@
      "road-component"
     ],
     [
-     "!=",
+     "==",
      [
-      "coalesce",
-      [
-       "get",
-       "src_dataset"
-      ],
-      ""
+      "geometry-type"
      ],
-     "etak"
+     "LineString"
     ]
    ],
    "paint": {

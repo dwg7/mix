@@ -68,25 +68,21 @@ def evaluate(expr, props, geometry):
     left, right = (evaluate(a, props, geometry) for a in args)
     if op == "==":
         return left == right
-    if op == "!=":
-        return left != right
     if left is None or right is None:  # MapLibre reports an error and the filter is false
         return False
     return {">=": left >= right, "<": left < right}[op]
 
 
 class RoadComponentStyle(unittest.TestCase):
-    def test_only_etak_road_component_outlines_are_excluded(self):
+    def test_road_components_draw_lines_only(self):
         props = {"plane": "transport", "class": "road-component"}
-        cases = [({}, True), ({"src_dataset": None}, True), ({"src_dataset": "etak"}, False),
-                 ({"src_dataset": "bvmap"}, True), ({"src_dataset": "overture"}, True),
-                 ({"src_dataset": "finland-mtk"}, True)]
         for name in NAMES:
             style = json.loads((ROOT / "styles" / f"yozora-{name}.json").read_text(encoding="utf-8"))
-            layer = next(l for l in style["layers"] if l["id"] == "5-road-component")
+            layer = next(layer for layer in style["layers"] if layer["id"] == "5-road-component")
             self.assertEqual(layer["minzoom"], 17, name)
-            for source, expected in cases:
-                self.assertEqual(evaluate(layer["filter"], props | source, "Polygon"), expected, (name, source))
+            self.assertTrue(evaluate(layer["filter"], props, "LineString"), name)
+            self.assertFalse(evaluate(layer["filter"], props, "Polygon"), name)
+            self.assertFalse(evaluate(layer["filter"], props, "Point"), name)
 
 
 class LabelTextStyle(unittest.TestCase):

@@ -63,21 +63,30 @@ The review covered nine source crossings, and gives no countrywide
 visual coverage. Keep publication on hold for hfu's decision about the
 zoom-17 road-area outlines. The archive and screenshots remain local.
 
-## ETAK outline filter
+## Draw road-component lines
 
-[Issue #129](https://github.com/dwg7/mix/issues/129) applies the filter
-to the shared nightsky and starlight styles. The road-component layer
-excludes only features whose `src_dataset` is `etak`. All other layers
-keep their existing filters.
+[Issue #129](https://github.com/dwg7/mix/issues/129). In nightsky and
+starlight, the road-component layer draws line geometry at zoom 17
+and above. Polygon outlines are omitted. The filter uses geometry
+type and does not read source attributes.
 
 Repeat the local nightsky views above with the old and new styles,
 the same archive, and the base off. All nine zoom-16 pairs match
-pixel for pixel. At zoom 17, the three road strokes disappear.
-Rendered road centerline geometry and properties match in all 18
-ETAK pairs. Rendered features in all other layers also match.
+pixel for pixel. The three zoom-17 road strokes disappear. Road
+centerlines and the features in every other style layer match in
+all 18 ETAK pairs.
 
-As controls, render the existing Sapporo bvmap, Tallinn Overture,
-and Helsinki MTK archives at their catalog centers at both zooms.
-All six before and after pairs match pixel for pixel. The Sapporo
-zoom-17 view still shows all 11 rendered road-component fragments.
-The national archive and the review images remain local.
+Also compare the four published town archives at their catalog
+centers, using the same cameras at zooms 16 and 17. All four zoom-16
+pairs match pixel for pixel. At zoom 17, the Tallinn ETAK and
+Helsinki MTK road-area outlines disappear. Sapporo bvmap and Tallinn
+Overture match pixel for pixel at both zooms.
+
+| Published archive | Road-component fragments in the zoom-17 view, before → after |
+| --- | ---: |
+| `etak-tallinn-4` | 11 → 0 |
+| `mtk-helsinki-5` | 5 → 0 |
+| `bvmap-sapporo-7` | 11 → 11 |
+| `overture-tallinn-5` | 0 → 0 |
+
+The screenshots and the national archive remain local.
