@@ -91,3 +91,25 @@ current geometry filter.
 
 The archive was checked locally. The existing Tallinn catalog
 entry is kept for the town comparison.
+
+## Publication
+
+[etak-estonia-1.equat on Source Cooperative](https://data.source.coop/smartmaps/foil4gr1/mix/etak-estonia-1.equat)
+was published on 2026-12-27 as a new object in 15 multipart uploads.
+The server returned HTTP 206, `Content-Range: bytes 0-15/965961429`
+and `Access-Control-Allow-Origin: *` for the Pages origin.
+
+The main map entry now opens the national file in Tartu at zoom 16.
+The place ID stays `tallinn-etak` so existing links and ecu's catalog
+lookup reach the national file. The embedded comparison continues
+to use `etak-tallinn-4.equat` with `overture-tallinn-5.equat`.
+The browser confirmed both comparison cameras at zoom 17 and
+`24.746,59.4395`.
+
+With the proposed catalog, the mix map read the public file in Tartu
+at zooms 16 and 17, with order 14 and 15 respectively. ecu read
+19 order-15 cells at 1:2,600 from the public file and no world cells
+in that view. It made 26 requests to the national file for 90,261 bytes.
+
+The public multipart ETag matches the local 64 MiB part sequence:
+`a3be8110073683ad5e282b1723be74fd-15`.
