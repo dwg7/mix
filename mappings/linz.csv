@@ -1,0 +1,7 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+nz_building_outlines,*,Polygon,building,building,none,0,none,source-spec,mappings/linz.md
+nz_addresses_roads,*,LineString,transport,road,const:0.4,0,surface,provisional,mappings/linz.md
+nz_coastal_land,*,Polygon,zone,land,none,0,none,source-spec,mappings/linz.md
+derived_sea,*,Polygon,zone,water,none,0,none,provisional,mappings/linz.md
+derived_shoreline,*,LineString,stream,coastline,none,0,none,provisional,mappings/linz.md
+nzgb_place_names,*,Point,label,text,const:0.4,0,none,provisional,mappings/linz.md
