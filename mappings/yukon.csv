@@ -1,0 +1,10 @@
+layer,codes,geometry,plane,class,rank,level,state,status,evidence
+buildings,*,Polygon,building,building,none,0,none,source-spec,mappings/yukon.md
+roads,Primary Secondary,LineString,transport,road,const:0.8,0,surface,provisional,mappings/yukon.md
+roads,Ramp,LineString,transport,road,const:0.5,0,surface,provisional,mappings/yukon.md
+roads,Local Private Other,LineString,transport,road,const:0.4,0,surface,provisional,mappings/yukon.md
+roads,Alley Walkway Trail,LineString,transport,road,const:0.15,0,surface,provisional,mappings/yukon.md
+roads,*,LineString,transport,road,const:0.3,0,surface,provisional,mappings/yukon.md
+water,*,Polygon,zone,water,none,0,none,source-spec,mappings/yukon.md
+streams,*,LineString,stream,river-centerline,none,0,none,source-spec,mappings/yukon.md
+derived_land,*,Polygon,zone,land,none,0,none,provisional,mappings/yukon.md
