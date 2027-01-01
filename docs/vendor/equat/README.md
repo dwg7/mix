@@ -21,4 +21,6 @@ ENTRY
 ```
 
 sha256 of `index.js`:
-`9f862d9fd82e0b6d70bc06d28531bce5dc05fc732b94c93532f222bc9df4c341`
+`55c5e09dea4d81df5b8c1b6f62727ceb498f366c176f860c967cb3ad36feb59b`
+
+Built from hfu/equat `d7b2ce6` with esbuild 0.28.2.
