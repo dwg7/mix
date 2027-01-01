@@ -67,6 +67,7 @@ after a check, with the date.
 | --- | --- | --- |
 | `osm-world-1` | ecu | 2026-12-27, [record](runs/osm-world-1.md) |
 | `bvmap-sapporo-7`, `etak-tallinn-4`, `mtk-helsinki-5`, `overture-tallinn-5` | ecu; the map page of the site (maplibre-gl-equaltiles with a [patch](../docs/vendor/equaltiles/README.md)) | ecu: 2026-12-27, [record](tile-production.md#now-public). Site: 2026-12-27, the four maps of the public map page drew |
+| `bvmap-hokkaido-1` | ecu; the map page (served locally) | 2027-01-01, [record](runs/bvmap-hokkaido-publication.md) |
 | `bvmap-japan-1` | none known. ecu refuses it: its layers are not yozora | 2026-12-27 |
 
 No reader from outside our own projects is known yet.
